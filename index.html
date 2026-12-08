@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a3fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phrasal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Phrasal Verbs Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk, friendly study tool; one job per screen
+   IDEA: magnetic word tiles: a verb tile and a particle tile that snap together
+   PICTURE: the flashcard with big verb + particle tiles, top of every session
+   COLOUR and TYPE: cobalt field, white ground, coral particle tile; Archivo 800 + Inter
+   LAYOUT: cobalt band with stats and tabs, one 720px column of cards below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1028);--ink:light-dark(#141938,#eef0ff);--mute:light-dark(#5a6084,#a2a8d2);--line:light-dark(#e2e5f2,#272c57);--band:light-dark(#2a3fd6,#1a2588);--vt:light-dark(#2a3fd6,#4a5cff);--acc:#ff6a3d;--accink:#24100a;--card:light-dark(#f3f4fa,#151938);--ok:light-dark(#0f7a48,#4fd08f);--okbg:light-dark(#e3f6ec,#123527);--bad:light-dark(#c42f28,#ff7d72);--badbg:light-dark(#fde9e7,#3a1717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tile,.btn,.mode b,.stats b{font-family:Archivo,Inter,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--band);color:#fff;padding:22px 0 0}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{margin:6px 0 16px;color:#d6dbff;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font-size:clamp(22px,5vw,28px);line-height:1.1;font-weight:800}
+.stats span{font-size:13px;color:#d6dbff}
+.bar{display:flex;height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin:14px 0 4px}
+.bar i{display:block;height:100%;transition:width .4s}.bar .m{background:#fff}.bar .l{background:var(--acc)}
+.legend{font-size:13px;color:#d6dbff;margin:0}
+.tabs{display:flex;gap:4px;margin-top:16px}
+.tabs button{flex:1;min-height:48px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#d6dbff;font:600 16px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+main{padding-top:16px;padding-bottom:40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:20px;min-height:320px;display:flex;flex-direction:column;cursor:pointer}
+.card.done,.card.plain{cursor:default;min-height:0}
+.meta{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}.grow{flex:1}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink)}
+.t-s{background:var(--acc);color:var(--accink)}.t-w{background:var(--vt);color:#fff}
+.big{flex:1;display:grid;place-items:center;padding:28px 0}
+.tiles{display:inline-flex;flex-wrap:wrap;gap:.28em;justify-content:center}
+.tile{display:inline-block;padding:.12em .45em;border-radius:.22em;font-weight:800;line-height:1.2;background:var(--vt);color:#fff;box-shadow:0 .09em 0 rgba(0,0,0,.25)}
+.tile.p{background:var(--acc);color:var(--accink)}
+.big .tiles{font-size:clamp(34px,9vw,58px)}
+.big .tile.p{animation:snap .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes snap{from{transform:translateX(.6em) rotate(6deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.big .tile.p{animation:none}.bar i{transition:none}}
+.small .tiles,.item .tiles{font-size:18px}
+.hint{text-align:center;color:var(--mute);margin:0}
+.back{border-top:1.5px dashed var(--line);padding-top:14px}
+.mean{font-size:20px;font-weight:600;margin:0 0 8px;line-height:1.35}
+.ex{margin:0;font-size:17px;color:var(--ink)}
+.hv{color:var(--vt);font-weight:700}.hp{color:light-dark(#d4441a,var(--acc));font-weight:700}
+.blank{display:inline-block;min-width:3.2em;border-bottom:2.5px solid var(--acc);text-align:center;font-weight:700}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--vt);border-color:var(--vt);color:#fff}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.item:focus-visible,.mode:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.keys{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+@media(hover:none){.keys{display:none}}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.mode{text-align:start;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:15px/1.4 Inter,sans-serif}
+.mode b{display:block;font-size:18px;margin-bottom:2px}.mode span{color:var(--mute)}
+.mode[aria-pressed=true]{border-color:var(--vt);box-shadow:inset 0 0 0 1.5px var(--vt)}
+.mode:disabled{opacity:.45;cursor:default}
+h2{font-size:22px;margin:0 0 8px;line-height:1.2}
+.lab{font-size:14px;color:var(--mute);margin:0 0 8px}
+.qhead{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px}
+.qbar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}.qbar i{display:block;height:100%;background:var(--vt)}
+.prompt{font-size:22px;font-weight:600;line-height:1.35;margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin-top:6px}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;min-height:56px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.35 Inter,sans-serif;cursor:pointer}
+.opt kbd{flex:none;width:26px;height:26px;border-radius:8px;background:var(--line);display:grid;place-items:center;font:600 13px Inter,sans-serif}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}
+.fb strong{display:block;margin-bottom:2px}.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--bad)}
+input[type=text],input[type=search],textarea{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.res{font-size:clamp(44px,12vw,64px);font-weight:800;font-family:Archivo,sans-serif;line-height:1;margin:6px 0}
+.miss{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.miss li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.item{width:100%;display:flex;gap:12px;align-items:center;text-align:start;padding:10px 12px;border-radius:14px;border:0;background:var(--card);color:var(--ink);font:15px/1.35 Inter,sans-serif;cursor:pointer;min-height:56px}
+.item .m{flex:1;color:var(--mute)}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dot.learning{background:var(--acc)}.dot.mastered{background:var(--ok)}
+.exp{padding:10px 14px 14px;font-size:15px}
+.exp p{margin:0 0 6px}
+.count,.note{font-size:14px;color:var(--mute);margin:0 0 10px}
+.note{margin-top:22px;text-align:center}
+.search{margin-bottom:10px}
+.link{background:none;border:0;color:var(--vt);font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 0;min-height:44px}
+.skiprow{text-align:center;margin:-14px 0 8px}
+.skipbtn{background:none;border:1.5px solid var(--line);border-radius:999px;color:var(--mute);font:500 14px Inter,sans-serif;padding:0 14px;min-height:40px;cursor:pointer}
+.skipbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bkrow{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+#bkbox textarea{min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,520px);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9}
+.toast .link{color:var(--acc);flex:none;padding:0 10px}
+.toast[hidden]{display:none}
+.dot.skipped{background:transparent;border:2px solid var(--mute)}
+.exs{margin:0;padding:0 0 0 18px;display:grid;gap:7px;font-size:16px}
+.exs li::marker{color:var(--mute)}.exs li.gen::marker{color:var(--acc)}
+.back .link,.exp .link{margin-top:4px}
+.pop{flex:none;display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.pop i{width:4px;border-radius:1px;background:var(--line)}.pop i:nth-child(1){height:5px}.pop i:nth-child(2){height:7px}.pop i:nth-child(3){height:9px}.pop i:nth-child(4){height:11px}.pop i:nth-child(5){height:14px}
+.pop i.on{background:var(--vt)}
+.sortrow{align-items:center}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;min-height:290px}.prompt{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <h1>Phrasal verbs practice</h1>
+  <p class="sub" id="sub">Everyday, slang and workplace verbs, with spaced review</p>
+  <div class="stats">
+   <div><b id="stM">0</b><span>mastered</span></div>
+   <div><b id="stL">0</b><span>learning</span></div>
+   <div><b id="stD">0</b><span>due now</span></div>
+   <div><b id="stS">0</b><span>day streak</span></div>
+  </div>
+  <div class="bar" aria-hidden="true"><i class="m" id="barM" style="width:0"></i><i class="l" id="barL" style="width:0"></i></div>
+  <p class="legend" id="legend"></p>
+  <nav class="tabs" role="tablist">
+   <button role="tab" data-act="tab" data-v="learn" id="tab-learn">Learn</button>
+   <button role="tab" data-act="tab" data-v="quiz" id="tab-quiz">Quiz</button>
+   <button role="tab" data-act="tab" data-v="browse" id="tab-browse">Browse</button>
+  </nav>
+ </div>
+</header>
+<main class="wrap">
+ <div class="chips" id="decks"></div>
+ <section id="v-learn"></section>
+ <section id="v-quiz" hidden></section>
+ <section id="v-browse" hidden></section>
+ <p class="note" id="sync">Offline app: progress saves on this phone. Use Copy backup and Restore to move it between this app and the Claude version.</p>
+ <div class="bkrow"><button class="link" data-act="copy">Copy backup</button><button class="link" data-act="restore">Restore from backup</button></div>
+ <div id="bkbox" hidden><p class="lab" id="bklab"></p><textarea id="bk" spellcheck="false" aria-label="Backup text"></textarea><div class="row"><button class="btn" data-act="restore-close">Close</button><button class="btn pri" id="bkapply" data-act="apply">Restore</button></div></div>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+{
+/* verb|meaning|example ([verb] {particle})|tag c=core s=slang w=work|synonym group */
+const RAW=`give up|stop trying; quit a habit|She finally [gave] {up} sugar.|c
+look after|take care of|Can you [look] {after} my cat this weekend?|c
+look for|try to find|I'm [looking] {for} my keys.|c
+look up|search for information|[Look] the word {up} in a dictionary.|c
+look forward to|feel excited about something coming|I'm really [looking] {forward to} the trip.|c
+look into|investigate|The police are [looking] {into} the case.|c
+look out|be careful|[Look] {out}! There's a car coming.|c|careful
+look up to|admire and respect|He has always [looked] {up to} his older brother.|c
+look down on|think you are better than someone|Don't [look] {down on} people for their accent.|c
+run into|meet by chance|I [ran] {into} my old teacher at the mall.|c|chance
+run out of|have none left|We've [run] {out of} milk.|c
+run away|escape; leave suddenly|The dog [ran] {away} during the storm.|c
+run over|hit with a vehicle; go past the planned time|The meeting [ran] {over} by twenty minutes.|c
+take off|leave the ground; become successful fast|Her career really [took] {off} after that video.|c
+take up|start a new hobby|He [took] {up} climbing last year.|c
+take on|accept work or responsibility|I can't [take] {on} another project right now.|c
+take over|gain control of|A bigger company [took] {over} the startup.|c
+take after|look or act like a parent|She [takes] {after} her dad: same laugh.|c
+take back|say you were wrong to say something|I [take] it {back}. You were right.|c
+take in|understand and absorb|It was a lot of information to [take] {in}.|c
+get up|rise from bed|I [get] {up} at seven on weekdays.|c
+get along with|have a good relationship with|Do you [get] {along with} your roommate?|c
+get over|recover from|It took her months to [get] {over} the breakup.|c
+get by|manage with little money or skill|We [get] {by} on a student budget.|c
+get away with|do something wrong and avoid punishment|He cheated and [got] {away with} it.|c
+get back|return home or to a place|When did you [get] {back} from vacation?|c|return
+get through|survive a hard time; finish|Coffee helped me [get] {through} finals week.|c
+get rid of|throw away; remove|I need to [get] {rid of} these old clothes.|c|discard
+get on|enter a bus, train or plane|We [got] {on} the wrong train.|c
+get off|leave a bus, train or plane|[Get] {off} at the next stop.|c
+get across|communicate an idea clearly|He struggled to [get] his point {across}.|c
+get around to|finally do something you postponed|I never [got] {around to} reading that book.|c
+put off|postpone|Stop [putting] {off} your homework.|c
+put on|dress in; gain weight|[Put] {on} a jacket, it's cold.|c
+put up with|tolerate|I can't [put] {up with} this noise anymore.|c
+put away|put something in its place|[Put] your clothes {away}.|c
+put out|extinguish a fire|Firefighters [put] {out} the fire.|c
+put together|assemble|It took two hours to [put] the desk {together}.|c
+put down|insult; criticize|He always [puts] his friends {down}.|c
+turn on|start a device|[Turn] {on} the lights, please.|c
+turn off|stop a device|Don't forget to [turn] the stove {off}.|c|off
+turn down|refuse an offer; lower the volume|She [turned] {down} the job offer.|c
+turn up|appear, often unexpectedly; raise the volume|He [turned] {up} an hour late.|c|arrive
+turn out|end up being; happen in the end|The party [turned] {out} to be fun.|c
+turn into|become; change into|The caterpillar [turned] {into} a butterfly.|c
+bring up|mention a topic; raise a child|Don't [bring] {up} politics at dinner.|c
+bring back|make you remember; return|This song [brings] {back} memories.|c
+bring about|cause to happen|The new law [brought] {about} big changes.|c
+break down|stop working; lose emotional control|My car [broke] {down} on the highway.|c
+break up|end a romantic relationship|They [broke] {up} after three years.|c
+break into|enter by force|Someone [broke] {into} our car last night.|c
+break out|start suddenly (fire, war); escape|A fire [broke] {out} in the kitchen.|c
+come up with|think of an idea|She [came] {up with} a brilliant plan.|c
+come across|find by chance; seem|I [came] {across} an old photo of us.|c|chance
+come back|return|[Come] {back} soon!|c|return
+come over|visit someone's home|Why don't you [come] {over} tonight?|c
+come up|arise; be mentioned|Something [came] {up}, so I can't make it.|c
+come down with|start to get a minor illness|I think I'm [coming] {down with} a cold.|c
+come along|go with someone; make progress|How's your essay [coming] {along}?|c
+carry on|continue|[Carry] {on}, I didn't mean to interrupt.|c|continue
+find out|discover a fact|I just [found] {out} the exam is tomorrow.|c|discover
+figure out|understand; solve|I can't [figure] {out} this math problem.|c|discover
+fill in|write information in a form|Please [fill] {in} your name and address.|c|form
+fill out|complete a whole form (US)|[Fill] {out} the application online.|c|form
+go on|continue; happen|What's [going] {on} here?|c|continue
+go out|leave home for fun; stop burning|We [went] {out} for pizza.|c
+go over|review; check carefully|Let's [go] {over} the notes before the test.|c
+go through|experience something hard; examine|She's [going] {through} a tough time.|c
+go off|ring (alarm); explode; go bad (food)|My alarm [went] {off} at 6 a.m.|c
+go ahead|proceed; you may start|[Go] {ahead}, ask me anything.|c
+go back|return to a place|I'd love to [go] {back} to Japan.|c|return
+grow up|become an adult|I [grew] {up} in a small town.|c
+hold on|wait a moment|[Hold] {on}, I'll get a pen.|c|wait
+hold back|stop yourself; restrain|She [held] {back} tears during the speech.|c
+keep up with|stay at the same level or pace|It's hard to [keep] {up with} the news.|c
+keep on|continue doing|He [kept] {on} talking during the movie.|c|continue
+keep away from|avoid; stay at a distance|[Keep] {away from} the edge.|c
+let down|disappoint|I promised to help; I can't [let] her {down}.|c
+make up|invent a story; become friends again|He [made] {up} an excuse for being late.|c
+make up for|compensate|I'll [make] {up for} missing your birthday.|c
+make out|see or hear with difficulty|I couldn't [make] {out} what he said.|c
+pick up|lift; collect someone; learn casually|I'll [pick] you {up} at eight.|c
+point out|draw attention to|She [pointed] {out} a mistake in my code.|c
+set up|arrange; establish|We [set] {up} a meeting for Friday.|c
+set off|start a journey; trigger|We [set] {off} early to beat traffic.|c
+show up|arrive; appear|Only five people [showed] {up}.|c|arrive
+sort out|organize; resolve|We need to [sort] {out} this mess.|c
+stand out|be easy to notice|Her red coat [stood] {out} in the crowd.|c
+stand up for|defend; support|[Stand] {up for} what you believe in.|c
+think over|consider carefully|[Think] it {over} and let me know.|c
+throw away|put in the trash|Don't [throw] {away} that box.|c|discard
+try on|put on clothes to test the fit|Can I [try] these jeans {on}?|c
+try out|test something|I want to [try] {out} the new app.|c
+wake up|stop sleeping|I [woke] {up} at 3 a.m. for no reason.|c
+work out|exercise; find a solution|I [work] {out} three times a week.|c
+call off|cancel|They [called] {off} the game because of rain.|c
+call back|return a phone call|I'll [call] you {back} in five minutes.|c
+calm down|become less upset|[Calm] {down}, it's not a big deal.|c|relax
+check in|register at a hotel or airport|We [checked] {in} at the hotel at noon.|c
+check out|leave a hotel; look at something|[Check] {out} this video.|c
+cheer up|become or make happier|This card should [cheer] you {up}.|c
+count on|rely on|You can always [count] {on} me.|c
+cut down on|reduce how much you use|I'm trying to [cut] {down on} coffee.|c|reduce
+deal with|handle|I'll [deal] {with} the emails later.|c
+drop off|take someone or something to a place|I'll [drop] you {off} at the station.|c
+drop out|leave school or a course|He [dropped] {out} of college to start a company.|c
+end up|finally be in a situation|We [ended] {up} staying until midnight.|c
+fall apart|break into pieces; collapse|My old shoes are [falling] {apart}.|c
+fall behind|fail to keep pace|I [fell] {behind} on my readings.|c
+fall for|fall in love with; be tricked by|He totally [fell] {for} the prank.|c
+fall through|fail to happen|Our plans [fell] {through}.|c
+give back|return something|[Give] me {back} my charger!|c
+give in|agree after resisting|My parents finally [gave] {in} and got a dog.|c|yield
+hand in|submit work|[Hand] {in} your essays by Friday.|c
+hang on|wait briefly; hold tightly|[Hang] {on} a sec.|c|wait
+hang up|end a phone call|He [hung] {up} without saying goodbye.|c
+hear from|get news from someone|Have you [heard] {from} the admissions office?|c
+kick off|begin (an event)|The festival [kicks] {off} on Friday.|c
+lay down|establish rules|My parents [laid] {down} strict rules.|c
+live up to|meet expectations|The movie didn't [live] {up to} the hype.|c
+log in|enter an account|[Log] {in} with your student ID.|c
+mix up|confuse two things|I always [mix] {up} their names.|c
+move on|start something new; stop dwelling|It's time to [move] {on}.|c
+pass away|die (polite)|His grandfather [passed] {away} last year.|c
+pass out|faint|It was so hot that someone [passed] {out}.|c
+pass up|miss an opportunity|Don't [pass] {up} this chance.|c
+pay back|return borrowed money|I'll [pay] you {back} tomorrow.|c
+pull over|stop a vehicle at the roadside|The police told him to [pull] {over}.|c
+pull through|survive a serious situation|The patient [pulled] {through}.|c
+see off|say goodbye to someone who is leaving|My family [saw] me {off} at the airport.|c
+settle down|become calm; start a stable life|They want to [settle] {down} and buy a house.|c
+sleep in|sleep later than usual|I [slept] {in} on Saturday.|c
+slow down|reduce speed|[Slow] {down}, you're driving too fast.|c
+speak up|talk louder; give your opinion|If you disagree, [speak] {up}.|c
+stay up|not go to bed|We [stayed] {up} all night talking.|c
+switch off|stop a device; stop paying attention|[Switch] {off} your phone during the exam.|c|off
+talk into|persuade someone to do something|She [talked] me {into} joining the club.|c
+tear up|rip into pieces|He [tore] {up} the letter.|c
+use up|consume completely|We [used] {up} all the printer paper.|c
+watch out|be careful|[Watch] {out} for ice on the road.|c|careful
+wear out|make very tired; damage with use|Running every day [wore] me {out}.|c|tired
+write down|record on paper|[Write] {down} my number.|c
+blow up|explode; get suddenly angry|The balloon [blew] {up} in his face.|c
+back up|support; copy data for safety|Always [back] {up} your files.|c
+catch up|reach the same level; talk after time apart|Let's grab coffee and [catch] {up}.|c
+clean up|make tidy|We [cleaned] {up} after the party.|c
+dress up|wear fancy clothes or a costume|We [dressed] {up} as zombies.|c
+burn out|become exhausted from overwork|Work 80-hour weeks and you'll [burn] {out}.|c|tired
+throw up|vomit|He [threw] {up} after the roller coaster.|c
+break in|wear new shoes until comfortable; interrupt|I'm still [breaking] {in} these boots.|c
+lean on|depend on for support|You can [lean] {on} your friends.|c
+look over|examine quickly|Can you [look] {over} my essay?|c
+hang out|spend free time together|We [hung] {out} at the beach all day.|s
+chill out|relax; stop worrying|[Chill] {out}, we have plenty of time.|s|relax
+freak out|panic; get very upset|She [freaked] {out} when she saw the spider.|s|panic
+pig out|eat a lot|We [pigged] {out} on pizza after the game.|s|eat
+zone out|stop paying attention|I totally [zoned] {out} during the lecture.|s|focus
+space out|lose focus; forget|Sorry, I [spaced] {out}. What did you say?|s|focus
+veg out|relax doing nothing|I just want to [veg] {out} on the couch.|s|relax
+kick back|relax|Let's [kick] {back} and watch a movie.|s|relax
+flake out|cancel plans at the last minute|He [flaked] {out} on us again.|s|bail
+bail on|abandon plans with someone|You can't [bail] {on} me now!|s|bail
+hit up|contact someone|[Hit] me {up} when you're free.|s|contact
+show off|try to impress people|He's always [showing] {off} his new car.|s
+suck up to|flatter someone to gain favor|Stop [sucking] {up to} the professor.|s
+rip off|cheat by charging too much|That taxi totally [ripped] us {off}.|s
+screw up|make a big mistake|I [screwed] {up} the presentation.|s|mistake
+mess up|make a mistake; make untidy|Don't [mess] {up} my hair!|s|mistake
+mess around|waste time; play|Stop [messing] {around} and focus.|s|goof
+goof off|waste time; fool around|Stop [goofing] {off} and help me.|s|goof
+geek out|get very excited about a nerdy topic|We [geeked] {out} over the new GPU.|s|geek
+nerd out|talk with passion about a niche interest|He [nerded] {out} about Linux for an hour.|s|geek
+crash at|stay the night at someone's place|Can I [crash] {at} your place tonight?|s
+pull up|arrive (often by car); show up|[Pull] {up} to the party around ten.|s|arrive
+rock up|arrive casually (UK, Australia)|He [rocked] {up} two hours late.|s|arrive
+link up|meet up|Let's [link] {up} after class.|s
+max out|use the full limit|I [maxed] {out} my credit card.|s
+chip in|each give some money|Everyone [chipped] {in} for her gift.|s
+cough up|pay, unwillingly|He finally [coughed] {up} the money he owed.|s|pay
+shell out|spend a lot of money|I [shelled] {out} $200 for the tickets.|s|pay
+mouth off|talk back rudely|He got detention for [mouthing] {off} to the teacher.|s
+tell off|scold|My boss [told] me {off} for being late.|s
+call out|criticize someone publicly|She [called] him {out} for lying.|s
+sell out|give up your values for money|Fans say the band [sold] {out}.|s
+cave in|finally agree under pressure|I [caved] {in} and bought the expensive one.|s|yield
+fess up|confess|Come on, [fess] {up}. Who ate my fries?|s|confess
+own up to|admit a mistake|He [owned] {up to} breaking the vase.|s|confess
+back off|stop pressuring; move away|[Back] {off}, I've got this.|s
+butt in|interrupt rudely|Sorry to [butt] {in}, but that's wrong.|s
+hit on|flirt with|Was that guy [hitting] {on} you?|s
+ask out|invite on a date|He finally [asked] her {out}.|s
+scarf down|eat very quickly|He [scarfed] {down} his lunch in two minutes.|s|eat
+wolf down|eat very quickly|She [wolfed] {down} a burger.|s|eat
+chow down|eat with appetite|Let's [chow] {down}!|s|eat
+jack up|raise prices sharply|They [jacked] {up} the rent again.|s
+rack up|collect a large amount|The video [racked] {up} two million views.|s
+crank up|turn up a lot (volume, heat)|[Crank] {up} the music!|s|amp
+amp up|increase the energy or excitement|The DJ [amped] {up} the crowd.|s|amp
+pull off|succeed at something difficult|I can't believe we [pulled] it {off}.|s
+luck out|get lucky|We [lucked] {out} with the weather.|s
+clam up|suddenly stop talking|He [clammed] {up} when I asked about it.|s
+beef up|strengthen; make bigger|We need to [beef] {up} security.|s
+level up|improve your skills or status|This internship will [level] {up} your resume.|s
+blow off|ignore; skip|I [blew] {off} the meeting to study.|s
+psych out|make someone nervous|Don't let him [psych] you {out}.|s
+psych up|get mentally ready and excited|She [psyched] herself {up} before the race.|s|ready
+hype up|create excitement about|Everyone [hyped] {up} the new album.|s
+stress out|make anxious|Exams really [stress] me {out}.|s
+cool off|calm down after anger|Take a walk and [cool] {off}.|s|relax
+conk out|fall asleep suddenly; stop working|I [conked] {out} on the couch at nine.|s
+tap out|quit because you are exhausted|I'm [tapping] {out}, I'm done for today.|s
+lawyer up|hire a lawyer|The CEO immediately [lawyered] {up}.|s
+gear up|prepare|We're [gearing] {up} for finals.|s|ready
+rope into|persuade someone to help|They [roped] me {into} organizing the party.|s
+talk up|praise to promote|He [talked] {up} his startup to investors.|s
+hook up with|give someone something useful (slang)|My friend [hooked] me {up with} concert tickets.|s
+fall out|stop being friends after an argument|They [fell] {out} over money.|s
+knock out|finish quickly; make unconscious|Let's [knock] {out} this assignment tonight.|s
+bug out|panic; freak out|She [bugged] {out} when she saw the price.|s|panic
+wig out|lose control; get very upset|He [wigged] {out} when his laptop died.|s|panic
+crack up|laugh a lot; make laugh|That meme [cracked] me {up}.|s
+bum out|make sad or disappointed|That news really [bummed] me {out}.|s
+lose out|miss a benefit|If you don't apply, you'll [lose] {out}.|s
+dish out|give out freely (criticism, advice)|He can [dish] {out} criticism but can't take it.|s
+big up|praise; give credit (UK)|[Big] {up} my friend for helping me move.|s
+glam up|dress glamorously|She [glammed] {up} for the gala.|s
+vibe with|feel connected to|I really [vibe] {with} this song.|s
+dial back|reduce; tone down|You might want to [dial] {back} the sarcasm.|s|reduce
+screw over|treat someone unfairly|The landlord [screwed] us {over}.|s
+follow up|check back later on something|I'll [follow] {up} with an email tomorrow.|w
+circle back|return to a topic later|Let's [circle] {back} on this next week.|w
+reach out|contact someone|Feel free to [reach] {out} if you have questions.|w|contact
+loop in|include someone in a conversation|Can you [loop] Sarah {in} on this thread?|w
+drill down|examine in detail|Let's [drill] {down} into the numbers.|w
+roll out|launch, often gradually|We'll [roll] {out} the feature next month.|w
+sign off on|approve officially|The manager [signed] {off on} the budget.|w
+push back|resist; delay|The team [pushed] {back} on the deadline.|w
+flesh out|add detail to|We need to [flesh] {out} the proposal.|w
+iron out|resolve small problems|We [ironed] {out} the last few bugs.|w
+wrap up|finish|Let's [wrap] {up} the meeting.|w
+step down|resign from a position|The CEO [stepped] {down} last week.|w
+lay off|dismiss workers|The company [laid] {off} 200 people.|w
+carry out|perform a task|We [carried] {out} a user survey.|w
+draw up|prepare a document|The lawyer [drew] {up} the contract.|w
+spin off|create a separate company|They [spun] {off} the research division.|w
+phase out|gradually stop using|We're [phasing] {out} the old system.|w
+scale up|increase in size|We need to [scale] {up} production.|w|increase
+ramp up|increase quickly|We're [ramping] {up} hiring.|w|increase
+hand off|pass responsibility to someone|I'll [hand] {off} the project to Alex.|w
+weigh in|give an opinion|Does anyone want to [weigh] {in}?|w
+factor in|include in a calculation|Don't forget to [factor] {in} taxes.|w
+map out|plan in detail|Let's [map] {out} the next quarter.|w
+lock in|secure; commit to|We [locked] {in} a lower price.|w
+free up|make time or space available|Canceling that call [freed] {up} my afternoon.|w
+run by|ask someone's opinion on|Let me [run] this {by} my manager.|w
+fill in for|do someone's job temporarily|Can you [fill] {in for} me on Monday?|w
+take down|write notes; remove|Please [take] {down} the minutes.|w
+narrow down|reduce the number of options|We [narrowed] {down} the list to three candidates.|w
+sign up|register|I [signed] {up} for the hackathon.|w
+opt out|choose not to take part|You can [opt] {out} of the newsletter.|w
+cut back|spend or use less|We need to [cut] {back} on travel.|w|reduce
+branch out|expand into new areas|The company [branched] {out} into AI.|w
+bring on|hire; cause|We [brought] {on} two new engineers.|w
+set aside|reserve time or money|[Set] {aside} an hour for code review.|w
+sum up|summarize|To [sum] {up}, sales are growing.|w
+touch on|mention briefly|I'll [touch] {on} pricing later.|w
+pitch in|help with a shared task|Everyone [pitched] {in} to meet the deadline.|w
+buy into|believe in an idea|The investors [bought] {into} our vision.|w
+cash in on|profit from|Brands [cashed] {in on} the trend.|w
+shut down|close; stop operating|They [shut] {down} the old servers.|w
+burn through|use up quickly|We [burned] {through} our budget in a month.|w
+boil down to|be basically about|It all [boils] {down to} trust.|w
+get back to|reply later|I'll [get] {back to} you by Friday.|w
+put forward|propose an idea|She [put] {forward} a new plan.|w
+think through|consider all the consequences|Let's [think] {through} the risks.|w`;
+const V=RAW.trim().split('\n').map(l=>{const [v,m,e,t,g]=l.split('|');const w=v.split(' ');const vb=(e.match(/\[([^\]]+)\]/)||[])[1]||'';const pts=[...e.matchAll(/\{([^}]+)\}/g)].map(x=>x[1]);return {id:v,v,m,e,t,g:g||'',head:w[0],part:w.slice(1).join(' '),form:(vb+' '+pts.join(' ')).toLowerCase(),pform:pts.join(' ')}});
+/* extra examples + estimated popularity (1-100): id|pop|ex~ex~ex~ex */
+const EXR=`give up|90|Don't [give] {up}, you're almost there!~He [gave] {up} smoking ten years ago.~I [gave] {up} trying to fix the printer.~She refused to [give] {up} on her dream of studying abroad.
+look after|70|Who's going to [look] {after} the kids tonight?~She [looks] {after} her elderly grandmother.~[Look] {after} yourself while I'm away.~My neighbor [looked] {after} my plants while I was traveling.
+look for|92|What are you [looking] {for}?~We're [looking] {for} a cheaper apartment near campus.~The company is [looking] {for} interns this summer.~I spent an hour [looking] {for} my phone, and it was in my pocket.
+look up|72|I [looked] {up} the restaurant reviews before we went.~If you don't know the word, [look] it {up}.~She [looked] {up} the train times online.~Can you [look] {up} his number for me?
+look forward to|75|We [look] {forward to} hearing from you.~I'm not [looking] {forward to} the exam on Monday.~She's [looking] {forward to} meeting her new roommates.~Are you [looking] {forward to} the holidays?
+look into|65|I'll [look] {into} it and get back to you.~We're [looking] {into} cheaper flights.~The school promised to [look] {into} the complaint.~Scientists are [looking] {into} the causes of the disease.
+look out|55|[Look] {out} for pickpockets on the subway.~[Look] {out}, the floor is wet!~She told us to [look] {out} for her brother at the station.~[Look] {out} for typos when you proofread.
+look up to|45|Many kids [look] {up to} athletes.~Who did you [look] {up to} when you were young?~She's someone I really [look] {up to}.~Younger players [look] {up to} the team captain.
+look down on|35|He [looks] {down on} anyone without a degree.~She felt the other parents [looked] {down on} her.~Never [look] {down on} someone for asking a question.~Some people [look] {down on} fast food workers, which is unfair.
+run into|70|Guess who I [ran] {into} at the airport?~We [ran] {into} some problems with the code.~If you [run] {into} trouble, call me.~I keep [running] {into} the same guy at the gym.
+run out of|75|My phone is [running] {out of} battery.~We [ran] {out of} time before the last question.~The printer has [run] {out of} ink again.~Don't [run] {out of} gas in the middle of nowhere.
+run away|60|The kid [ran] {away} from home but came back an hour later.~You can't [run] {away} from your problems.~The thief [ran] {away} before the police arrived.~They [ran] {away} together and got married.
+run over|35|A car almost [ran] {over} my foot.~Sorry, the lecture [ran] {over} a bit.~Let's [run] {over} the plan one more time.~The squirrel was nearly [run] {over} by a bike.
+take off|85|Please [take] {off} your shoes at the door.~Our flight [takes] {off} at 6:40.~The app [took] {off} after a famous YouTuber mentioned it.~I'm going to [take] Friday {off} to rest.
+take up|60|Sorry, I don't want to [take] {up} too much of your time.~She [took] {up} the guitar during lockdown.~This sofa [takes] {up} half the room.~I might [take] {up} yoga to deal with stress.
+take on|65|She [took] {on} the role of team leader.~The company is [taking] {on} new staff.~Don't [take] {on} more than you can handle.~He [took] {on} a second job to pay the rent.
+take over|65|Can you [take] {over} while I grab lunch?~Robots won't [take] {over} the world anytime soon.~She [took] {over} the family business at 25.~Social media has [taken] {over} his life.
+take after|35|Who do you [take] {after}, your mom or your dad?~He [takes] {after} his grandfather: very stubborn.~My little sister really [takes] {after} me.~Everyone says I [take] {after} my mother.
+take back|50|You'd better [take] that {back}!~I [took] the jacket {back} because it was too small.~I want to [take] {back} what I said yesterday.~Can I [take] this {back} without a receipt?
+take in|45|The view was so beautiful, I stopped to [take] it all {in}.~I was [taken] {in} by his fake story.~Give me a minute to [take] {in} what you just said.~They [took] {in} a stray cat.
+get up|85|What time did you [get] {up} today?~[Get] {up}, we're going to be late!~He [got] {up} and left the room.~I hate [getting] {up} when it's dark outside.
+get along with|60|I [get] {along with} everyone on my team.~She doesn't [get] {along with} her sister.~Do your parents [get] {along with} your partner?~It's easy to [get] {along with} him.
+get over|65|You'll [get] {over} it, I promise.~I still haven't [gotten] {over} that cold.~She can't [get] {over} how expensive the city is.~It took him a year to [get] {over} losing his job.
+get by|45|I can [get] {by} in Spanish, but I'm not fluent.~How do you [get] {by} on so little sleep?~We'll [get] {by} without a car.~She [gets] {by} on part-time work.
+get away with|50|You won't [get] {away with} this!~How did he [get] {away with} not doing homework?~She always [gets] {away with} being late.~Nobody [gets] {away with} lying to my mom.
+get back|80|I just [got] {back} from the gym.~When will you [get] {back}?~We [got] {back} home after midnight.~Did you [get] your money {back}?
+get through|60|I can't [get] {through} to customer support.~We [got] {through} the whole book in a month.~She [got] {through} the interview without any problems.~You'll [get] {through} this, I'm here for you.
+get rid of|70|How do I [get] {rid of} this error message?~We finally [got] {rid of} the mice.~I need to [get] {rid of} this headache.~[Get] {rid of} anything you haven't used in a year.
+get on|55|[Get] {on} the bus, it's leaving!~How many people [got] {on} at the last stop?~We [got] {on} the plane just in time.~She [got] {on} her bike and rode off.
+get off|60|[Get] {off} the train at Union Square.~We [got] {off} the bus one stop too early.~[Get] {off} your phone and help me.~What time do you [get] {off} work?
+get across|30|The video [gets] the message {across} clearly.~I couldn't [get] my idea {across} in English.~Use simple slides to [get] your point {across}.~She [got] {across} how important the deadline was.
+get around to|35|I'll [get] {around to} it eventually.~Did you ever [get] {around to} calling the bank?~I finally [got] {around to} cleaning my room.~We never [got] {around to} fixing the door.
+put off|60|Don't [put] {off} going to the doctor.~The meeting was [put] {off} until next week.~I keep [putting] {off} replying to that email.~We [put] {off} the trip because of the weather.
+put on|80|[Put] {on} some music.~I've [put] {on} three kilos since summer.~She [put] {on} her glasses to read the menu.~Wait, let me [put] my shoes {on}.
+put up with|50|How do you [put] {up with} his jokes?~I won't [put] {up with} rude customers.~She [puts] {up with} a long commute every day.~We had to [put] {up with} terrible Wi-Fi at the hotel.
+put away|45|[Put] your phones {away} during the test.~I [put] the groceries {away}.~She [puts] {away} some money every month.~Can you [put] the dishes {away}?
+put out|45|[Put] {out} your cigarette, please.~It took hours to [put] {out} the forest fire.~The band [put] {out} a new album.~Don't forget to [put] the trash {out}.
+put together|50|We [put] {together} a team for the hackathon.~She [put] {together} a great presentation in one night.~Can you [put] {together} a list of ideas?~This furniture is hard to [put] {together}.
+put down|50|[Put] {down} your bags and relax.~Stop [putting] yourself {down}.~She [put] the phone {down} and sighed.~I couldn't [put] the book {down}.
+turn on|75|How do I [turn] {on} subtitles?~[Turn] your camera {on}, please.~He [turned] {on} the TV to watch the news.~The heater won't [turn] {on}.
+turn off|75|[Turn] {off} the lights when you leave.~I [turned] my notifications {off} to focus.~Can you [turn] {off} the music?~Don't [turn] {off} the computer while it's updating.
+turn down|55|Please [turn] {down} the volume.~He [turned] {down} the invitation politely.~I [turned] {down} two offers before accepting this one.~Can you [turn] the heat {down} a little?
+turn up|50|[Turn] {up} the volume, I love this song!~My lost keys [turned] {up} in the washing machine.~Nobody expected him to [turn] {up} at the party.~Can you [turn] the heat {up}?
+turn out|75|It [turned] {out} that she was right.~Everything [turned] {out} fine in the end.~How did the cake [turn] {out}?~The exam [turned] {out} to be easier than I thought.
+turn into|60|The small project [turned] {into} a real company.~The rain [turned] {into} snow overnight.~Don't let this argument [turn] {into} a fight.~The old factory was [turned] {into} apartments.
+bring up|65|She [brought] {up} a good point in the meeting.~I was [brought] {up} in a big family.~Why do you always [bring] {up} my mistakes?~I'll [bring] it {up} with my manager.
+bring back|45|[Bring] {back} my charger when you're done.~They should [bring] {back} the old design.~Seeing her [brought] {back} so many memories.~Can you [bring] me {back} a coffee?
+bring about|30|Technology has [brought] {about} huge changes in education.~What [brought] {about} this decision?~The protests [brought] {about} new laws.~Small habits can [bring] {about} big results.
+break down|60|The elevator [broke] {down} again.~She [broke] {down} in tears when she heard the news.~Let's [break] the problem {down} into smaller steps.~Talks between the companies [broke] {down}.
+break up|65|Did you hear that they [broke] {up}?~The teacher [broke] {up} the fight.~Let's [break] {up} into groups of three.~You're [breaking] {up}, I can't hear you.
+break into|45|Thieves [broke] {into} the store at night.~She [broke] {into} the tech industry with no degree.~He [broke] {into} a big smile.~Someone tried to [break] {into} my email account.
+break out|45|A fight [broke] {out} after the game.~War [broke] {out} in 1939.~Three prisoners [broke] {out} of jail.~I [broke] {out} in a sweat before my speech.
+come up with|65|We need to [come] {up with} a name for our startup.~Who [came] {up with} this idea?~I can't [come] {up with} an excuse.~She [came] {up with} a smart fix for the bug.
+come across|55|I [came] {across} this article yesterday.~He [comes] {across} as shy, but he's really funny.~Have you ever [come] {across} this error before?~She [came] {across} a great café while exploring the city.
+come back|90|I'll [come] {back} in ten minutes.~When are you [coming] {back} home?~The pain [came] {back} after a week.~Wide jeans are [coming] {back}.
+come over|55|[Come] {over} for dinner on Saturday.~My friends are [coming] {over} to watch the game.~Can I [come] {over} after class?~What's [come] {over} you? You're acting strange.
+come up|70|Your name [came] {up} in the conversation.~If anything [comes] {up}, text me.~That topic [came] {up} in the exam.~The sun [came] {up} at six.
+come down with|30|Half the office [came] {down with} the flu.~I'm afraid I'm [coming] {down with} something.~She [came] {down with} a fever before the trip.~Don't [come] {down with} a cold before finals!
+come along|45|Do you mind if I [come] {along}?~The project is [coming] {along} nicely.~A great opportunity [came] {along}, so I took it.~You should [come] {along} to the concert.
+carry on|50|[Carry] {on} with your work.~We [carried] {on} walking even though it was raining.~If you [carry] {on} like this, you'll get sick.~Sorry, please [carry] {on}.
+find out|95|How did you [find] {out} about this job?~I'll [find] {out} what time the store closes.~She [found] {out} her boyfriend was lying.~We'll [find] {out} the results next week.
+figure out|85|I finally [figured] {out} how to use this app.~We need to [figure] {out} what went wrong.~I can't [figure] him {out}.~Let me [figure] {out} the cheapest way to get there.
+fill in|50|[Fill] {in} the blanks with the right word.~Can you [fill] me {in} on what happened at the meeting?~She [filled] {in} the gaps in my notes.~Just [fill] {in} this short form.
+fill out|45|You need to [fill] {out} a form to get a library card.~I [filled] {out} three job applications today.~[Fill] {out} the survey for a free coffee.~Did you [fill] {out} the visa paperwork?
+go on|95|[Go] {on}, I'm listening.~The party [went] {on} until 3 a.m.~What's [going] {on} with you lately?~We can't [go] {on} like this.
+go out|80|Do you want to [go] {out} tonight?~They've been [going] {out} for two years.~The lights [went] {out} during the storm.~I'm too tired to [go] {out}.
+go over|55|Can we [go] {over} the homework together?~The teacher [went] {over} the answers in class.~Let me [go] {over} my notes one more time.~[Go] {over} your essay before you submit it.
+go through|70|I [went] {through} all my emails this morning.~Every new founder [goes] {through} hard times.~Security [went] {through} my bag at the airport.~The payment didn't [go] {through}.
+go off|50|The fire alarm [went] {off} during class.~The milk has [gone] {off}.~A bomb [went] {off} in the city center.~My phone [went] {off} in the middle of the movie.
+go ahead|65|[Go] {ahead} and start without me.~The concert will [go] {ahead} despite the rain.~Can I use your laptop? Sure, [go] {ahead}.~The boss said we can [go] {ahead} with the plan.
+go back|85|I never want to [go] {back} to that restaurant.~Let's [go] {back} to the first slide.~She [went] {back} to school at 40.~We [go] {back} a long way; we met in kindergarten.
+grow up|80|What do you want to be when you [grow] {up}?~[Grow] {up}! You're acting like a child.~She [grew] {up} speaking two languages.~Kids [grow] {up} so fast.
+hold on|60|[Hold] {on} tight, the road is bumpy.~[Hold] {on}, that doesn't make sense.~Can you [hold] {on} while I check?~[Hold] {on} to your ticket.
+hold back|40|Don't [hold] {back}, tell me what you really think.~Fear is [holding] you {back}.~The police [held] {back} the crowd.~He couldn't [hold] {back} his laughter.
+keep up with|50|I can't [keep] {up with} all these group chats.~Slow down, I can't [keep] {up with} you!~She reads every day to [keep] {up with} AI research.~Our servers couldn't [keep] {up with} the traffic.
+keep on|45|[Keep] {on} going, you're doing great.~The baby [kept] {on} crying all night.~If you [keep] {on} practicing, you'll improve.~He [keeps] {on} asking the same question.
+keep away from|30|[Keep] {away from} sugary drinks.~Please [keep] {away from} the dog while it's eating.~She tries to [keep] {away from} drama.~[Keep] {away from} that website, it's a scam.
+let down|45|Sorry for [letting] you {down}.~The ending of the series really [let] me {down}.~Don't [let] the team {down}.~I felt [let] {down} when he didn't call.
+make up|65|They argued but [made] {up} the next day.~Women [make] {up} half of the class.~Stop [making] things {up}!~She [made] {up} a song for her son.
+make up for|40|This dessert [makes] {up for} the bad dinner.~He worked late to [make] {up for} lost time.~Nothing can [make] {up for} what you said.~How can I [make] {up for} being so late?
+make out|40|Can you [make] {out} the sign from here?~I couldn't [make] {out} his handwriting.~She tried to [make] {out} what they were saying.~How did you [make] {out} in the interview?
+pick up|90|Can you [pick] {up} some bread on your way home?~She [picked] {up} Spanish while living in Mexico.~[Pick] {up} the phone, it's your mom!~Sales [picked] {up} in December.
+point out|55|He [pointed] {out} that the store closes early.~Thanks for [pointing] that {out}.~She [pointed] {out} the bug in my code.~The guide [pointed] {out} the old church.
+set up|85|Can you help me [set] {up} my new phone?~They [set] {up} a company in their dorm room.~Let's [set] {up} a call for tomorrow.~I [set] {up} the projector before class.
+set off|40|We [set] {off} for the mountains at dawn.~Burnt toast [set] {off} the smoke alarm.~His comment [set] {off} a huge argument.~What time should we [set] {off}?
+show up|70|He didn't [show] {up} to class today.~The package finally [showed] {up}.~[Show] {up} on time for the interview.~Lots of fans [showed] {up} at the airport.
+sort out|50|I need to [sort] {out} my visa this week.~Don't worry, we'll [sort] it {out}.~Can you [sort] {out} the files by date?~They [sorted] {out} their differences.
+stand out|55|Your resume needs to [stand] {out}.~One student really [stood] {out} in the class.~Bright colors [stand] {out} on a dark background.~What makes your product [stand] {out}?
+stand up for|35|You need to [stand] {up for} yourself.~She [stood] {up for} her friend when others laughed.~He always [stands] {up for} what's right.~Thanks for [standing] {up for} me.
+think over|35|I'll [think] {over} your offer.~[Think] it {over} carefully before you sign.~She needs time to [think] things {over}.~After [thinking] it {over}, I said yes.
+throw away|55|Don't [throw] {away} the receipt.~I [threw] {away} all my old notes.~You're [throwing] {away} a great chance.~Stop [throwing] {away} food!
+try on|40|Can I [try] {on} this jacket?~She [tried] {on} ten dresses before choosing one.~[Try] these shoes {on}, they might fit.~Where can I [try] this {on}?
+try out|50|Let's [try] {out} that new ramen place.~She [tried] {out} for the basketball team.~I'm [trying] {out} a new study method.~You can [try] {out} the premium version for free.
+wake up|90|[Wake] {up}! It's nine o'clock.~I [woke] {up} with a headache.~Please [wake] me {up} at seven.~It's time to [wake] {up} and face the facts.
+work out|85|How often do you [work] {out}?~Don't worry, it'll all [work] {out}.~I can't [work] {out} the answer.~Their relationship didn't [work] {out}.
+call off|45|The wedding was [called] {off} at the last minute.~They [called] {off} the search at night.~Let's [call] {off} the meeting; there's nothing new to discuss.~The strike was [called] {off}.
+call back|55|Can you [call] me {back} later?~The recruiter never [called] {back}.~I'll [call] you {back} after the meeting.~She [called] {back} within an hour.
+calm down|65|[Calm] {down} and tell me what happened.~It took the baby an hour to [calm] {down}.~A walk helps me [calm] {down}.~The wind [calmed] {down} by evening.
+check in|50|You can [check] {in} online 24 hours before your flight.~What time can we [check] {in}?~I'm just [checking] {in} to see how you're doing.~She [checked] {in} at the front desk.
+check out|80|We have to [check] {out} by 11 a.m.~[Check] {out} my new website!~You should [check] {out} that museum.~She [checked] {out} three books from the library.
+cheer up|50|[Cheer] {up}! It's not the end of the world.~We bought her flowers to [cheer] her {up}.~Nothing could [cheer] him {up}.~Funny videos always [cheer] me {up}.
+count on|50|Can I [count] {on} you to be there?~Don't [count] {on} the bus being on time.~We're [counting] {on} you to win.~You can [count] {on} it.
+cut down on|40|You should [cut] {down on} screen time.~We [cut] {down on} meat to save money.~Try to [cut] {down on} caffeine before bed.~The company [cut] {down on} paper use.
+deal with|85|How do you [deal] {with} stress?~I'll [deal] {with} it tomorrow.~She [deals] {with} angry customers every day.~This book [deals] {with} climate change.
+drop off|45|Can you [drop] me {off} at the corner?~I [dropped] {off} the package at the post office.~I [dropped] {off} to sleep during the movie.~Sales [dropped] {off} after the holidays.
+drop out|40|Why did you [drop] {out} of the race?~Many students [drop] {out} in their first year.~Two players [dropped] {out} because of injuries.~She [dropped] {out} of the course after a week.
+end up|85|I [ended] {up} buying the more expensive one.~If you don't study, you'll [end] {up} failing.~How did you [end] {up} in California?~We [ended] {up} talking all night.
+fall apart|45|The deal [fell] {apart} at the last minute.~After the breakup, he [fell] {apart}.~This cheap chair is already [falling] {apart}.~Our plans [fell] {apart} when the flight was canceled.
+fall behind|40|If you miss class, you'll [fall] {behind}.~The project is [falling] {behind} schedule.~He [fell] {behind} on rent.~Don't [fall] {behind} on your readings.
+fall for|35|Don't [fall] {for} that scam email.~She [fell] {for} him the moment they met.~I can't believe you [fell] {for} that!~Lots of people [fall] {for} fake news.
+fall through|30|The apartment deal [fell] {through}.~Our weekend plans [fell] {through}, so we stayed home.~The sale [fell] {through} at the last minute.~If this job [falls] {through}, I'll apply elsewhere.
+give back|45|I want to [give] {back} to my community.~When will you [give] me my book {back}?~She [gave] the money {back}.~[Give] it {back}! That's mine.
+give in|45|Don't [give] {in} to peer pressure.~The kid cried until his mom [gave] {in}.~After hours of debate, I [gave] {in}.~The company refused to [give] {in} to the hackers.
+hand in|40|Did you [hand] {in} your homework?~She [handed] {in} her resignation.~[Hand] {in} your phones before the exam.~I [handed] {in} the project two days early.
+hang on|50|[Hang] {on}, I'm almost ready.~[Hang] {on} to the rail.~[Hang] {on}, let me check my calendar.~She [hung] {on} to the hope that he'd call.
+hang up|50|Don't [hang] {up}, I'm still here!~She [hung] {up} on me mid-sentence.~[Hang] {up} your coat in the closet.~I'll [hang] {up} now, talk soon.
+hear from|50|I haven't [heard] {from} him in months.~We'll [hear] {from} the next speaker after the break.~I hope to [hear] {from} you soon.~Did you [hear] {from} the landlord?
+kick off|45|The game [kicks] {off} at 7 p.m.~Let's [kick] {off} the meeting with a quick update.~We [kicked] {off} the trip with a big breakfast.~The campaign [kicked] {off} in January.
+lay down|25|The coach [laid] {down} the rules on the first day.~She [laid] {down} her bag and sat down.~The constitution [lays] {down} basic rights.~He [laid] {down} his tools and went home.
+live up to|40|Did the city [live] {up to} your expectations?~It's hard to [live] {up to} my parents' hopes.~The sequel didn't [live] {up to} the first film.~She [lived] {up to} her promise.
+log in|50|I can't [log] {in} to my account.~[Log] {in} to see your grades.~You need to [log] {in} again.~She [logged] {in} and checked her messages.
+mix up|45|Sorry, I [mixed] {up} the dates.~Don't [mix] {up} "affect" and "effect".~People often [mix] me {up} with my brother.~The labels got [mixed] {up}.
+move on|60|Let's [move] {on} to the next topic.~She [moved] {on} to a better job.~It's hard to [move] {on} after a breakup.~Okay, [moving] {on}...
+pass away|40|She [passed] {away} peacefully in her sleep.~My dog [passed] {away} last spring.~He [passed] {away} at the age of 90.~I'm sorry to hear your uncle [passed] {away}.
+pass out|40|He [passed] {out} from the heat.~I almost [passed] {out} when I saw the bill.~She [passed] {out} on the couch after the party.~The teacher [passed] {out} the tests.
+pass up|30|I can't [pass] {up} free pizza.~She [passed] {up} a job at Google to start her own company.~Never [pass] {up} a chance to learn.~He [passed] {up} the offer.
+pay back|45|When can you [pay] me {back}?~It took years to [pay] {back} the loan.~I'll [pay] you {back} for lunch.~She [paid] {back} every cent.
+pull over|35|[Pull] {over} here, I need to get out.~The officer [pulled] us {over} for speeding.~Let's [pull] {over} and check the map.~He [pulled] {over} to answer the phone.
+pull through|30|The team [pulled] {through} and won in the final minute.~Don't worry, she'll [pull] {through}.~We [pulled] {through} a tough first year.~The company barely [pulled] {through} the crisis.
+see off|20|They came to the station to [see] me {off}.~We [saw] her {off} at the airport.~I'll [see] you {off} tomorrow morning.~Friends [saw] him {off} with a party.
+settle down|40|[Settle] {down}, class, let's begin.~After years of travel, she [settled] {down} in Lisbon.~The baby finally [settled] {down}.~I'm not ready to [settle] {down} yet.
+sleep in|40|I [slept] {in} and missed my first class.~Let's [sleep] {in} tomorrow.~Sundays are for [sleeping] {in}.~She never [sleeps] {in}, even on holidays.
+slow down|60|[Slow] {down}, I can't understand you.~The economy is [slowing] {down}.~My laptop [slows] {down} when I open Chrome.~You need to [slow] {down} and rest.
+speak up|40|Could you [speak] {up}? We can't hear you at the back.~Don't be afraid to [speak] {up} in class.~She [spoke] {up} against the new rule.~If something is wrong, [speak] {up}.
+stay up|50|Don't [stay] {up} too late.~I [stayed] {up} to watch the election results.~We [stayed] {up} talking until sunrise.~How late did you [stay] {up}?
+switch off|40|[Switch] {off} the oven when it's done.~I [switch] {off} completely on weekends.~The lights [switch] {off} automatically.~He [switched] {off} halfway through the lecture.
+talk into|35|He [talked] me {into} buying a new phone.~Don't let them [talk] you {into} anything.~She [talked] her parents {into} letting her go.~I got [talked] {into} running a marathon.
+tear up|30|She [tore] {up} the old photos.~They [tore] {up} the contract.~The dog [tore] {up} my notes.~The kids [tore] {up} the wrapping paper.
+use up|35|Who [used] {up} all the hot water?~I've [used] {up} my free trial.~Don't [use] {up} all your energy in the first mile.~We [used] {up} our vacation days.
+watch out|50|[Watch] {out}! There's a bike behind you.~[Watch] {out} for scams online.~You'd better [watch] {out}, he's angry.~[Watch] {out} for that step.
+wear out|40|Walking around the city all day [wore] me {out}.~These sneakers are [worn] {out}.~Don't [wear] yourself {out} before the race.~The battery [wore] {out} after five years.
+write down|55|Did you [write] {down} the address?~[Write] {down} your goals every morning.~I [wrote] it {down} so I wouldn't forget.~She [wrote] {down} every word he said.
+blow up|55|My phone [blew] {up} with messages.~He [blew] {up} at me for no reason.~They [blew] {up} the old bridge.~Can you [blow] {up} these balloons?
+back up|50|Did you [back] {up} your phone?~My friends [backed] me {up} in the argument.~Traffic was [backed] {up} for miles.~Can you [back] {up} your claim with data?
+catch up|60|I need to [catch] {up} on sleep.~Go ahead, I'll [catch] {up} with you later.~She missed a week and had to [catch] {up}.~It was great to [catch] {up} with old friends.
+clean up|55|[Clean] {up} your room before dinner.~Who's going to [clean] {up} this mess?~Volunteers [cleaned] {up} the beach.~I need to [clean] {up} my code before submitting.
+dress up|40|Do I need to [dress] {up} for the dinner?~Kids [dress] {up} for Halloween.~She [dressed] {up} as a pirate.~You don't have to [dress] {up}, it's casual.
+burn out|45|Many doctors [burn] {out} after years of long shifts.~I [burned] {out} last semester.~Take breaks so you don't [burn] {out}.~The light bulb [burned] {out}.
+throw up|40|I think I'm going to [throw] {up}.~The baby [threw] {up} on my shirt.~She [threw] {up} after eating bad sushi.~The boat ride made me want to [throw] {up}.
+break in|30|Sorry to [break] {in}, but we're out of time.~Someone [broke] {in} while we were away.~New shoes take a week to [break] {in}.~She [broke] {in} with an important update.
+lean on|30|I [lean] {on} my sister when things get hard.~Don't [lean] {on} others for everything.~You can always [lean] {on} me.~During exams, we [leaned] {on} each other.
+look over|35|The doctor [looked] {over} my test results.~[Look] {over} your answers before handing in the test.~Could you [look] {over} this contract?~She [looked] {over} the menu.
+hang out|80|Wanna [hang] {out} this weekend?~Where do you usually [hang] {out}?~I [hung] {out} with my roommates last night.~We just [hung] {out} and played video games.
+chill out|55|Just [chill] {out}, everything's fine.~We [chilled] {out} by the pool.~[Chill] {out}, it was a joke!~I need a day to [chill] {out}.
+freak out|60|Don't [freak] {out}, but I scratched your car.~My mom [freaked] {out} when I dyed my hair.~I [freaked] {out} when the exam started.~The dog [freaks] {out} during thunderstorms.
+pig out|30|I [pigged] {out} at the buffet.~Let's [pig] {out} on tacos tonight.~We always [pig] {out} during the holidays.~Don't [pig] {out} before dinner.
+zone out|35|I [zoned] {out} and missed my stop.~Sorry, I [zoned] {out} for a second.~He [zones] {out} when people talk about football.~It's easy to [zone] {out} in long meetings.
+space out|30|I totally [spaced] {out} on your birthday. Sorry!~She [spaced] {out} during the exam.~Don't [space] {out} while driving.~I [spaced] {out} and forgot my keys.
+veg out|25|After finals, I'm going to [veg] {out} for a week.~We [vegged] {out} in front of Netflix.~Sundays are for [vegging] {out}.~He [vegged] {out} on the couch all day.
+kick back|35|[Kick] {back} and enjoy the show.~We [kicked] {back} on the beach.~Time to [kick] {back} after a long week.~They were [kicking] {back} with some drinks.
+flake out|20|Don't [flake] {out} on me tonight.~Two people [flaked] {out}, so the party was small.~He always [flakes] {out} at the last minute.~She [flaked] {out} on our study session.
+bail on|30|He [bailed] {on} the trip last minute.~Sorry for [bailing] {on} you yesterday.~Don't [bail] {on} your team.~She [bailed] {on} the group project.
+hit up|35|I'll [hit] you {up} later.~[Hit] {up} Alex, he knows a good place.~She [hit] me {up} about an internship.~We [hit] {up} a few bars downtown.
+show off|55|Stop [showing] {off}!~She wanted to [show] {off} her new shoes.~This demo will [show] {off} our best features.~He was [showing] {off} his muscles at the beach.
+suck up to|25|He's always [sucking] {up to} the manager.~Don't [suck] {up to} the teacher, just do good work.~Everyone [sucks] {up to} the CEO.~I'm not going to [suck] {up to} anyone.
+rip off|40|They [ripped] me {off} at that shop.~Don't get [ripped] {off} by tourist restaurants.~He [ripped] {off} my idea and sold it.~That website [rips] people {off}.
+screw up|45|Don't [screw] this {up}!~I [screwed] {up} my sleep schedule.~Sorry, I really [screwed] {up}.~One small bug can [screw] {up} the whole system.
+mess up|60|I [messed] {up} the recipe.~Don't [mess] {up} the order.~The time change [messed] {up} my sleep.~She [messed] {up} her lines in the play.
+mess around|40|We were just [messing] {around}.~Stop [messing] {around} with my phone!~He [messed] {around} in class and got in trouble.~I [messed] {around} with the settings until it worked.
+goof off|20|We [goofed] {off} all afternoon.~He [goofs] {off} instead of studying.~Stop [goofing] {off}, the boss is coming!~I [goofed] {off} at work today.
+geek out|25|He [geeks] {out} about mechanical keyboards.~We [geeked] {out} at the science museum.~Let me [geek] {out} for a second about this algorithm.~She always [geeks] {out} over space photos.
+nerd out|20|Sorry, I'm [nerding] {out} again.~We [nerded] {out} over board games all night.~Feel free to [nerd] {out}, I love this stuff.~They [nerded] {out} about Python libraries.
+crash at|25|You can [crash] {at} my place if you miss the train.~We [crashed] {at} a friend's apartment in New York.~Can I [crash] {at} yours this weekend?~He's been [crashing] {at} his cousin's for a month.
+pull up|40|An Uber [pulled] {up} outside.~[Pull] {up} the file on your screen.~[Pull] {up} a chair and join us.~We [pulled] {up} to the restaurant at eight.
+rock up|15|Just [rock] {up} whenever you're ready.~She [rocked] {up} in a bright yellow coat.~They [rocked] {up} with no tickets.~Don't [rock] {up} late to the interview.
+link up|20|We should [link] {up} next week.~Let's [link] {up} at the library.~I [linked] {up} with some old friends in LA.~[Link] {up} with me after the game.
+max out|25|The servers [maxed] {out} during the launch.~I've [maxed] {out} my data plan.~This laptop [maxes] {out} at 16 GB of RAM.~We [maxed] {out} the budget in a week.
+chip in|35|If we all [chip] {in}, we can buy a pizza.~Can you [chip] {in} five dollars?~Everyone [chipped] {in} with ideas.~I'll [chip] {in} for the gas.
+cough up|20|You owe me ten bucks, [cough] it {up}.~I had to [cough] {up} $50 for parking.~The company [coughed] {up} millions in fines.~Come on, [cough] {up} the details!
+shell out|25|We [shelled] {out} a fortune for that hotel.~I'm not [shelling] {out} $1,000 for a phone.~Parents [shell] {out} a lot for tutoring.~He [shelled] {out} for front-row seats.
+mouth off|15|Don't [mouth] {off} to your boss.~He [mouthed] {off} to the referee and got a red card.~She's always [mouthing] {off} online.~The kid [mouthed] {off} and lost his phone for a week.
+tell off|30|The teacher [told] us {off} for talking.~My mom [told] me {off} for coming home late.~She [told] him {off} in front of everyone.~I got [told] {off} for using my phone.
+call out|40|Fans [called] {out} the brand for its fake ads.~Thanks for [calling] me {out}, I needed that.~She [called] {out} his name across the street.~Someone needs to [call] {out} this behavior.
+sell out|40|The concert [sold] {out} in five minutes.~We've [sold] {out} of that size.~He [sold] {out} and joined the big corporation.~Tickets will [sell] {out} fast.
+cave in|25|The roof [caved] {in} after the storm.~The company finally [caved] {in} to the workers' demands.~Don't [cave] {in} now!~I always [cave] {in} when my sister asks for help.
+fess up|15|He [fessed] {up} to eating the cake.~Just [fess] {up} and apologize.~Nobody wanted to [fess] {up}.~She finally [fessed] {up} that she forgot.
+own up to|25|You need to [own] {up to} your mistakes.~Nobody [owned] {up to} breaking the printer.~He [owned] {up to} lying.~It takes courage to [own] {up to} failure.
+back off|40|[Back] {off} and give her some space.~The company [backed] {off} its plan to raise prices.~When the dog growled, I [backed] {off}.~Tell your brother to [back] {off}.
+butt in|20|Stop [butting] {in}!~Sorry to [butt] {in}, but can I ask something?~She always [butts] {in} on our conversations.~He [butted] {in} and changed the subject.
+hit on|30|Some guy [hit] {on} her at the bar.~Stop [hitting] {on} my friends.~I think the waiter was [hitting] {on} you.~He [hit] {on} a great idea in the shower.
+ask out|40|Are you going to [ask] her {out}?~He [asked] me {out} for coffee.~I was too nervous to [ask] him {out}.~She finally got [asked] {out}.
+scarf down|15|He [scarfed] {down} three tacos.~Don't [scarf] {down} your food, you'll choke.~I [scarfed] {down} breakfast and ran to class.~The kids [scarfed] {down} the cookies.
+wolf down|20|I [wolfed] {down} my lunch at my desk.~The dog [wolfed] {down} its food.~Don't [wolf] {down} your dinner.~He [wolfed] {down} a pizza by himself.
+chow down|15|Time to [chow] {down}!~We [chowed] {down} on barbecue.~The team [chowed] {down} after practice.~Let's [chow] {down} at that new diner.
+jack up|20|Airlines [jack] {up} prices during holidays.~The hotel [jacked] {up} its rates for the festival.~They [jacked] {up} the car to change the tire.~Don't let them [jack] {up} your bill.
+rack up|30|She [racked] {up} a lot of debt in college.~We [racked] {up} three wins in a row.~I [racked] {up} 20,000 steps today.~The app [racked] {up} a million downloads.
+crank up|30|[Crank] {up} the heat, it's freezing.~They [cranked] {up} production for the holidays.~He [cranked] {up} his favorite song.~Let's [crank] {up} the energy!
+amp up|20|The coach [amped] {up} the team before the game.~We need to [amp] {up} our marketing.~Coffee [amps] me {up} for the day.~They [amped] {up} security at the airport.
+pull off|45|How did you [pull] {off} that trick?~She [pulled] {off} an amazing comeback.~Not everyone can [pull] {off} a hat like that.~We [pulled] {off} the event with no budget.
+luck out|20|I [lucked] {out} and got the last ticket.~We really [lucked] {out} with this apartment.~You [lucked] {out}, the test was easy.~He [lucked] {out} with his roommate.
+clam up|15|She [clams] {up} around strangers.~When the police arrived, everyone [clammed] {up}.~Don't [clam] {up}, talk to me.~He [clammed] {up} in the interview.
+beef up|25|They [beefed] {up} security at the stadium.~I need to [beef] {up} my resume.~She [beefed] {up} her presentation with data.~He's [beefing] {up} at the gym.
+level up|30|I want to [level] {up} my English.~She [leveled] {up} from intern to engineer in a year.~This course will [level] {up} your coding skills.~My character just [leveled] {up}!
+blow off|30|He [blew] me {off} for his friends.~Don't [blow] {off} your classes.~She [blew] {off} the warning.~I [blew] {off} some steam at the gym.
+psych out|15|The other team tried to [psych] us {out}.~Don't get [psyched] {out} by the hard questions.~He [psyched] himself {out} before the exam.~Trash talk is meant to [psych] you {out}.
+psych up|20|I need to [psych] myself {up} for this interview.~The music [psyched] the crowd {up}.~We [psyched] each other {up} before the game.~Are you [psyched] {up} for the trip?
+hype up|30|The trailer [hyped] {up} the movie too much.~Stop [hyping] {up} the restaurant, it's just okay.~My friends [hyped] me {up} before my talk.~Brands [hype] {up} every new phone.
+stress out|45|Don't [stress] {out} about it.~Moving to a new city really [stressed] me {out}.~She [stresses] {out} before every test.~I'm so [stressed] {out} right now.
+cool off|30|Let's go swimming to [cool] {off}.~Give him time to [cool] {off}.~The market has [cooled] {off} lately.~[Cool] {off} before you reply to that email.
+conk out|15|My old car [conked] {out} on the highway.~I [conked] {out} as soon as I got home.~The printer [conked] {out} again.~He [conked] {out} in the middle of the movie.
+tap out|15|I'm [tapping] {out}, see you tomorrow.~She [tapped] {out} after ten hours of studying.~The fighter [tapped] {out} in the second round.~Don't [tap] {out} yet, one more level!
+lawyer up|15|Both sides [lawyered] {up} for the patent fight.~You might want to [lawyer] {up} before signing.~The band [lawyered] {up} over the song rights.~Once the dispute started, everyone [lawyered] {up}.
+gear up|30|Stores are [gearing] {up} for Black Friday.~The team is [gearing] {up} for the final.~[Gear] {up}, it's cold outside.~We're [gearing] {up} to launch in March.
+rope into|20|I got [roped] {into} helping with the move.~Don't let him [rope] you {into} his drama.~She [roped] her friends {into} the project.~How did I get [roped] {into} this?
+talk up|20|She [talked] {up} the new restaurant to everyone.~He [talked] {up} his skills in the interview.~The CEO [talked] {up} the company's future.~Stop [talking] it {up}, it's not that great.
+hook up with|20|Can you [hook] me {up with} a good dentist?~He [hooked] us {up with} free drinks.~She can [hook] you {up with} an internship.~I'll [hook] you {up with} my barber.
+fall out|30|They [fell] {out} after the trip.~We [fell] {out} years ago but made up later.~She [fell] {out} with her best friend over nothing.~Why did you two [fall] {out}?
+knock out|40|The boxer was [knocked] {out} in round one.~Let's [knock] {out} the dishes and go.~That medicine [knocked] me {out}.~She [knocked] {out} two essays in one day.
+bug out|15|I [bugged] {out} when I saw the exam questions.~Don't [bug] {out}, it's just a spider.~He [bugs] {out} about money a lot.~My eyes [bugged] {out} when I saw the price.
+wig out|10|Don't [wig] {out}, we'll find your phone.~She [wigged] {out} when she missed the flight.~He tends to [wig] {out} under pressure.~I [wigged] {out} when my code deleted everything.
+crack up|35|We [cracked] {up} at his story.~That teacher [cracks] me {up}.~I [cracked] {up} in the middle of my speech.~Everyone [cracked] {up} when the dog stole the cake.
+bum out|20|Don't let it [bum] you {out}.~I was so [bummed] {out} about missing the show.~The rain [bummed] everyone {out}.~It [bums] me {out} that you're leaving.
+lose out|30|Small businesses [lose] {out} to big chains.~Don't [lose] {out} on this deal.~She [lost] {out} on the promotion.~If you sleep in, you'll [lose] {out} on the best seats.
+dish out|20|My grandma [dished] {out} huge portions.~He loves to [dish] {out} advice.~The coach [dished] {out} punishments to late players.~The cafeteria [dishes] {out} 500 meals a day.
+big up|10|[Big] {up} the team for this win.~Everyone [bigged] {up} her performance.~He [bigs] {up} his hometown in every song.~Let's [big] {up} the volunteers.
+glam up|10|We [glammed] {up} for the awards night.~They [glammed] {up} the old café.~She loves to [glam] {up} on weekends.~Let's [glam] {up} and take photos.
+vibe with|20|I don't really [vibe] {with} his music.~We instantly [vibed] {with} each other.~Do you [vibe] {with} the new office?~She [vibes] {with} people who are honest.
+dial back|20|Let's [dial] {back} the spending this month.~He [dialed] {back} his work hours.~[Dial] it {back} a bit, you're too loud.~The company [dialed] {back} its promises.
+screw over|20|Don't [screw] {over} your friends for money.~I got [screwed] {over} by my old boss.~The deal [screwed] {over} small farmers.~He [screwed] me {over} on the rent.
+follow up|55|I'm [following] {up} on my application.~The doctor will [follow] {up} with you next week.~She [followed] {up} the call with a short email.~Don't forget to [follow] {up} after the interview.
+circle back|25|Can we [circle] {back} to this after lunch?~I'll [circle] {back} once I have more info.~Let's [circle] {back} to your question at the end.~He promised to [circle] {back}, but never did.
+reach out|55|Thanks for [reaching] {out}.~[Reach] {out} to the professor if you need help.~She [reached] {out} to me on LinkedIn.~We'll [reach] {out} when the role opens.
+loop in|20|Please [loop] {in} the design team.~She [looped] me {in} on the email chain.~[Loop] me {in} when you hear back.~We forgot to [loop] {in} legal.
+drill down|20|Can we [drill] {down} on the user data?~The report [drills] {down} into each region.~Let's [drill] {down} to the root cause.~She [drilled] {down} into the error logs.
+roll out|40|The update is [rolling] {out} this week.~They [rolled] {out} the vaccine nationwide.~We'll [roll] {out} the new design gradually.~Google [rolled] {out} a new feature.
+sign off on|15|The CFO needs to [sign] {off on} the deal.~Has legal [signed] {off on} this?~I won't [sign] {off on} that design.~She [signed] {off on} the new hire.
+push back|40|The launch was [pushed] {back} to May.~If you disagree, [push] {back}.~Employees [pushed] {back} against the new policy.~Can we [push] the meeting {back} an hour?
+flesh out|25|Let's [flesh] {out} the details tomorrow.~The writer [fleshed] {out} the characters.~Can you [flesh] {out} this idea a bit more?~We [fleshed] {out} the business plan.
+iron out|25|We still need to [iron] {out} a few details.~They [ironed] {out} their differences.~Let's [iron] {out} the bugs before launch.~The contract issues were [ironed] {out}.
+wrap up|50|Let's [wrap] {up} for today.~I'm just [wrapping] {up} my essay.~The festival [wraps] {up} on Sunday.~[Wrap] {up} warm, it's cold outside.
+step down|35|The coach [stepped] {down} after the loss.~She [stepped] {down} as club president.~He refused to [step] {down}.~I'm [stepping] {down} to focus on my studies.
+lay off|40|They [laid] {off} half the team.~My dad was [laid] {off} last year.~Big tech companies [laid] {off} thousands this year.~[Lay] {off} the sugar for a while.
+carry out|55|The police [carried] {out} a search.~We [carried] {out} the experiment twice.~Please [carry] {out} these instructions.~They [carried] {out} the plan perfectly.
+draw up|30|Let's [draw] {up} a list of candidates.~We [drew] {up} a budget for the trip.~The team [drew] {up} a new schedule.~She [drew] {up} a plan for the event.
+spin off|15|The startup was [spun] {off} from a university lab.~They plan to [spin] {off} the cloud business.~The show [spun] {off} two new series.~Google [spun] {off} several projects.
+phase out|25|Plastic bags are being [phased] {out}.~The old model will be [phased] {out} next year.~We'll [phase] {out} paper forms.~The government [phased] {out} coal plants.
+scale up|30|Can this model [scale] {up} to millions of users?~They [scaled] {up} the pilot program.~We need more funding to [scale] {up}.~The factory [scaled] {up} production.
+ramp up|30|We're [ramping] {up} production for the launch.~Pressure [ramped] {up} before the deadline.~The company [ramped] {up} its marketing.~It takes a week to [ramp] {up} on a new codebase.
+hand off|20|I'll [hand] {off} my tasks before vacation.~The runner [handed] {off} the baton.~She [handed] the client {off} to her colleague.~Let's [hand] this {off} to the support team.
+weigh in|30|Several experts [weighed] {in} on the debate.~I'd love you to [weigh] {in} on this design.~Everyone [weighed] {in} with ideas.~The CEO hasn't [weighed] {in} yet.
+factor in|30|Did you [factor] {in} the travel time?~We [factored] {in} a 10% buffer.~[Factor] {in} the cost of books.~They forgot to [factor] {in} the weather.
+map out|30|She [mapped] {out} her whole career.~Let's [map] {out} the user journey.~We [mapped] {out} our route.~I [mapped] {out} a study plan for the semester.
+lock in|25|[Lock] {in} your price before it goes up.~I'm [locked] {in} for finals week, no distractions.~They [locked] {in} the date for the wedding.~We [locked] {in} a deal with the supplier.
+free up|35|Delete old apps to [free] {up} space.~This tool [frees] {up} time for real work.~Can you [free] {up} an hour tomorrow?~Selling the car [freed] {up} some cash.
+run by|30|Can I [run] something {by} you?~I [ran] the idea {by} my professor.~[Run] it {by} legal first.~She [ran] her plan {by} the team.
+fill in for|25|Who will [fill] {in for} the teacher?~I'm [filling] {in for} Sam this week.~She [filled] {in for} the lead singer.~Can anyone [fill] {in for} me tomorrow?
+take down|40|The post was [taken] {down} after complaints.~Let me [take] {down} your email.~They [took] {down} the old fence.~[Take] {down} these notes, please.
+narrow down|35|Can you [narrow] {down} your search?~I've [narrowed] it {down} to two schools.~Let's [narrow] {down} the possible causes.~She [narrowed] {down} her options.
+sign up|70|[Sign] {up} for our newsletter.~I [signed] {up} for a Spanish class.~How many people [signed] {up}?~She [signed] {up} to volunteer.
+opt out|30|You can [opt] {out} at any time.~I [opted] {out} of the meal plan.~Many users [opt] {out} of tracking.~She [opted] {out} of the trip.
+cut back|40|I'm [cutting] {back} on social media.~The school [cut] {back} on staff.~We should [cut] {back} our expenses.~He [cut] {back} to one coffee a day.
+branch out|25|The band [branched] {out} into film music.~I want to [branch] {out} and try new things.~The bakery [branched] {out} into catering.~She [branched] {out} from design into product.
+bring on|30|We [brought] {on} a new designer.~Stress can [bring] {on} headaches.~You think you can beat me? [Bring] it {on}!~What [brought] this {on}?
+set aside|35|I [set] {aside} money for emergencies.~Let's [set] {aside} our differences.~[Set] {aside} time each day to read.~The land was [set] {aside} for a park.
+sum up|40|Can you [sum] {up} the article in one sentence?~That pretty much [sums] it {up}.~Let me [sum] {up} what we discussed.~To [sum] {up}, the test went well.
+touch on|25|The lecture [touched] {on} ethics in AI.~I'll only [touch] {on} this briefly.~She [touched] {on} her childhood in the interview.~The report [touches] {on} several risks.
+pitch in|30|If everyone [pitches] {in}, we'll finish early.~Neighbors [pitched] {in} to clean the park.~Can you [pitch] {in} with dinner?~I [pitched] {in} on the design.
+buy into|25|I don't [buy] {into} the hype.~The team never [bought] {into} the new strategy.~Lots of people [buy] {into} fad diets.~She [bought] {into} the idea right away.
+cash in on|20|Stores [cash] {in on} holiday shopping.~He [cashed] {in on} his fame.~They tried to [cash] {in on} the AI boom.~Don't let scammers [cash] {in on} your fear.
+shut down|55|[Shut] {down} your computer before leaving.~The factory [shut] {down} in 2020.~The app [shut] {down} unexpectedly.~She [shut] {down} the rumor quickly.
+burn through|20|We [burned] {through} three pots of coffee.~The startup [burned] {through} its funding.~I [burn] {through} books on vacation.~The fire [burned] {through} the forest.
+boil down to|25|What does the problem [boil] {down to}?~It all [boils] {down to} money.~Success [boils] {down to} hard work and luck.~The choice [boiled] {down to} price.
+get back to|55|Can I [get] {back to} you on that?~Let's [get] {back to} work.~She never [got] {back to} me.~I'll [get] {back to} the main point.
+put forward|30|He [put] {forward} a strong argument.~Several names were [put] {forward} for the role.~She [put] {forward} her idea at the meeting.~They [put] {forward} a new proposal.
+think through|30|Did you [think] {through} the consequences?~Let me [think] this {through}.~She [thought] {through} every detail.~We need to [think] {through} our next step.`;
+const EXM={};EXR.trim().split('\n').forEach(l=>{const [id,p,e]=l.split('|');EXM[id]={pop:+p,ex:e.split('~')}});
+for(const x of V){const m=EXM[x.id]||{pop:20,ex:[]};x.pop=m.pop;x.ex=[x.e,...m.ex]}
+const exForm=e=>(((e.match(/\[([^\]]+)\]/)||[])[1]||'')+' '+[...e.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]).join(' ')).toLowerCase();
+const popLabel=p=>p>=75?'Very common':p>=50?'Common':p>=30?'Fairly common':p>=18?'Less common':'Rare or niche';
+const popBars=p=>{const n=Math.max(1,Math.ceil(p/20));return `<span class="pop" title="${popLabel(p)}" aria-label="${popLabel(p)}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`};
+const N=V.length,TAG={c:'Core',s:'Slang',w:'Work'},NEW=10,DAY=864e5,IV=[0,1,3,7,16,35,80];
+const PARTS=[...new Set(V.map(x=>x.pform))];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+const now=()=>Date.now();
+const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>dstr(new Date()),yday=()=>dstr(new Date(now()-DAY));
+const tiles=x=>`<span class="tiles"><span class="tile v">${esc(x.head)}</span>${x.part?`<span class="tile p">${esc(x.part)}</span>`:''}</span>`;
+const exHTML=(e,mode)=>esc(e).replace(/\[([^\]]+)\]/g,(_,a)=>mode==='type'?'<span class="blank">?</span>':`<b class="hv">${a}</b>`).replace(/\{([^}]+)\}/g,(_,a)=>mode?'<span class="blank">?</span>':`<b class="hp">${a}</b>`);
+const when=t=>{const d=t-now();if(d<36e5)return 'in '+Math.max(1,Math.round(d/6e4))+' min';if(d<DAY)return 'in '+Math.round(d/36e5)+' h';const n=Math.round(d/DAY);return n<=1?'tomorrow':'in '+n+' days'};
+
+/* progress: S.p[id] = [box, due, correct, wrong]; S.k[id] = [skipped 1|0, changedAt] */
+const LS='pv-progress-v1';
+const blank=()=>({p:{},k:{},s:{last:'',n:0},t:0});
+const fix=d=>({p:Object.assign({},d&&d.p),k:Object.assign({},d&&d.k),s:Object.assign({last:'',n:0},d&&d.s),t:(d&&d.t)||0});
+let S=blank();
+try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);if(d&&d.p)S=fix(d)}}catch(e){}
+const dval=s=>{if(!s)return 0;const [y,m,d]=s.split('-').map(Number);return +new Date(y,m-1,d)};
+/* merge two progress copies word by word, so no device can wipe another */
+function merge(a,b){a=fix(a);b=fix(b);const o=blank(),n=r=>r[2]+r[3];
+ o.p=Object.assign({},a.p);for(const id in b.p){const x=o.p[id],y=b.p[id];if(!Array.isArray(y))continue;if(!x||n(y)>n(x)||(n(y)===n(x)&&y[1]>x[1]))o.p[id]=y.slice()}
+ o.k=Object.assign({},a.k);for(const id in b.k){const x=o.k[id],y=b.k[id];if(!x||y[1]>x[1])o.k[id]=y.slice()}
+ const da=dval(a.s.last),db=dval(b.s.last);o.s=da>db?{...a.s}:db>da?{...b.s}:{last:a.s.last||b.s.last,n:Math.max(a.s.n,b.s.n)};
+ o.t=Math.max(a.t,b.t);return o}
+const canon=d=>JSON.stringify([Object.keys(d.p).sort().map(k=>[k,d.p[k]]),Object.keys(d.k).sort().map(k=>[k,d.k[k]]),d.s]);
+const skipped=id=>!!(S.k[id]&&S.k[id][0]);
+const active=x=>!skipped(x.id);
+const isDue=id=>{const r=S.p[id];return !!r&&r[1]<=now()&&!skipped(id)};
+const status=id=>skipped(id)?'skipped':!S.p[id]?'new':S.p[id][0]>=4?'mastered':'learning';
+const weak=x=>{const r=S.p[x.id];return !!r&&(r[0]<=1||r[3]>r[2])};
+function grade(id,q){const r=S.p[id]?S.p[id].slice():[0,0,0,0];
+ if(q===0){r[0]=0;r[1]=now()+6e4;r[3]++}
+ else if(q===1){r[0]=Math.max(1,r[0]);r[1]=now()+DAY;r[2]++}
+ else{r[0]=Math.min(6,r[0]+1);r[1]=now()+IV[r[0]]*DAY;r[2]++}
+ S.p[id]=r;touch()}
+function quizMark(id,ok){if(!ok)return grade(id,0);if(!S.p[id]||isDue(id))return grade(id,2);const r=S.p[id].slice();r[2]++;S.p[id]=r;touch()}
+function touch(){const t=today();if(S.s.last!==t){S.s.n=S.s.last===yday()?S.s.n+1:1;S.s.last=t}S.t=now();save();stats()}
+function setSkip(id,on){S.k[id]=[on?1:0,now()];S.t=now();save();stats()}
+let ref=null,writing=false,dirty=false,timer=0,cloud=null;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ref){dirty=true;clearTimeout(timer);timer=setTimeout(flush,800)}}
+async function flush(){if(!ref||writing||!dirty)return;writing=true;dirty=false;
+ /* always fold in the newest cloud copy before writing, never overwrite it blindly */
+ const out=cloud?merge(cloud,S):S;
+ try{await ref.set(JSON.parse(JSON.stringify(out)));cloud=fix(out);note('Progress saved to your Claude account.')}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='quota_exceeded')){ref=null;note('Could not save to your account. Use Copy backup below to keep your progress.')}else{dirty=true;note('Saving... (retrying)')}}
+ writing=false;if(dirty&&ref)timer=setTimeout(flush,4000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty){clearTimeout(timer);flush()}});
+const note=t=>{$('#sync').textContent=t};
+
+function stats(){let m=0,l=0,d=0,k=0;for(const x of V){if(skipped(x.id)){k++;continue}const r=S.p[x.id];if(!r)continue;if(r[0]>=4)m++;else l++;if(r[1]<=now())d++}
+ const A=N-k;
+ $('#stM').textContent=m;$('#stL').textContent=l;$('#stD').textContent=d;
+ $('#stS').textContent=(S.s.last===today()||S.s.last===yday())?S.s.n:0;
+ $('#barM').style.width=(m/A*100)+'%';$('#barL').style.width=(l/A*100)+'%';
+ $('#legend').textContent=`${A} verbs to learn: ${A-m-l} not started.${k?` ${k} skipped.`:''}`}
+
+let view='learn',deck='all',smp=null;
+const inDeck=x=>deck==='all'||x.t===deck;
+function renderDecks(){$('#decks').innerHTML=[['all','All'],['c','Core'],['s','Slang'],['w','Work']].map(([k,n])=>`<button class="chip" data-act="deck" data-k="${k}" aria-pressed="${deck===k}">${n}</button>`).join('')}
+
+/* ---------- Learn ---------- */
+let LQ=null,flipped=false,doneN=0;
+function buildLearn(){const pool=V.filter(x=>inDeck(x)&&active(x));const due=pool.filter(x=>isDue(x.id)).sort((a,b)=>S.p[a.id][1]-S.p[b.id][1]);LQ=[...due,...shuffle(pool.filter(x=>!S.p[x.id])).slice(0,NEW)];flipped=false}
+function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),x=LQ[0];
+ if(!x){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length;const next=pool.map(y=>S.p[y.id]).filter(Boolean).map(r=>r[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
+  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${doneN} card${doneN>1?'s':''}. `:''}${next?`Next review ${when(next)}. `:''}${left} new verb${left===1?'':'s'} left in this deck.</p></div><div class="row">${left?'<button class="btn pri" data-act="more">Learn 10 new</button>':''}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
+ const r=S.p[x.id];
+ el.innerHTML=`<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
+ <div class="meta"><span class="tag t-${x.t}">${TAG[x.t]}</span><span>${r?'Review':'New'}</span><span class="grow"></span><span>${LQ.length} left</span></div>
+ <div class="big">${tiles(x)}</div>
+ <div class="skiprow"><button class="skipbtn" data-act="skip-learn">I don't need this word</button></div>
+ ${flipped?`<div class="back"><p class="mean">${esc(x.m)}</p>${exList(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
+ </div>
+ <div class="row">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
+ <p class="keys">Keys: space flips, 1 2 3 grade</p>`}
+/* example list: built-in sentences plus any Claude made this visit */
+const GEN={},GENL={};
+function exList(x){const g=GEN[x.id]||[];return `<ul class="exs">${x.ex.map(e=>`<li>${exHTML(e)}</li>`).join('')}${g.map(e=>`<li class="gen">${exHTML(e)}</li>`).join('')}</ul>${smp?`<button class="link" data-act="gen" data-id="${esc(x.id)}" ${GENL[x.id]?'disabled':''}>${GENL[x.id]?'Claude is writing...':typeof GENL[x.id]==='string'?esc(GENL[x.id]):g.length?'Even more examples from Claude':'More examples from Claude'}</button>`:''}`}
+async function genEx(id){const x=V.find(y=>y.id===id);if(!x||!smp||GENL[id]===true)return;GENL[id]=true;render();
+ const have=x.ex.concat(GEN[id]||[]).map(e=>e.replace(/[\[\]{}]/g,'')).join('\n');
+ const prompt=`Write 5 new, natural example sentences using the English phrasal verb "${x.v}" (meaning: ${x.m}). Vary the tense, person and setting (school, work, friends, travel, online life). If the verb has other common meanings, use one of them in at most one sentence. Do not repeat these:\n${have}\nMark the verb word (in its inflected form) with square brackets and the particle word(s) "${x.part}" with curly braces, exactly like: I [ran] {into} her at the store. / She [turned] the offer {down}.\nReply with ONLY a JSON array of 5 strings.`;
+ try{const r=await smp(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):null;
+  if(!Array.isArray(arr)||!arr.length)throw 0;GEN[id]=(GEN[id]||[]).concat(arr.filter(s=>typeof s==='string'&&s.length<240).slice(0,5));GENL[id]=false}
+ catch(e){GENL[id]=e&&e.code==='rate_limited'?'Too many requests, try again in a minute':'Could not get examples, tap to retry'}
+ render()}
+function doSkip(){const x=LQ.shift();setSkip(x.id,true);flipped=false;renderLearn();toast(x)}
+let toastT=0;
+function toast(x){const t=$('#toast');t.innerHTML=`<span>Skipped <b>${esc(x.v)}</b>. It won't show up again.</span><button class="link" data-act="undo-skip" data-id="${esc(x.id)}">Undo</button>`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6000)}
+function doGrade(q){const x=LQ.shift();grade(x.id,q);if(q===0)LQ.splice(Math.min(3,LQ.length),0,x);doneN++;flipped=false;renderLearn()}
+
+/* ---------- Quiz ---------- */
+const MODES=[{k:'mean',n:'Meaning',d:'See the verb, pick what it means'},{k:'verb',n:'Reverse',d:'See the meaning, pick the verb'},{k:'part',n:'Particle drop',d:'Fill in the missing up, off, out...'},{k:'type',n:'Type it',d:'Write the verb into the sentence'},{k:'use',n:'Use it',d:'Write your own sentence; Claude checks it'}];
+let qMode='mean',qSet='any',Q=null;
+function qPool(){let p=V.filter(x=>inDeck(x)&&active(x));if(qSet==='seen')p=p.filter(x=>S.p[x.id]);if(qSet==='weak')p=p.filter(weak);return p}
+function distract(x,n){const ok=y=>y.id!==x.id&&!(x.g&&y.g===x.g)&&y.m!==x.m;const same=shuffle(V.filter(y=>ok(y)&&y.head===x.head)).slice(0,2);return [...same,...shuffle(V.filter(y=>ok(y)&&!same.includes(y)&&y.t===x.t)).slice(0,n-same.length)]}
+function startQuiz(items){const p=items||shuffle(qPool()).slice(0,10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz();window.scrollTo({top:0})}
+function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const pe=shuffle(x.ex);Q.ex=pe[0];Q.ex2=pe[1]||'';
+ if(Q.mode==='mean')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.m,ok:y===x}));
+ if(Q.mode==='verb')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.v,ok:y===x}));
+ if(Q.mode==='part'){const n=x.pform.split(' ').length,bad=new Set(V.filter(y=>y.head===x.head).map(y=>y.pform));let c=shuffle(PARTS.filter(p=>p.split(' ').length===n&&!bad.has(p))).slice(0,3);if(c.length<3)c=c.concat(shuffle(PARTS.filter(p=>!bad.has(p)&&!c.includes(p))).slice(0,3-c.length));Q.opts=shuffle([x.pform,...c]).map(t=>({t,ok:t===x.pform}))}}
+function renderQuiz(){const el=$('#v-quiz');
+ if(!Q){const pool=qPool();el.innerHTML=`<p class="lab">Choose a mode</p><div class="modes">${MODES.map(m=>{const off=m.k==='use'&&!smp;return `<button class="mode" data-act="mode" data-k="${m.k}" aria-pressed="${qMode===m.k}" ${off?'disabled':''}><b>${m.n}</b><span>${off?'Needs Claude, available when opened in the Claude app':m.d}</span></button>`}).join('')}</div>
+ <p class="lab">Which verbs</p><div class="chips">${[['any','Any'],['seen','Ones I have studied'],['weak','My weak ones']].map(([k,n])=>`<button class="chip" data-act="set" data-k="${k}" aria-pressed="${qSet===k}">${n}</button>`).join('')}</div>
+ <button class="btn pri" style="width:100%" data-act="start" ${pool.length?'':'disabled'}>${pool.length?`Start ${Math.min(10,pool.length)} questions`:'No verbs in this set yet'}</button>`;return}
+ if(Q.i>=Q.items.length){const t=Q.items.length;el.innerHTML=`<div class="card plain"><p class="lab">${MODES.find(m=>m.k===Q.mode).n} round</p><div class="res">${Q.score}/${t}</div><p class="lab">${Q.score===t?'Perfect round.':Q.score>=t*.7?'Solid. Missed ones are back in your review queue.':'Keep going. Missed ones are back in your review queue.'}</p>${Q.miss.length?`<ul class="miss">${Q.miss.map(x=>`<li>${tiles(x)}<span>${esc(x.m)}</span></li>`).join('')}</ul>`:''}</div>
+ <div class="row">${Q.miss.length?'<button class="btn pri" data-act="retry">Retry missed</button>':''}<button class="btn" data-act="again">New round</button><button class="btn" data-act="modes">Change mode</button></div>`;return}
+ const x=Q.items[Q.i],t=Q.items.length;let body='';
+ const head=`<div class="qhead"><span>Question ${Q.i+1} of ${t}</span><span>Score ${Q.score}</span></div><div class="qbar"><i style="width:${Q.i/t*100}%"></i></div>`;
+ const opts=()=>`<div class="opts">${Q.opts.map((o,i)=>{const c=Q.ans===null?'':o.ok?'ok':Q.ans===i?'no':'';return `<button class="opt ${c}" data-act="opt" data-i="${i}" ${Q.ans!==null?'aria-disabled="true"':''}><kbd>${i+1}</kbd><span>${esc(o.t)}</span></button>`}).join('')}</div>`;
+ if(Q.mode==='mean')body=`<p class="lab">What does it mean?</p><div class="big" style="padding:14px 0 20px">${tiles(x)}</div>${opts()}`;
+ if(Q.mode==='verb')body=`<p class="lab">Which phrasal verb means</p><p class="prompt">${esc(x.m)}</p>${opts()}`;
+ if(Q.mode==='part')body=`<p class="lab">Pick the missing particle</p><p class="prompt">${exHTML(Q.ex,'part')}</p><p class="lab">Meaning: ${esc(x.m)}</p>${opts()}`;
+ if(Q.mode==='type')body=`<p class="lab">Type the phrasal verb in the right form</p><p class="prompt">${exHTML(Q.ex,'type')}</p><p class="lab">Meaning: ${esc(x.m)}</p><form data-form="type"><input type="text" id="ti" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. ran into" value="${esc(Q.typed)}" ${Q.ans!==null?'disabled':''}>${Q.ans===null?'<div class="row"><button class="btn" type="button" data-act="skip">Show answer</button><button class="btn pri" type="submit">Check</button></div>':''}</form>`;
+ if(Q.mode==='use')body=`<p class="lab">Write your own sentence with</p><div class="big" style="padding:10px 0 12px">${tiles(x)}</div><p class="lab" style="text-align:center">${esc(x.m)}</p><form data-form="use"><textarea id="ui" placeholder="Make it about your own life, that's how it sticks" ${Q.ans!==null||(Q.fb&&Q.fb.loading)?'disabled':''}>${esc(Q.typed)}</textarea>${Q.ans===null?`<div class="row"><button class="btn" type="button" data-act="skip">Skip</button><button class="btn pri" type="submit" ${Q.fb&&Q.fb.loading?'disabled':''}>${Q.fb&&Q.fb.loading?'Claude is reading...':'Check with Claude'}</button></div>`:''}</form>`;
+ let fb='';
+ if(Q.ans!==null){if(Q.mode==='use'&&Q.fb&&Q.fb.verdict){const v=Q.fb.verdict;fb=`<div class="fb ${v==='wrong'?'no':'ok'}"><strong>${v==='correct'?'Natural and correct':v==='almost'?'Almost there':v==='skip'?'Skipped':'Not quite'}</strong>${Q.fb.feedback?`<p style="margin:0 0 6px">${esc(Q.fb.feedback)}</p>`:''}${Q.fb.better?`<p style="margin:0"><b>Try:</b> ${esc(Q.fb.better)}</p>`:''}<p class="lab" style="margin:8px 0 0">Example: ${exHTML(Q.ex)}</p></div>`}
+  else{const ok=Q.mode==='type'?Q.fb&&Q.fb.ok:Q.opts&&Q.opts[Q.ans]&&Q.opts[Q.ans].ok;fb=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Correct':'Not quite'}</strong>${Q.fb&&Q.fb.note?`<p style="margin:0 0 6px">${esc(Q.fb.note)}</p>`:''}<p style="margin:0">${exHTML(Q.ex)}</p>${Q.ex2?`<p style="margin:4px 0 0">${exHTML(Q.ex2)}</p>`:''}<p class="lab" style="margin:6px 0 0"><b>${esc(x.v)}</b>: ${esc(x.m)}</p></div>`}
+  fb+=`<div class="row"><button class="btn pri" data-act="next">${Q.i+1<t?'Next':'See results'}</button></div>`}
+ else if(Q.fb&&Q.fb.err)fb=`<div class="fb no"><strong>Couldn't check</strong><p style="margin:0">${esc(Q.fb.err)}</p></div>`;
+ el.innerHTML=head+`<div class="card plain">${body}${fb}</div><div class="row"><button class="link" data-act="modes">Quit round</button></div>`;
+ if(Q.ans!==null){const n=el.querySelector('[data-act=next]');n&&n.focus({preventScroll:true})}}
+function answer(ok,miss){if(ok)Q.score++;else Q.miss.push(Q.items[Q.i]);quizMark(Q.items[Q.i].id,ok)}
+function pick(i){if(!Q||Q.ans!==null||!Q.opts||!Q.opts[i])return;Q.ans=i;answer(Q.opts[i].ok);renderQuiz()}
+function checkType(){const x=Q.items[Q.i],v=norm($('#ti').value);Q.typed=$('#ti').value;if(!v)return;const f=exForm(Q.ex),ok=v===norm(f),base=v===norm(x.v);Q.ans='t';Q.fb={ok:ok||base,note:ok?'':base?`Right verb. In this sentence the form is "${f}".`:`You wrote "${Q.typed.trim()}". The answer is "${f}".`};answer(ok||base);renderQuiz()}
+async function checkUse(){const x=Q.items[Q.i],txt=$('#ui').value.trim();Q.typed=txt;if(!txt||!smp)return;Q.fb={loading:true};renderQuiz();
+ const prompt=`You are a friendly, precise English tutor. A student is practicing the phrasal verb "${x.v}" (meaning: ${x.m}). Their sentence:\n"""${txt}"""\nJudge whether the phrasal verb is used correctly and naturally. Another real meaning of the same phrasal verb also counts as correct; say which meaning they used. Ignore tiny typos unless they change meaning, but mention grammar mistakes elsewhere in the sentence briefly.\nReply with ONLY a JSON object, no other text: {"verdict":"correct"|"almost"|"wrong","feedback":"one or two short sentences","better":"a corrected or more natural version of their sentence"}`;
+ try{const r=await smp(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\{[\s\S]*\}/);const d=m?JSON.parse(m[0]):null;
+  if(!d||!['correct','almost','wrong'].includes(d.verdict))throw {message:'Claude sent an answer I could not read. Try again.'};
+  Q.fb={verdict:d.verdict,feedback:String(d.feedback||''),better:String(d.better||'')};Q.ans='u';answer(d.verdict!=='wrong')}
+ catch(e){Q.fb={err:e&&e.code==='rate_limited'?'Too many checks in a row. Wait a minute and try again.':e&&e.code==='not_granted'?'Claude checking is not allowed in this view.':(e&&e.message)||'Something went wrong. Try again.'};if(e&&e.code==='not_granted'){smp=null}}
+ renderQuiz()}
+function skipQ(){const x=Q.items[Q.i];if(Q.mode==='type'){Q.typed=$('#ti').value;Q.fb={ok:false,note:`The answer is "${exForm(Q.ex)}".`}}else Q.fb={verdict:'skip'};Q.ans='s';answer(false);renderQuiz()}
+
+/* ---------- Browse ---------- */
+let bq='',bs='all',bsort='az',openId=null;
+function renderBrowse(){const el=$('#v-browse');if(!el.dataset.init){el.innerHTML='<div class="search"><input id="bq" type="search" placeholder="Search verbs or meanings" autocomplete="off" aria-label="Search"></div><div class="chips" id="bst"></div><div class="chips sortrow" id="bsort"></div><p class="count" id="bcount"></p><ul class="list" id="blist"></ul>';el.dataset.init='1';$('#bq').addEventListener('input',e=>{bq=e.target.value;listBrowse()})}listBrowse()}
+function listBrowse(){$('#bst').innerHTML=[['all','All'],['new','New'],['learning','Learning'],['mastered','Mastered'],['skipped','Skipped']].map(([k,n])=>`<button class="chip" data-act="bst" data-k="${k}" aria-pressed="${bs===k}">${n}</button>`).join('');
+ const q=norm(bq);const items=V.filter(x=>inDeck(x)&&(bs==='all'?!skipped(x.id):status(x.id)===bs)&&(!q||norm(x.v+' '+x.m).includes(q))).sort(bsort==='pop'?(a,b)=>b.pop-a.pop||a.v.localeCompare(b.v):bsort==='rare'?(a,b)=>a.pop-b.pop||a.v.localeCompare(b.v):(a,b)=>a.v.localeCompare(b.v));
+ $('#bsort').innerHTML='<span class="lab" style="margin:0">Sort</span>'+[['az','A to Z'],['pop','Most common first'],['rare','Least common first']].map(([k,n])=>`<button class="chip" data-act="sort" data-k="${k}" aria-pressed="${bsort===k}">${n}</button>`).join('');
+ $('#bcount').textContent=items.length+' verb'+(items.length===1?'':'s')+(bsort!=='az'?'. Popularity is an estimate of how often each verb comes up in everyday English.':'');
+ $('#blist').innerHTML=items.length?items.map(x=>{const r=S.p[x.id],st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${popBars(x.pop)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${exList(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!r?'Not studied yet':`${st}, right ${r[2]} times, wrong ${r[3]}, next review ${r[1]<=now()?'now':when(r[1])}`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`<button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
+
+/* ---------- Shell ---------- */
+function setView(v){view=v;for(const k of ['learn','quiz','browse']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()}
+function render(){if(view==='learn')renderLearn();if(view==='quiz')renderQuiz();if(view==='browse')renderBrowse()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='tab')setView(b.dataset.v);
+ else if(a==='deck'){deck=b.dataset.k;LQ=null;doneN=0;renderDecks();render()}
+ else if(a==='flip'){if(b.classList.contains('card')&&flipped)return;flipped=!flipped;renderLearn()}
+ else if(a==='gen')genEx(b.dataset.id);
+ else if(a==='sort'){bsort=b.dataset.k;listBrowse()}
+ else if(a==='grade')doGrade(+b.dataset.q);
+ else if(a==='more'){LQ=shuffle(V.filter(x=>inDeck(x)&&!S.p[x.id])).slice(0,NEW);doneN=0;renderLearn()}
+ else if(a==='mode'){qMode=b.dataset.k;renderQuiz()}
+ else if(a==='set'){qSet=b.dataset.k;renderQuiz()}
+ else if(a==='start'||a==='again')startQuiz();
+ else if(a==='retry')startQuiz(shuffle(Q.miss));
+ else if(a==='modes'){Q=null;renderQuiz()}
+ else if(a==='opt')pick(+b.dataset.i);
+ else if(a==='next'){Q.i++;if(Q.i<Q.items.length)prepQ();renderQuiz();window.scrollTo({top:0})}
+ else if(a==='skip')skipQ();
+ else if(a==='bst'){bs=b.dataset.k;listBrowse()}
+ else if(a==='open'){openId=openId===b.dataset.id?null:b.dataset.id;listBrowse()}
+ else if(a==='skip-learn')doSkip();
+ else if(a==='undo-skip'){const x=V.find(y=>y.id===b.dataset.id);setSkip(x.id,false);if(LQ)LQ.unshift(x);$('#toast').hidden=true;render()}
+ else if(a==='skip-browse'){setSkip(b.dataset.id,true);LQ=null;listBrowse()}
+ else if(a==='unskip'){setSkip(b.dataset.id,false);LQ=null;listBrowse()}
+ else if(a==='copy'){const txt=JSON.stringify(S);const done=()=>note('Backup copied. Paste it into Notes or a message to yourself.');try{navigator.clipboard.writeText(txt).then(done,()=>showBox(txt))}catch(e){showBox(txt)}}
+ else if(a==='restore'){showBox('')}
+ else if(a==='restore-close'){$('#bkbox').hidden=true}
+ else if(a==='apply'){try{const d=JSON.parse($('#bk').value);if(!d||typeof d.p!=='object')throw 0;S=merge(S,d);S.t=now();save();stats();LQ=null;render();$('#bkbox').hidden=true;note('Backup restored and merged with your progress.')}catch(e){note('That text is not a valid backup.')}}});
+function showBox(txt){$('#bkbox').hidden=false;const t=$('#bk');t.value=txt;$('#bkapply').hidden=!!txt;$('#bklab').textContent=txt?'Copy this text and keep it somewhere safe:':'Paste a backup here:';t.focus();if(txt)t.select()}
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;if(f==='type')checkType();if(f==='use')checkUse()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+ if(view==='learn'&&LQ&&LQ[0]){if(e.key===' '){e.preventDefault();flipped=!flipped;renderLearn()}else if(flipped&&['1','2','3'].includes(e.key))doGrade(+e.key-1)}
+ if(view==='quiz'&&Q&&Q.i<Q.items.length){if(Q.ans===null&&Q.opts&&['1','2','3','4'].includes(e.key))pick(+e.key-1)}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['learn','quiz','browse'].includes(h)&&h!==view)setView(h)});
+renderDecks();stats();setView(['learn','quiz','browse'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
+
+(async()=>{if(!(window.claude&&window.claude.use)){return}
+ claude.use('sample').then(s=>{smp=s;if(view==='quiz'&&!Q)renderQuiz()}).catch(()=>{});
+ try{const db=await claude.use('db'),u=await claude.use('user');const id=u&&await u.id();
+  if(!db||!id){note('Not signed in: progress saves on this device only. Use Copy backup to keep it.');return}
+  const r=db.doc('data/users/'+id+'/progress');
+  note('Loading your saved progress...');
+  let first=true;const slow=setTimeout(()=>{if(first)note('Still loading your saved progress. Anything you do now is kept and merged in.')},10000);
+  /* listen live: merge every cloud copy in word by word, never replace */
+  r.onSnapshot(snap=>{if(snap.metadata.hasPendingWrites)return;if(snap.metadata.fromCache&&first)return;
+   const d=snap.exists?fix(JSON.parse(JSON.stringify(snap.data()))):blank();cloud=d;
+   const before=canon(S),m=merge(S,d),changed=canon(m)!==before;S=m;
+   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+   if(first){first=false;clearTimeout(slow);ref=r;if(canon(S)!==canon(d)){dirty=true;flush()}else note('Progress saved to your Claude account.')}
+   if(changed){stats();if(!(view==='learn'&&flipped)&&!(view==='quiz'&&Q)){if(!doneN)LQ=null;render()}}},
+   e=>{clearTimeout(slow);note('Could not reach your account right now. Progress saves on this device; reopen later to sync.')})}
+ catch(e){note('Progress saves on this device only. Use Copy backup to keep it.')}})();
+}
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
