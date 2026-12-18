@@ -947,7 +947,9 @@ function pickQuiz(n){const p=qPool();if(qSet==='all')return shuffle(p).slice(0,n
  if(qSet==='smart'&&pick.length<n){const fresh=p.filter(x=>!S.p[x.id]).sort((a,b)=>b.pop-a.pop).slice(0,30);pick=pick.concat(shuffle(fresh).slice(0,n-pick.length))}
  return shuffle(pick)}
 function distract(x,n){const ok=y=>y.id!==x.id&&!(x.g&&y.g===x.g)&&y.m!==x.m;const same=shuffle(V.filter(y=>ok(y)&&y.head===x.head)).slice(0,2);return [...same,...shuffle(V.filter(y=>ok(y)&&!same.includes(y)&&y.t===x.t)).slice(0,n-same.length)]}
-function startQuiz(items){const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz();window.scrollTo({top:0})}
+/* keep the question in view: scroll so the quiz starts at the top of the screen, never to the page top */
+function toQuiz(){const el=$('#v-quiz');if(!el)return;const y=el.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:'instant'})}
+function startQuiz(items){const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz();toQuiz()}
 function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const pe=shuffle(x.ex);Q.ex=pe[0];Q.ex2=pe[1]||'';
  if(Q.mode==='mean')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.m,ok:y===x}));
  if(Q.mode==='verb')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.v,ok:y===x}));
@@ -1054,7 +1056,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='retry')startQuiz(shuffle(Q.miss));
  else if(a==='modes'){Q=null;renderQuiz()}
  else if(a==='opt')pick(+b.dataset.i);
- else if(a==='next'){Q.i++;if(Q.i<Q.items.length)prepQ();renderQuiz();window.scrollTo({top:0})}
+ else if(a==='next'){Q.i++;if(Q.i<Q.items.length)prepQ();renderQuiz();toQuiz()}
  else if(a==='skip')skipQ();
  else if(a==='bst'){bs=b.dataset.k;listBrowse()}
  else if(a==='open'){openId=openId===b.dataset.id?null:b.dataset.id;listBrowse()}
