@@ -99,7 +99,7 @@ textarea{min-height:96px;resize:vertical}
 .item{width:100%;display:flex;gap:12px;align-items:center;text-align:start;padding:10px 12px;border-radius:14px;border:0;background:var(--card);color:var(--ink);font:15px/1.35 Inter,sans-serif;cursor:pointer;min-height:56px}
 .item .m{flex:1;color:var(--mute)}
 .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dot.learning{background:var(--acc)}.dot.mastered{background:var(--ok)}
+.dot.learning{background:var(--acc)}.dot.mastered{background:var(--ok)}.dot.hard{background:var(--bad)}.dot.known{background:var(--ok);box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ok)}
 .exp{padding:10px 14px 14px;font-size:15px}
 .exp p{margin:0 0 6px}
 .count,.note{font-size:14px;color:var(--mute);margin:0 0 10px}
@@ -728,31 +728,56 @@ const tiles=x=>`<span class="tiles"><span class="tile v">${esc(x.head)}</span>${
 const exHTML=(e,mode)=>esc(e).replace(/\[([^\]]+)\]/g,(_,a)=>mode==='type'?'<span class="blank">?</span>':`<b class="hv">${a}</b>`).replace(/\{([^}]+)\}/g,(_,a)=>mode?'<span class="blank">?</span>':`<b class="hp">${a}</b>`);
 const when=t=>{const d=t-now();if(d<36e5)return 'in '+Math.max(1,Math.round(d/6e4))+' min';if(d<DAY)return 'in '+Math.round(d/36e5)+' h';const n=Math.round(d/DAY);return n<=1?'tomorrow':'in '+n+' days'};
 
-/* progress: S.p[id] = [box, due, correct, wrong]; S.k[id] = [skipped 1|0, changedAt] */
+/* Memory model, a simplified FSRS (the scheduler modern Anki uses).
+   S.p[id] = [box, due, correct, wrong, stab, diff, last, hard, lapses, known, reps]
+   stab: days until the chance of recall drops to 90%. diff: 1 (easy) to 10 (hard).
+   known: 1 after "I know it". Old 4-number records are upgraded on read.
+   S.k[id] = [skipped 1|0, changedAt] */
 const LS='pv-progress-v1';
 const blank=()=>({p:{},k:{},s:{last:'',n:0},t:0});
 const fix=d=>({p:Object.assign({},d&&d.p),k:Object.assign({},d&&d.k),s:Object.assign({last:'',n:0},d&&d.s),t:(d&&d.t)||0});
 let S=blank();
 try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);if(d&&d.p)S=fix(d)}}catch(e){}
 const dval=s=>{if(!s)return 0;const [y,m,d]=s.split('-').map(Number);return +new Date(y,m-1,d)};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const up=r=>{if(!Array.isArray(r))return null;const c=r.slice();if(c[4]==null){const b=c[0]||0,ok=c[2]||0,no=c[3]||0;c[4]=b?IV[Math.min(b,6)]:0.3;c[5]=clamp(5+no*1.5-ok*0.3,1,10);c[6]=(c[1]||now())-c[4]*DAY;c[7]=0;c[8]=no;c[9]=0;c[10]=ok+no}return c};
+const card=id=>up(S.p[id]);
+const reps=r=>{const c=up(r);return c?c[10]:-1};
 /* merge two progress copies word by word, so no device can wipe another */
-function merge(a,b){a=fix(a);b=fix(b);const o=blank(),n=r=>r[2]+r[3];
- o.p=Object.assign({},a.p);for(const id in b.p){const x=o.p[id],y=b.p[id];if(!Array.isArray(y))continue;if(!x||n(y)>n(x)||(n(y)===n(x)&&y[1]>x[1]))o.p[id]=y.slice()}
+function merge(a,b){a=fix(a);b=fix(b);const o=blank();
+ o.p=Object.assign({},a.p);for(const id in b.p){const x=up(o.p[id]),y=up(b.p[id]);if(!y)continue;if(!x||y[10]>x[10]||(y[10]===x[10]&&y[6]>x[6]))o.p[id]=y}
  o.k=Object.assign({},a.k);for(const id in b.k){const x=o.k[id],y=b.k[id];if(!x||y[1]>x[1])o.k[id]=y.slice()}
  const da=dval(a.s.last),db=dval(b.s.last);o.s=da>db?{...a.s}:db>da?{...b.s}:{last:a.s.last||b.s.last,n:Math.max(a.s.n,b.s.n)};
  o.t=Math.max(a.t,b.t);return o}
 const canon=d=>JSON.stringify([Object.keys(d.p).sort().map(k=>[k,d.p[k]]),Object.keys(d.k).sort().map(k=>[k,d.k[k]]),d.s]);
 const skipped=id=>!!(S.k[id]&&S.k[id][0]);
 const active=x=>!skipped(x.id);
-const isDue=id=>{const r=S.p[id];return !!r&&r[1]<=now()&&!skipped(id)};
-const status=id=>skipped(id)?'skipped':!S.p[id]?'new':S.p[id][0]>=4?'mastered':'learning';
-const weak=x=>{const r=S.p[x.id];return !!r&&(r[0]<=1||r[3]>r[2])};
-function grade(id,q){const r=S.p[id]?S.p[id].slice():[0,0,0,0];
- if(q===0){r[0]=0;r[1]=now()+6e4;r[3]++}
- else if(q===1){r[0]=Math.max(1,r[0]);r[1]=now()+DAY;r[2]++}
- else{r[0]=Math.min(6,r[0]+1);r[1]=now()+IV[r[0]]*DAY;r[2]++}
- S.p[id]=r;touch()}
-function quizMark(id,ok){if(!ok)return grade(id,0);if(!S.p[id]||isDue(id))return grade(id,2);const r=S.p[id].slice();r[2]++;S.p[id]=r;touch()}
+/* chance you still remember it now: FSRS power forgetting curve, 90% when elapsed = stab */
+const recall=(c,t=now())=>!c?0:Math.pow(1+Math.max(0,(t-c[6])/DAY)/(9*Math.max(c[4],0.01)),-1);
+const isDue=id=>{const c=card(id);return !!c&&c[1]<=now()&&!skipped(id)};
+const isHard=c=>!!c&&!c[9]&&(c[5]>=6.8||((c[7]+c[8])>0&&c[4]<10));
+const status=id=>{if(skipped(id))return 'skipped';const c=card(id);if(!c)return 'new';if(c[9])return 'known';if(c[4]>=21)return 'mastered';return isHard(c)?'hard':'learning'};
+const weak=x=>isHard(card(x.id));
+/* how much stability grows after a successful recall: more when the word is easier,
+   when stability is still small, and when you remembered it at the edge of forgetting */
+const growth=(c,r)=>Math.min(4,2.3*((11-c[5])/10)*Math.pow(Math.max(c[4],0.05),-0.15)*((Math.exp((1-r)*2.5)-1)/0.284));
+let UNDO=null;
+/* q: 0 again / missed, 1 hard, 2 got it, 3 I know it */
+function rate(id,q){const t=now(),old=S.p[id]?S.p[id].slice():null;let c=card(id);
+ if(!c){c=[0,0,0,0,0,5,t,0,0,0,0];
+  if(q===0){c[4]=0.05;c[5]=7}else if(q===1){c[4]=0.5;c[5]=6.5;c[7]=1}else if(q===2){c[4]=1.5;c[5]=5}else{c[4]=60;c[5]=2;c[9]=1}}
+ else{const r=recall(c,t);
+  if(q===0){c[4]=Math.max(0.05,Math.min(c[4],0.15+c[4]*0.15));c[5]=clamp(c[5]+1.8,1,10);c[8]++;c[9]=0}
+  else if(q===1){c[4]=Math.min(c[4]*(1+growth(c,r)*0.25),c[4]*1.2,2+c[4]*0.5);c[5]=clamp(c[5]+1,1,10);c[7]++;c[9]=0}
+  else if(q===2){c[4]=c[4]*(1+growth(c,r));c[5]=clamp(c[5]-0.4,1,10)}
+  else{c[4]=Math.max(c[4]*3,60);c[5]=clamp(c[5]-2,1,10);c[9]=1}}
+ if(q===0)c[3]++;else c[2]++;
+ c[4]=Math.min(c[4],400);c[6]=t;c[10]++;
+ c[0]=c[9]?5:c[4]>=21?4:c[4]>=7?3:c[4]>=2?2:c[4]>=0.5?1:0;
+ let days=c[4]*(0.95+Math.random()*0.1);if(c[9])days=Math.max(days,45);days=Math.min(days,365);
+ if(q===0)days=Math.min(days,10/1440);
+ c[1]=t+days*DAY;S.p[id]=c;UNDO={id,old};touch()}
+function quizMark(id,ok,soft){rate(id,!ok?0:soft?1:2)}
 function touch(){const t=today();if(S.s.last!==t){S.s.n=S.s.last===yday()?S.s.n+1:1;S.s.last=t}S.t=now();save();stats()}
 function setSkip(id,on){S.k[id]=[on?1:0,now()];S.t=now();save();stats()}
 let ref=null,writing=false,dirty=false,timer=0,cloud=null;
@@ -765,32 +790,53 @@ async function flush(){if(!ref||writing||!dirty)return;writing=true;dirty=false;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty){clearTimeout(timer);flush()}});
 const note=t=>{$('#sync').textContent=t};
 
-function stats(){let m=0,l=0,d=0,k=0;for(const x of V){if(skipped(x.id)){k++;continue}const r=S.p[x.id];if(!r)continue;if(r[0]>=4)m++;else l++;if(r[1]<=now())d++}
+function stats(){let m=0,l=0,d=0,k=0,kn=0,hd=0;for(const x of V){if(skipped(x.id)){k++;continue}const c=card(x.id);if(!c)continue;if(c[9]){kn++;m++}else if(c[4]>=21)m++;else{l++;if(isHard(c))hd++}if(c[1]<=now())d++}
  const A=N-k;
  $('#stM').textContent=m;$('#stL').textContent=l;$('#stD').textContent=d;
  $('#stS').textContent=(S.s.last===today()||S.s.last===yday())?S.s.n:0;
  $('#barM').style.width=(m/A*100)+'%';$('#barL').style.width=(l/A*100)+'%';
- $('#legend').textContent=`${A} verbs to learn: ${A-m-l} not started.${k?` ${k} skipped.`:''}`}
+ $('#legend').textContent=`${A-m-l} not started${hd?` · ${hd} hard`:''}${kn?` · ${kn} marked known`:''}${k?` · ${k} skipped`:''}. Mastered means you'll remember it for 3+ weeks.`}
 
 let view='learn',deck='all',smp=null;
 const inDeck=x=>deck==='all'||x.t===deck;
 function renderDecks(){$('#decks').innerHTML=[['all','All'],['c','Core'],['s','Slang'],['w','Work']].map(([k,n])=>`<button class="chip" data-act="deck" data-k="${k}" aria-pressed="${deck===k}">${n}</button>`).join('')}
 
 /* ---------- Learn ---------- */
-let LQ=null,flipped=false,doneN=0;
-function buildLearn(){const pool=V.filter(x=>inDeck(x)&&active(x));const due=pool.filter(x=>isDue(x.id)).sort((a,b)=>S.p[a.id][1]-S.p[b.id][1]);LQ=[...due,...shuffle(pool.filter(x=>!S.p[x.id])).slice(0,NEW)];flipped=false}
-function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),x=LQ[0];
- if(!x){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length;const next=pool.map(y=>S.p[y.id]).filter(Boolean).map(r=>r[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
-  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${doneN} card${doneN>1?'s':''}. `:''}${next?`Next review ${when(next)}. `:''}${left} new verb${left===1?'':'s'} left in this deck.</p></div><div class="row">${left?'<button class="btn pri" data-act="more">Learn 10 new</button>':''}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
- const r=S.p[x.id];
+/* A session holds at most 20 different words. Due words come first, the ones you are
+   closest to forgetting (and hard ones) at the top. No new words while a backlog is due.
+   Successive relearning: a missed word comes back later in the same session until you get
+   it, and a brand-new word is asked once more before the session ends. */
+const CAP=20,NEWMAX=10;
+let LQ=null,flipped=false,doneN=0,SES=null;
+function buildLearn(onlyNew){const pool=V.filter(x=>inDeck(x)&&active(x));
+ const due=pool.filter(x=>isDue(x.id));
+ const pri=x=>{const c=card(x.id);return recall(c)-(isHard(c)?0.12:0)};
+ const kn=shuffle(due.filter(x=>card(x.id)[9])),reg=due.filter(x=>!card(x.id)[9]).sort((a,b)=>pri(a)-pri(b));
+ let sel=onlyNew?[]:reg.slice(0,CAP-Math.min(2,kn.length)).concat(kn.slice(0,2));
+ if(!onlyNew&&sel.length<CAP)sel=sel.concat(kn.slice(2,2+CAP-sel.length));
+ const backlog=!onlyNew&&due.length>sel.length;
+ const nNew=backlog?0:Math.min(NEWMAX,CAP-sel.length);
+ const fresh=pool.filter(x=>!S.p[x.id]).map(x=>[x,x.pop+Math.random()*35]).sort((a,b)=>b[1]-a[1]).slice(0,nNew).map(a=>a[0]);
+ sel=shuffle(sel);const q=[];let fi=0;
+ for(let i=0;i<sel.length;i++){q.push({x:sel[i]});if(i%2===1&&fi<fresh.length)q.push({x:fresh[fi++]})}
+ while(fi<fresh.length)q.push({x:fresh[fi++]});
+ LQ=q;SES={words:q.length,due:due.length};flipped=false;doneN=0}
+function requeue(x,gap,tag){LQ.splice(Math.min(gap,LQ.length),0,{x,rep:tag})}
+function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
+ if(!it){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
+  const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
+  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${dueN} more word${dueN===1?' is':'s are'} due. Doing them in sets of 20 keeps it manageable; new words wait until you're caught up.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
+  <div class="row">${dueN?`<button class="btn pri" data-act="more">Review next ${Math.min(CAP,dueN)}</button>`:left?'<button class="btn pri" data-act="more-new">Learn 10 new</button>':''}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
+ const x=it.x,c=card(x.id),distinct=new Set(LQ.filter(i=>!i.rep).map(i=>i.x.id)).size;
+ const kind=it.rep?'Again, until it sticks':!c?'New':c[9]?'Check: marked as known':isHard(c)?'Review · hard':'Review';
  el.innerHTML=`<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
- <div class="meta"><span class="tag t-${x.t}">${TAG[x.t]}</span><span>${r?'Review':'New'}</span><span class="grow"></span><span>${LQ.length} left</span></div>
+ <div class="meta"><span class="tag t-${x.t}">${TAG[x.t]}</span><span>${kind}</span><span class="grow"></span><span>${distinct} left</span></div>
  <div class="big">${tiles(x)}</div>
- <div class="skiprow"><button class="skipbtn" data-act="skip-learn">I don't need this word</button></div>
+ <div class="skiprow"><button class="skipbtn" data-act="known-learn">I know it</button> <button class="skipbtn" data-act="skip-learn">I don't need this word</button></div>
  ${flipped?`<div class="back"><p class="mean">${esc(x.m)}</p>${exList(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
  </div>
  <div class="row">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
- <p class="keys">Keys: space flips, 1 2 3 grade</p>`}
+ <p class="keys">Keys: space flips, 1 Again, 2 Hard, 3 Got it, 4 I know it</p>`}
 /* example list: built-in sentences plus any Claude made this visit */
 const GEN={},GENL={};
 function exList(x){const g=GEN[x.id]||[];return `<ul class="exs">${x.ex.map(e=>`<li>${exHTML(e)}</li>`).join('')}${g.map(e=>`<li class="gen">${exHTML(e)}</li>`).join('')}</ul>${smp?`<button class="link" data-act="gen" data-id="${esc(x.id)}" ${GENL[x.id]?'disabled':''}>${GENL[x.id]?'Claude is writing...':typeof GENL[x.id]==='string'?esc(GENL[x.id]):g.length?'Even more examples from Claude':'More examples from Claude'}</button>`:''}`}
@@ -801,26 +847,42 @@ async function genEx(id){const x=V.find(y=>y.id===id);if(!x||!smp||GENL[id]===tr
   if(!Array.isArray(arr)||!arr.length)throw 0;GEN[id]=(GEN[id]||[]).concat(arr.filter(s=>typeof s==='string'&&s.length<240).slice(0,5));GENL[id]=false}
  catch(e){GENL[id]=e&&e.code==='rate_limited'?'Too many requests, try again in a minute':'Could not get examples, tap to retry'}
  render()}
-function doSkip(){const x=LQ.shift();setSkip(x.id,true);flipped=false;renderLearn();toast(x)}
+function dropAll(id){LQ=LQ.filter(i=>i.x.id!==id)}
+function doSkip(){const x=LQ[0].x;dropAll(x.id);setSkip(x.id,true);flipped=false;renderLearn();toast(`Skipped <b>${esc(x.v)}</b>. It won't show up again.`,'undo-skip',x.id)}
+function doKnown(){const x=LQ[0].x;dropAll(x.id);rate(x.id,3);doneN++;flipped=false;renderLearn();toast(`<b>${esc(x.v)}</b> marked as known. It will come back every few months to check.`,'undo-known',x.id)}
 let toastT=0;
-function toast(x){const t=$('#toast');t.innerHTML=`<span>Skipped <b>${esc(x.v)}</b>. It won't show up again.</span><button class="link" data-act="undo-skip" data-id="${esc(x.id)}">Undo</button>`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6000)}
-function doGrade(q){const x=LQ.shift();grade(x.id,q);if(q===0)LQ.splice(Math.min(3,LQ.length),0,x);doneN++;flipped=false;renderLearn()}
+function toast(msg,act,id){const t=$('#toast');t.innerHTML=`<span>${msg}</span>${act?`<button class="link" data-act="${act}" data-id="${esc(id)}">Undo</button>`:''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6000)}
+function doGrade(q){const it=LQ.shift(),x=it.x,wasNew=!S.p[x.id];rate(x.id,q);
+ if(q===0)requeue(x,3,true);
+ else if(wasNew&&!it.rep)requeue(x,q===1?4:6,true);
+ if(!it.rep)doneN++;flipped=false;renderLearn()}
 
 /* ---------- Quiz ---------- */
 const MODES=[{k:'mean',n:'Meaning',d:'See the verb, pick what it means'},{k:'verb',n:'Reverse',d:'See the meaning, pick the verb'},{k:'part',n:'Particle drop',d:'Fill in the missing up, off, out...'},{k:'type',n:'Type it',d:'Write the verb into the sentence'},{k:'use',n:'Use it',d:'Write your own sentence; Claude checks it'}];
-let qMode='mean',qSet='any',Q=null;
-function qPool(){let p=V.filter(x=>inDeck(x)&&active(x));if(qSet==='seen')p=p.filter(x=>S.p[x.id]);if(qSet==='weak')p=p.filter(weak);return p}
+let qMode='mean',qSet='smart',Q=null;
+/* Smart mix: retrieval practice is worth most for words you are starting to forget,
+   words learned in the last few days, and words you found hard or missed. Mastered words
+   show up less, "known" words only rarely, all interleaved in one round. */
+function qWeight(x){const c=card(x.id);if(!c)return 0;if(c[9])return 0.04;
+ let w=0.15+2*(1-recall(c))+0.9*Math.min(c[7],3)+1*Math.min(c[8],3)+Math.max(0,c[5]-5)*0.2;
+ if(c[4]<3)w+=1;else if(c[4]<10)w+=0.5;if(c[4]>=21)w*=0.5;return Math.max(0.05,w)}
+function wpick(items,ws,n){items=items.slice();ws=ws.slice();const out=[];while(out.length<n&&items.length){const tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;while(i<ws.length-1&&r>=ws[i]){r-=ws[i];i++}out.push(items[i]);items.splice(i,1);ws.splice(i,1)}return out}
+function qPool(){let p=V.filter(x=>inDeck(x)&&active(x));if(qSet==='weak')p=p.filter(weak);if(qSet==='smart'){const seen=p.filter(x=>S.p[x.id]);return seen.length?seen:p}return p}
+function pickQuiz(n){const p=qPool();if(qSet==='all')return shuffle(p).slice(0,n);
+ let pick=wpick(p.filter(x=>S.p[x.id]),p.filter(x=>S.p[x.id]).map(qWeight),n);
+ if(qSet==='smart'&&pick.length<n){const fresh=p.filter(x=>!S.p[x.id]).sort((a,b)=>b.pop-a.pop).slice(0,30);pick=pick.concat(shuffle(fresh).slice(0,n-pick.length))}
+ return shuffle(pick)}
 function distract(x,n){const ok=y=>y.id!==x.id&&!(x.g&&y.g===x.g)&&y.m!==x.m;const same=shuffle(V.filter(y=>ok(y)&&y.head===x.head)).slice(0,2);return [...same,...shuffle(V.filter(y=>ok(y)&&!same.includes(y)&&y.t===x.t)).slice(0,n-same.length)]}
-function startQuiz(items){const p=items||shuffle(qPool()).slice(0,10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz();window.scrollTo({top:0})}
+function startQuiz(items){const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz();window.scrollTo({top:0})}
 function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const pe=shuffle(x.ex);Q.ex=pe[0];Q.ex2=pe[1]||'';
  if(Q.mode==='mean')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.m,ok:y===x}));
  if(Q.mode==='verb')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.v,ok:y===x}));
  if(Q.mode==='part'){const n=x.pform.split(' ').length,bad=new Set(V.filter(y=>y.head===x.head).map(y=>y.pform));let c=shuffle(PARTS.filter(p=>p.split(' ').length===n&&!bad.has(p))).slice(0,3);if(c.length<3)c=c.concat(shuffle(PARTS.filter(p=>!bad.has(p)&&!c.includes(p))).slice(0,3-c.length));Q.opts=shuffle([x.pform,...c]).map(t=>({t,ok:t===x.pform}))}}
 function renderQuiz(){const el=$('#v-quiz');
  if(!Q){const pool=qPool();el.innerHTML=`<p class="lab">Choose a mode</p><div class="modes">${MODES.map(m=>{const off=m.k==='use'&&!smp;return `<button class="mode" data-act="mode" data-k="${m.k}" aria-pressed="${qMode===m.k}" ${off?'disabled':''}><b>${m.n}</b><span>${off?'Needs Claude, available when opened in the Claude app':m.d}</span></button>`}).join('')}</div>
- <p class="lab">Which verbs</p><div class="chips">${[['any','Any'],['seen','Ones I have studied'],['weak','My weak ones']].map(([k,n])=>`<button class="chip" data-act="set" data-k="${k}" aria-pressed="${qSet===k}">${n}</button>`).join('')}</div>
- <button class="btn pri" style="width:100%" data-act="start" ${pool.length?'':'disabled'}>${pool.length?`Start ${Math.min(10,pool.length)} questions`:'No verbs in this set yet'}</button>`;return}
- if(Q.i>=Q.items.length){const t=Q.items.length;el.innerHTML=`<div class="card plain"><p class="lab">${MODES.find(m=>m.k===Q.mode).n} round</p><div class="res">${Q.score}/${t}</div><p class="lab">${Q.score===t?'Perfect round.':Q.score>=t*.7?'Solid. Missed ones are back in your review queue.':'Keep going. Missed ones are back in your review queue.'}</p>${Q.miss.length?`<ul class="miss">${Q.miss.map(x=>`<li>${tiles(x)}<span>${esc(x.m)}</span></li>`).join('')}</ul>`:''}</div>
+ <p class="lab">Which verbs</p><div class="chips">${[['smart','Smart mix'],['weak','Hard and missed'],['all','Any word']].map(([k,n])=>`<button class="chip" data-act="set" data-k="${k}" aria-pressed="${qSet===k}">${n}</button>`).join('')}</div><p class="lab">${qSet==='smart'?'Picks words you learned recently, pressed Hard on, missed, or are about to forget. Mastered words come up less, known words rarely.':qSet==='weak'?'Only words you pressed Hard or Again on, or got wrong.':'Random words from the whole deck, including ones you haven\'t studied.'}</p>
+ <button class="btn pri" style="width:100%" data-act="start" ${pool.length?'':'disabled'}>${pool.length?`Start ${Math.min(10,pool.length)} questions`:qSet==='weak'?'No hard words yet':'No verbs in this set yet'}</button>`;return}
+ if(Q.i>=Q.items.length){const t=Q.items.length;el.innerHTML=`<div class="card plain"><p class="lab">${MODES.find(m=>m.k===Q.mode).n} round</p><div class="res">${Q.score}/${t}</div><p class="lab">${Q.score===t?'Perfect round.':Q.score>=t*.7?'Solid. Missed words come back in reviews soon and lose their known mark.':'Keep going. Missed words come back in reviews soon until they stick.'}</p>${Q.miss.length?`<ul class="miss">${Q.miss.map(x=>`<li>${tiles(x)}<span>${esc(x.m)}</span></li>`).join('')}</ul>`:''}</div>
  <div class="row">${Q.miss.length?'<button class="btn pri" data-act="retry">Retry missed</button>':''}<button class="btn" data-act="again">New round</button><button class="btn" data-act="modes">Change mode</button></div>`;return}
  const x=Q.items[Q.i],t=Q.items.length;let body='';
  const head=`<div class="qhead"><span>Question ${Q.i+1} of ${t}</span><span>Score ${Q.score}</span></div><div class="qbar"><i style="width:${Q.i/t*100}%"></i></div>`;
@@ -837,14 +899,14 @@ function renderQuiz(){const el=$('#v-quiz');
  else if(Q.fb&&Q.fb.err)fb=`<div class="fb no"><strong>Couldn't check</strong><p style="margin:0">${esc(Q.fb.err)}</p></div>`;
  el.innerHTML=head+`<div class="card plain">${body}${fb}</div><div class="row"><button class="link" data-act="modes">Quit round</button></div>`;
  if(Q.ans!==null){const n=el.querySelector('[data-act=next]');n&&n.focus({preventScroll:true})}}
-function answer(ok,miss){if(ok)Q.score++;else Q.miss.push(Q.items[Q.i]);quizMark(Q.items[Q.i].id,ok)}
+function answer(ok,soft){if(ok)Q.score++;else Q.miss.push(Q.items[Q.i]);quizMark(Q.items[Q.i].id,ok,soft)}
 function pick(i){if(!Q||Q.ans!==null||!Q.opts||!Q.opts[i])return;Q.ans=i;answer(Q.opts[i].ok);renderQuiz()}
-function checkType(){const x=Q.items[Q.i],v=norm($('#ti').value);Q.typed=$('#ti').value;if(!v)return;const f=exForm(Q.ex),ok=v===norm(f),base=v===norm(x.v);Q.ans='t';Q.fb={ok:ok||base,note:ok?'':base?`Right verb. In this sentence the form is "${f}".`:`You wrote "${Q.typed.trim()}". The answer is "${f}".`};answer(ok||base);renderQuiz()}
+function checkType(){const x=Q.items[Q.i],v=norm($('#ti').value);Q.typed=$('#ti').value;if(!v)return;const f=exForm(Q.ex),ok=v===norm(f),base=v===norm(x.v);Q.ans='t';Q.fb={ok:ok||base,note:ok?'':base?`Right verb. In this sentence the form is "${f}".`:`You wrote "${Q.typed.trim()}". The answer is "${f}".`};answer(ok||base,!ok&&base);renderQuiz()}
 async function checkUse(){const x=Q.items[Q.i],txt=$('#ui').value.trim();Q.typed=txt;if(!txt||!smp)return;Q.fb={loading:true};renderQuiz();
  const prompt=`You are a friendly, precise English tutor. A student is practicing the phrasal verb "${x.v}" (meaning: ${x.m}). Their sentence:\n"""${txt}"""\nJudge whether the phrasal verb is used correctly and naturally. Another real meaning of the same phrasal verb also counts as correct; say which meaning they used. Ignore tiny typos unless they change meaning, but mention grammar mistakes elsewhere in the sentence briefly.\nReply with ONLY a JSON object, no other text: {"verdict":"correct"|"almost"|"wrong","feedback":"one or two short sentences","better":"a corrected or more natural version of their sentence"}`;
  try{const r=await smp(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\{[\s\S]*\}/);const d=m?JSON.parse(m[0]):null;
   if(!d||!['correct','almost','wrong'].includes(d.verdict))throw {message:'Claude sent an answer I could not read. Try again.'};
-  Q.fb={verdict:d.verdict,feedback:String(d.feedback||''),better:String(d.better||'')};Q.ans='u';answer(d.verdict!=='wrong')}
+  Q.fb={verdict:d.verdict,feedback:String(d.feedback||''),better:String(d.better||'')};Q.ans='u';answer(d.verdict!=='wrong',d.verdict==='almost')}
  catch(e){Q.fb={err:e&&e.code==='rate_limited'?'Too many checks in a row. Wait a minute and try again.':e&&e.code==='not_granted'?'Claude checking is not allowed in this view.':(e&&e.message)||'Something went wrong. Try again.'};if(e&&e.code==='not_granted'){smp=null}}
  renderQuiz()}
 function skipQ(){const x=Q.items[Q.i];if(Q.mode==='type'){Q.typed=$('#ti').value;Q.fb={ok:false,note:`The answer is "${exForm(Q.ex)}".`}}else Q.fb={verdict:'skip'};Q.ans='s';answer(false);renderQuiz()}
@@ -852,11 +914,11 @@ function skipQ(){const x=Q.items[Q.i];if(Q.mode==='type'){Q.typed=$('#ti').value
 /* ---------- Browse ---------- */
 let bq='',bs='all',bsort='az',openId=null;
 function renderBrowse(){const el=$('#v-browse');if(!el.dataset.init){el.innerHTML='<div class="search"><input id="bq" type="search" placeholder="Search verbs or meanings" autocomplete="off" aria-label="Search"></div><div class="chips" id="bst"></div><div class="chips sortrow" id="bsort"></div><p class="count" id="bcount"></p><ul class="list" id="blist"></ul>';el.dataset.init='1';$('#bq').addEventListener('input',e=>{bq=e.target.value;listBrowse()})}listBrowse()}
-function listBrowse(){$('#bst').innerHTML=[['all','All'],['new','New'],['learning','Learning'],['mastered','Mastered'],['skipped','Skipped']].map(([k,n])=>`<button class="chip" data-act="bst" data-k="${k}" aria-pressed="${bs===k}">${n}</button>`).join('');
+function listBrowse(){$('#bst').innerHTML=[['all','All'],['new','New'],['learning','Learning'],['hard','Hard'],['mastered','Mastered'],['known','Known'],['skipped','Skipped']].map(([k,n])=>`<button class="chip" data-act="bst" data-k="${k}" aria-pressed="${bs===k}">${n}</button>`).join('');
  const q=norm(bq);const items=V.filter(x=>inDeck(x)&&(bs==='all'?!skipped(x.id):status(x.id)===bs)&&(!q||norm(x.v+' '+x.m).includes(q))).sort(bsort==='pop'?(a,b)=>b.pop-a.pop||a.v.localeCompare(b.v):bsort==='rare'?(a,b)=>a.pop-b.pop||a.v.localeCompare(b.v):(a,b)=>a.v.localeCompare(b.v));
  $('#bsort').innerHTML='<span class="lab" style="margin:0">Sort</span>'+[['az','A to Z'],['pop','Most common first'],['rare','Least common first']].map(([k,n])=>`<button class="chip" data-act="sort" data-k="${k}" aria-pressed="${bsort===k}">${n}</button>`).join('');
  $('#bcount').textContent=items.length+' verb'+(items.length===1?'':'s')+(bsort!=='az'?'. Popularity is an estimate of how often each verb comes up in everyday English.':'');
- $('#blist').innerHTML=items.length?items.map(x=>{const r=S.p[x.id],st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${popBars(x.pop)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${exList(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!r?'Not studied yet':`${st}, right ${r[2]} times, wrong ${r[3]}, next review ${r[1]<=now()?'now':when(r[1])}`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`<button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
+ $('#blist').innerHTML=items.length?items.map(x=>{const c=card(x.id),st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${popBars(x.pop)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${exList(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!c?'Not studied yet':`${st==='known'?'Marked as known':st}. Right ${c[2]}×, wrong ${c[3]}×${c[7]?`, hard ${c[7]}×`:''}. Chance you remember it now: ${Math.round(recall(c)*100)}%. Next review ${c[1]<=now()?'now':when(c[1])}.`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`${st==='known'?`<button class="link" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="link" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`} <button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
 
 /* ---------- Shell ---------- */
 function setView(v){view=v;for(const k of ['learn','quiz','browse']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()}
@@ -868,7 +930,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='gen')genEx(b.dataset.id);
  else if(a==='sort'){bsort=b.dataset.k;listBrowse()}
  else if(a==='grade')doGrade(+b.dataset.q);
- else if(a==='more'){LQ=shuffle(V.filter(x=>inDeck(x)&&!S.p[x.id])).slice(0,NEW);doneN=0;renderLearn()}
+ else if(a==='more'){buildLearn();renderLearn()}
+ else if(a==='more-new'){buildLearn(true);renderLearn()}
+ else if(a==='known-learn')doKnown();
+ else if(a==='undo-known'){if(UNDO&&UNDO.id===b.dataset.id){if(UNDO.old)S.p[UNDO.id]=UNDO.old;else delete S.p[UNDO.id];S.t=now();save();stats();const x=V.find(y=>y.id===UNDO.id);if(LQ&&x)LQ.unshift({x});doneN=Math.max(0,doneN-1);UNDO=null}$('#toast').hidden=true;render()}
+ else if(a==='known-browse'){rate(b.dataset.id,3);LQ=null;listBrowse()}
+ else if(a==='unknown-browse'){const c=card(b.dataset.id);if(c){c[9]=0;c[4]=Math.min(c[4],21);c[1]=now()+c[4]*DAY;S.p[b.dataset.id]=c;S.t=now();save();stats()}LQ=null;listBrowse()}
  else if(a==='mode'){qMode=b.dataset.k;renderQuiz()}
  else if(a==='set'){qSet=b.dataset.k;renderQuiz()}
  else if(a==='start'||a==='again')startQuiz();
@@ -880,7 +947,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='bst'){bs=b.dataset.k;listBrowse()}
  else if(a==='open'){openId=openId===b.dataset.id?null:b.dataset.id;listBrowse()}
  else if(a==='skip-learn')doSkip();
- else if(a==='undo-skip'){const x=V.find(y=>y.id===b.dataset.id);setSkip(x.id,false);if(LQ)LQ.unshift(x);$('#toast').hidden=true;render()}
+ else if(a==='undo-skip'){const x=V.find(y=>y.id===b.dataset.id);setSkip(x.id,false);if(LQ)LQ.unshift({x});$('#toast').hidden=true;render()}
  else if(a==='skip-browse'){setSkip(b.dataset.id,true);LQ=null;listBrowse()}
  else if(a==='unskip'){setSkip(b.dataset.id,false);LQ=null;listBrowse()}
  else if(a==='copy'){const txt=JSON.stringify(S);const done=()=>note('Backup copied. Paste it into Notes or a message to yourself.');try{navigator.clipboard.writeText(txt).then(done,()=>showBox(txt))}catch(e){showBox(txt)}}
@@ -890,7 +957,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 function showBox(txt){$('#bkbox').hidden=false;const t=$('#bk');t.value=txt;$('#bkapply').hidden=!!txt;$('#bklab').textContent=txt?'Copy this text and keep it somewhere safe:':'Paste a backup here:';t.focus();if(txt)t.select()}
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;if(f==='type')checkType();if(f==='use')checkUse()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
- if(view==='learn'&&LQ&&LQ[0]){if(e.key===' '){e.preventDefault();flipped=!flipped;renderLearn()}else if(flipped&&['1','2','3'].includes(e.key))doGrade(+e.key-1)}
+ if(view==='learn'&&LQ&&LQ[0]){if(e.key===' '){e.preventDefault();flipped=!flipped;renderLearn()}else if(e.key==='4')doKnown();else if(flipped&&['1','2','3'].includes(e.key))doGrade(+e.key-1)}
  if(view==='quiz'&&Q&&Q.i<Q.items.length){if(Q.ans===null&&Q.opts&&['1','2','3','4'].includes(e.key))pick(+e.key-1)}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['learn','quiz','browse'].includes(h)&&h!==view)setView(h)});
 renderDecks();stats();setView(['learn','quiz','browse'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
