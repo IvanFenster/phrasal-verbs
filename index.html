@@ -122,7 +122,33 @@ textarea{min-height:96px;resize:vertical}
 .pop i{width:4px;border-radius:1px;background:var(--line)}.pop i:nth-child(1){height:5px}.pop i:nth-child(2){height:7px}.pop i:nth-child(3){height:9px}.pop i:nth-child(4){height:11px}.pop i:nth-child(5){height:14px}
 .pop i.on{background:var(--vt)}
 .sortrow{align-items:center}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;min-height:290px}.prompt{font-size:20px}}
+
+.tbar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+.goalline{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--card);font-size:15px}
+.goalline.risk{background:light-dark(#fff1ec,#3a1d14)}.goalline b{font-weight:700}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+.sbox{background:var(--card);border-radius:16px;padding:12px 14px}.sbox b{display:block;font:800 26px/1.1 Archivo,sans-serif}.sbox span{font-size:13px;color:var(--mute)}
+.sec{margin:0 0 22px}.sec h3{font:700 18px Archivo,sans-serif;margin:0 0 4px}.sec>.lab{margin-bottom:10px}
+.hero{display:flex;gap:16px;align-items:center;background:var(--band);color:#fff;border-radius:20px;padding:18px;margin-bottom:18px}
+.hero .num{font:800 clamp(48px,14vw,64px)/1 Archivo,sans-serif}.hero p{margin:2px 0 0;color:#d6dbff;font-size:15px}.hero h3{margin:0;font:700 20px Archivo,sans-serif}
+.ring{flex:none;width:84px;height:84px;margin-left:auto;display:grid;place-items:center;border-radius:50%;font:700 15px Inter,sans-serif;text-align:center;line-height:1.1}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;width:max-content;max-width:100%}
+.heat i{width:13px;height:13px;border-radius:3px;background:var(--line)}
+.heat i.l1{background:color-mix(in srgb,var(--vt) 30%,var(--line))}.heat i.l2{background:color-mix(in srgb,var(--vt) 55%,var(--line))}.heat i.l3{background:color-mix(in srgb,var(--vt) 80%,var(--line))}.heat i.l4{background:var(--vt)}
+.heat i.fut{background:transparent}.heat i.td{outline:2px solid var(--acc);outline-offset:1px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1.5px solid var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.bars i{display:block;background:var(--vt);border-radius:3px 3px 0 0}.bars i.miss{background:var(--acc);border-radius:0}
+.blab{display:flex;gap:4px;font-size:12px;color:var(--mute);margin-top:4px}.blab span{flex:1;text-align:center;min-width:0;overflow:hidden}
+.stack{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--line);margin:6px 0 10px}.stack i{display:block;height:100%}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.legend2 span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.badge{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}.badge b{display:block;font-size:15px}
+.badge.got{border-color:var(--vt);background:color-mix(in srgb,var(--vt) 10%,transparent)}.badge.got b::before{content:"✓ ";color:var(--vt)}
+.badge .mini{height:5px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}.badge .mini i{display:block;height:100%;background:var(--acc)}
+.hlist{list-style:none;padding:0;margin:0;display:grid;gap:6px}.hlist li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}.hlist .tiles{font-size:16px}
+.nextms{margin-top:10px;font-size:15px}.nextms .mini{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}.nextms .mini i{display:block;height:100%;background:var(--acc)}
+@media(max-width:600px){.tabs button{font-size:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;min-height:290px}.prompt{font-size:20px}}
 </style>
 </head>
 <body>
@@ -131,10 +157,10 @@ textarea{min-height:96px;resize:vertical}
   <h1>Phrasal verbs practice</h1>
   <p class="sub" id="sub">Everyday, slang and workplace verbs, with spaced review</p>
   <div class="stats">
-   <div><b id="stM">0</b><span>mastered</span></div>
-   <div><b id="stL">0</b><span>learning</span></div>
+   <div><b id="stS">0</b><span id="stSl">day streak</span></div>
+   <div><b id="stT">0/20</b><span>today's goal</span><i class="tbar"><i id="stTb"></i></i></div>
    <div><b id="stD">0</b><span>due now</span></div>
-   <div><b id="stS">0</b><span>day streak</span></div>
+   <div><b id="stM">0</b><span>mastered</span></div>
   </div>
   <div class="bar" aria-hidden="true"><i class="m" id="barM" style="width:0"></i><i class="l" id="barL" style="width:0"></i></div>
   <p class="legend" id="legend"></p>
@@ -142,14 +168,17 @@ textarea{min-height:96px;resize:vertical}
    <button role="tab" data-act="tab" data-v="learn" id="tab-learn">Learn</button>
    <button role="tab" data-act="tab" data-v="quiz" id="tab-quiz">Quiz</button>
    <button role="tab" data-act="tab" data-v="browse" id="tab-browse">Browse</button>
+   <button role="tab" data-act="tab" data-v="stats" id="tab-stats">Stats</button>
   </nav>
  </div>
 </header>
 <main class="wrap">
+ <p class="goalline" id="goalline" hidden></p>
  <div class="chips" id="decks"></div>
  <section id="v-learn"></section>
  <section id="v-quiz" hidden></section>
  <section id="v-browse" hidden></section>
+ <section id="v-stats" hidden></section>
  <p class="note" id="sync">Offline app: progress saves on this phone. Use Copy backup and Restore to move it between this app and the Claude version.</p>
  <div class="bkrow"><button class="link" data-act="copy">Copy backup</button><button class="link" data-act="restore">Restore from backup</button></div>
  <div id="bkbox" hidden><p class="lab" id="bklab"></p><textarea id="bk" spellcheck="false" aria-label="Backup text"></textarea><div class="row"><button class="btn" data-act="restore-close">Close</button><button class="btn pri" id="bkapply" data-act="apply">Restore</button></div></div>
@@ -734,8 +763,8 @@ const when=t=>{const d=t-now();if(d<36e5)return 'in '+Math.max(1,Math.round(d/6e
    known: 1 after "I know it". Old 4-number records are upgraded on read.
    S.k[id] = [skipped 1|0, changedAt] */
 const LS='pv-progress-v1';
-const blank=()=>({p:{},k:{},s:{last:'',n:0},t:0});
-const fix=d=>({p:Object.assign({},d&&d.p),k:Object.assign({},d&&d.k),s:Object.assign({last:'',n:0},d&&d.s),t:(d&&d.t)||0});
+const blank=()=>({p:{},k:{},h:{},s:{last:'',n:0},t:0});
+const fix=d=>({p:Object.assign({},d&&d.p),k:Object.assign({},d&&d.k),h:Object.assign({},d&&d.h),s:Object.assign({last:'',n:0},d&&d.s),t:(d&&d.t)||0});
 let S=blank();
 try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);if(d&&d.p)S=fix(d)}}catch(e){}
 const dval=s=>{if(!s)return 0;const [y,m,d]=s.split('-').map(Number);return +new Date(y,m-1,d)};
@@ -747,9 +776,10 @@ const reps=r=>{const c=up(r);return c?c[10]:-1};
 function merge(a,b){a=fix(a);b=fix(b);const o=blank();
  o.p=Object.assign({},a.p);for(const id in b.p){const x=up(o.p[id]),y=up(b.p[id]);if(!y)continue;if(!x||y[10]>x[10]||(y[10]===x[10]&&y[6]>x[6]))o.p[id]=y}
  o.k=Object.assign({},a.k);for(const id in b.k){const x=o.k[id],y=b.k[id];if(!x||y[1]>x[1])o.k[id]=y.slice()}
+ o.h=Object.assign({},a.h);for(const d in b.h){const x=o.h[d],y=b.h[d];if(!Array.isArray(y))continue;o.h[d]=x?y.map((v,i)=>Math.max(v||0,x[i]||0)):y.slice()}
  const da=dval(a.s.last),db=dval(b.s.last);o.s=da>db?{...a.s}:db>da?{...b.s}:{last:a.s.last||b.s.last,n:Math.max(a.s.n,b.s.n)};
  o.t=Math.max(a.t,b.t);return o}
-const canon=d=>JSON.stringify([Object.keys(d.p).sort().map(k=>[k,d.p[k]]),Object.keys(d.k).sort().map(k=>[k,d.k[k]]),d.s]);
+const canon=d=>JSON.stringify([Object.keys(d.p).sort().map(k=>[k,d.p[k]]),Object.keys(d.k).sort().map(k=>[k,d.k[k]]),Object.keys(d.h||{}).sort().map(k=>[k,d.h[k]]),d.s]);
 const skipped=id=>!!(S.k[id]&&S.k[id][0]);
 const active=x=>!skipped(x.id);
 /* chance you still remember it now: FSRS power forgetting curve, 90% when elapsed = stab */
@@ -763,7 +793,7 @@ const weak=x=>isHard(card(x.id));
 const growth=(c,r)=>Math.min(4,2.3*((11-c[5])/10)*Math.pow(Math.max(c[4],0.05),-0.15)*((Math.exp((1-r)*2.5)-1)/0.284));
 let UNDO=null;
 /* q: 0 again / missed, 1 hard, 2 got it, 3 I know it */
-function rate(id,q){const t=now(),old=S.p[id]?S.p[id].slice():null;let c=card(id);
+function rate(id,q){const t=now(),old=S.p[id]?S.p[id].slice():null;let c=card(id);logAnswer(q,!c);
  if(!c){c=[0,0,0,0,0,5,t,0,0,0,0];
   if(q===0){c[4]=0.05;c[5]=7}else if(q===1){c[4]=0.5;c[5]=6.5;c[7]=1}else if(q===2){c[4]=1.5;c[5]=5}else{c[4]=60;c[5]=2;c[9]=1}}
  else{const r=recall(c,t);
@@ -778,6 +808,26 @@ function rate(id,q){const t=now(),old=S.p[id]?S.p[id].slice():null;let c=card(id
  if(q===0)days=Math.min(days,10/1440);
  c[1]=t+days*DAY;S.p[id]=c;UNDO={id,old};touch()}
 function quizMark(id,ok,soft){rate(id,!ok?0:soft?1:2)}
+/* daily log: S.h["Y-M-D"] = [answers, remembered, new words, hard, again, ms studied] */
+const GOAL=20;let lastAns=0;
+function logAnswer(q,isNew){const k=today(),d=(S.h[k]||[0,0,0,0,0,0]).slice();d[0]++;if(q>=1)d[1]++;if(isNew)d[2]++;if(q===1)d[3]++;if(q===0)d[4]++;const t=now();d[5]+=lastAns&&t-lastAns<90000?t-lastAns:8000;lastAns=t;S.h[k]=d}
+const dk=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-off);return dstr(d)};
+const act=k=>!!(S.h[k]&&S.h[k][0]>0);
+function streaks(){let cur=0,off=act(dk(0))?0:1;while(act(dk(off))){cur++;off++}
+ const days=Object.keys(S.h).filter(act).map(dval).sort((a,b)=>a-b);let best=0,run=0,prev=0;
+ for(const t of days){run=prev&&Math.round((t-prev)/DAY)===1?run+1:1;best=Math.max(best,run);prev=t}
+ return {cur,best:Math.max(best,cur),today:act(dk(0)),days:days.length}}
+/* older progress has no daily log: rebuild a rough one from each word's last review day */
+function backfill(){if(Object.keys(S.h).length)return;for(const id in S.p){const c=up(S.p[id]);if(!c||!c[6])continue;const k=dstr(new Date(c[6])),d=S.h[k]||[0,0,0,0,0,0];d[0]++;d[1]++;S.h[k]=d}}
+backfill();
+function counts(){let started=0,m=0,kn=0,hd=0,l=0;for(const x of V){if(skipped(x.id))continue;const c=card(x.id);if(!c)continue;started++;if(c[9]){kn++;m++}else if(c[4]>=21)m++;else{l++;if(isHard(c))hd++}}
+ let ans=0;for(const k in S.h)ans+=S.h[k][0]||0;return {started,m,kn,hd,l,ans}}
+const MS=[['streak',[3,7,14,30,60,100],n=>`${n}-day streak`],['days',[10,30,100],n=>`${n} days practiced`],['started',[10,50,100,200,275],n=>n===275?'Every verb started':`${n} words started`],['mastered',[1,10,25,50,100,200],n=>n===1?'First word mastered':`${n} words mastered`],['answers',[100,500,1000,2500,5000],n=>`${n.toLocaleString()} answers`]];
+function milestones(){const s=streaks(),c=counts(),val={streak:s.best,days:s.days,started:c.started,mastered:c.m,answers:c.ans};const out=[];
+ for(const [k,steps,name] of MS)for(const n of steps)out.push({k,n,name:name(n),v:val[k],got:val[k]>=n});return out}
+let msGot=null;
+function checkMilestones(){const got=milestones().filter(m=>m.got);if(msGot!==null&&got.length>msGot){const m=got[got.length-1];toast(`Milestone reached: <b>${esc(m.name)}</b>`)}msGot=got.length}
+function nextMilestone(){return milestones().filter(m=>!m.got).map(m=>({...m,f:m.v/m.n})).sort((a,b)=>b.f-a.f)[0]}
 function touch(){const t=today();if(S.s.last!==t){S.s.n=S.s.last===yday()?S.s.n+1:1;S.s.last=t}S.t=now();save();stats()}
 function setSkip(id,on){S.k[id]=[on?1:0,now()];S.t=now();save();stats()}
 let ref=null,writing=false,dirty=false,timer=0,cloud=null;
@@ -790,12 +840,16 @@ async function flush(){if(!ref||writing||!dirty)return;writing=true;dirty=false;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty){clearTimeout(timer);flush()}});
 const note=t=>{$('#sync').textContent=t};
 
-function stats(){let m=0,l=0,d=0,k=0,kn=0,hd=0;for(const x of V){if(skipped(x.id)){k++;continue}const c=card(x.id);if(!c)continue;if(c[9]){kn++;m++}else if(c[4]>=21)m++;else{l++;if(isHard(c))hd++}if(c[1]<=now())d++}
- const A=N-k;
- $('#stM').textContent=m;$('#stL').textContent=l;$('#stD').textContent=d;
- $('#stS').textContent=(S.s.last===today()||S.s.last===yday())?S.s.n:0;
- $('#barM').style.width=(m/A*100)+'%';$('#barL').style.width=(l/A*100)+'%';
- $('#legend').textContent=`${A-m-l} not started${hd?` · ${hd} hard`:''}${kn?` · ${kn} marked known`:''}${k?` · ${k} skipped`:''}. Mastered means you'll remember it for 3+ weeks.`}
+function stats(){const c=counts(),s=streaks(),A=N-Object.keys(S.k).filter(skipped).length;let d=0;for(const x of V){if(isDue(x.id))d++}
+ const td=(S.h[dk(0)]||[0])[0];
+ $('#stS').textContent=s.cur;$('#stSl').textContent=s.cur===1?'day streak':'day streak';
+ $('#stT').textContent=`${Math.min(td,999)}/${GOAL}`;$('#stTb').style.width=Math.min(100,td/GOAL*100)+'%';
+ $('#stD').textContent=d;$('#stM').textContent=c.m;
+ $('#barM').style.width=(c.m/A*100)+'%';$('#barL').style.width=(c.l/A*100)+'%';
+ $('#legend').textContent=`${c.started} of ${A} verbs started · ${c.m} mastered${c.hd?` · ${c.hd} hard`:''}${c.kn?` · ${c.kn} known`:''}`;
+ const g=$('#goalline');if(g){g.hidden=false;g.classList.toggle('risk',s.cur>0&&!s.today);
+  g.innerHTML=td>=GOAL?`Daily goal done: <b>${td} answers</b> today. ${s.cur>1?`Streak: <b>${s.cur} days</b>.`:''}`:s.cur>0&&!s.today?`Your <b>${s.cur}-day streak</b> ends tonight unless you practice today.`:td?`<b>${GOAL-td} more answers</b> to reach today's goal.`:`Today's goal: <b>${GOAL} answers</b>. About 5 minutes.`}
+ checkMilestones();if(view==='stats')renderStats()}
 
 let view='learn',deck='all',smp=null;
 const inDeck=x=>deck==='all'||x.t===deck;
@@ -826,6 +880,7 @@ function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
  if(!it){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
   const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
   el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${dueN} more word${dueN===1?' is':'s are'} due. Doing them in sets of 20 keeps it manageable; new words wait until you're caught up.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
+  ${(()=>{const s=streaks(),td=(S.h[dk(0)]||[0])[0],m=nextMilestone();return `<div class="card plain" style="margin-top:10px"><p style="margin:0"><b>Today:</b> ${td} answer${td===1?'':'s'}${td>=GOAL?' · goal done':` · ${GOAL-td} to today's goal`} · ${s.cur}-day streak${s.cur&&s.cur===s.best&&s.cur>1?' (your best)':''}</p>${m?`<div class="nextms">Next milestone: <b>${esc(m.name)}</b> (${m.v} of ${m.n})<div class="mini"><i style="width:${Math.min(100,m.f*100)}%"></i></div></div>`:''}</div>`})()}
   <div class="row">${dueN?`<button class="btn pri" data-act="more">Review next ${Math.min(CAP,dueN)}</button>`:left?'<button class="btn pri" data-act="more-new">Learn 10 new</button>':''}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
  const x=it.x,c=card(x.id),distinct=new Set(LQ.filter(i=>!i.rep).map(i=>i.x.id)).size;
  const kind=it.rep?'Again, until it sticks':!c?'New':c[9]?'Check: marked as known':isHard(c)?'Review · hard':'Review';
@@ -920,9 +975,45 @@ function listBrowse(){$('#bst').innerHTML=[['all','All'],['new','New'],['learnin
  $('#bcount').textContent=items.length+' verb'+(items.length===1?'':'s')+(bsort!=='az'?'. Popularity is an estimate of how often each verb comes up in everyday English.':'');
  $('#blist').innerHTML=items.length?items.map(x=>{const c=card(x.id),st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${popBars(x.pop)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${exList(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!c?'Not studied yet':`${st==='known'?'Marked as known':st}. Right ${c[2]}×, wrong ${c[3]}×${c[7]?`, hard ${c[7]}×`:''}. Chance you remember it now: ${Math.round(recall(c)*100)}%. Next review ${c[1]<=now()?'now':when(c[1])}.`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`${st==='known'?`<button class="link" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="link" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`} <button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
 
+/* ---------- Stats ---------- */
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function renderStats(){const el=$('#v-stats'),s=streaks(),c=counts(),A=N-Object.keys(S.k).filter(skipped).length,td=S.h[dk(0)]||[0,0,0,0,0,0];
+ const sum=(a,b,i)=>{let t=0;for(let o=a;o<b;o++)t+=(S.h[dk(o)]||[])[i]||0;return t};
+ const acc=(a,b)=>{const n=sum(a,b,0);return n?Math.round(sum(a,b,1)/n*100):null};
+ const a7=acc(0,7),p7=acc(7,14),min=Math.round(Object.values(S.h).reduce((t,d)=>t+(d[5]||0),0)/6e4);
+ const studied=V.filter(x=>active(x)&&card(x.id)&&!card(x.id)[9]);const avgR=studied.length?Math.round(studied.reduce((t,x)=>t+recall(card(x.id)),0)/studied.length*100):null;
+ // heat map: 20 weeks, columns Mon to Sun
+ const W=20,tdD=new Date();tdD.setHours(12,0,0,0);const dow=(tdD.getDay()+6)%7,startOff=dow+(W-1)*7;let cells='';
+ for(let o=startOff;o>startOff-W*7;o--){if(o<0){cells+='<i class="fut"></i>';continue}const k=dk(o),n=(S.h[k]||[0])[0];const l=!n?0:n<10?1:n<20?2:n<40?3:4;cells+=`<i class="${l?'l'+l:''}${o===0?' td':''}" title="${esc(k)}: ${n} answers"></i>`}
+ // last 14 days
+ let bars='',labs='';const mx=Math.max(GOAL,...Array.from({length:14},(_,i)=>(S.h[dk(i)]||[0])[0]));
+ for(let o=13;o>=0;o--){const d=S.h[dk(o)]||[0,0,0,0,0];const ok=d[1]||0,miss=(d[0]||0)-ok;bars+=`<div title="${d[0]||0} answers"><i class="miss" style="height:${miss/mx*100}%"></i><i style="height:${ok/mx*100}%"></i></div>`;const dd=new Date();dd.setDate(dd.getDate()-o);labs+=`<span style="overflow:visible;white-space:nowrap">${o===0?'Today':o===13||o===7?dd.toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span>`}
+ // forecast next 7 days
+ let fc='',fl='';const due=[0,0,0,0,0,0,0];const end=new Date();end.setHours(23,59,59,999);
+ for(const x of V){if(!active(x))continue;const cc=card(x.id);if(!cc)continue;const dd=Math.max(0,Math.ceil((cc[1]-+end)/DAY));if(dd<7)due[dd]++}
+ const fm=Math.max(5,...due);due.forEach((n,i)=>{fc+=`<div title="${n} due"><i style="height:${n/fm*100}%"></i></div>`;const dd=new Date();dd.setDate(dd.getDate()+i);fl+=`<span>${i===0?'Today':i===1?'Tmrw':DN[(dd.getDay()+6)%7]} · ${n}</span>`});
+ // word progress
+ const parts=[[c.m-c.kn,'Mastered','var(--ok)'],[c.kn,'Known','color-mix(in srgb,var(--ok) 55%,var(--bg))'],[c.l-c.hd,'Learning','var(--vt)'],[c.hd,'Hard','var(--bad)'],[A-c.started,'Not started','var(--line)']];
+ const decks=['c','s','w'].map(t=>{const all=V.filter(x=>x.t===t&&active(x)),m=all.filter(x=>{const cc=card(x.id);return cc&&(cc[9]||cc[4]>=21)}).length,st=all.filter(x=>card(x.id)).length;return `<div class="sbox"><b>${m}<span style="font:500 15px Inter"> / ${all.length}</span></b><span>${TAG[t]} mastered · ${st} started</span></div>`}).join('');
+ const hard=V.filter(x=>active(x)&&card(x.id)&&!card(x.id)[9]&&(card(x.id)[8]+card(x.id)[7]>0)).map(x=>[x,card(x.id)]).sort((a,b)=>(b[1][8]*2+b[1][7]+b[1][5])-(a[1][8]*2+a[1][7]+a[1][5])).slice(0,6);
+ const ms=milestones(),nm=nextMilestone();
+ const ringPct=Math.min(1,td[0]/GOAL);
+ el.innerHTML=`<div class="hero"><div><div class="num">${s.cur}</div><h3>day streak</h3><p>${s.cur&&!s.today?'Practice today to keep it going.':s.today?'Today counts. See you tomorrow.':'Answer one card to start a streak.'} Best: ${s.best} day${s.best===1?'':'s'}.</p></div>
+ <div class="ring" style="background:conic-gradient(var(--acc) ${ringPct*360}deg,rgba(255,255,255,.22) 0)"><div style="width:66px;height:66px;border-radius:50%;background:var(--band);display:grid;place-items:center">${td[0]}/${GOAL}<br><span style="font:500 11px Inter;color:#d6dbff">today</span></div></div></div>
+ ${nm?`<div class="sec"><h3>Next milestone</h3><div class="nextms"><b>${esc(nm.name)}</b>: ${nm.v} of ${nm.n}<div class="mini"><i style="width:${Math.min(100,nm.f*100)}%"></i></div></div></div>`:''}
+ <div class="sgrid"><div class="sbox"><b>${s.days}</b><span>days practiced</span></div><div class="sbox"><b>${c.ans.toLocaleString()}</b><span>answers in total</span></div><div class="sbox"><b>${min<60?min+' min':(min/60).toFixed(1)+' h'}</b><span>time studied</span></div>
+ <div class="sbox"><b>${a7===null?'–':a7+'%'}</b><span>right this week${a7!==null&&p7!==null?` · ${a7>=p7?'+':''}${a7-p7} vs last`:''}</span></div><div class="sbox"><b>${avgR===null?'–':avgR+'%'}</b><span>average memory now</span></div><div class="sbox"><b>${td[2]||0}</b><span>new words today</span></div></div>
+ <div class="sec"><h3>Activity</h3><p class="lab">Last 20 weeks. Darker means more answers that day.</p><div class="scroll"><div class="heat">${cells}</div></div></div>
+ <div class="sec"><h3>Last 14 days</h3><p class="lab">Answers per day: blue remembered, orange missed.</p><div class="bars">${bars}</div><div class="blab">${labs}</div></div>
+ <div class="sec"><h3>Your words</h3><div class="stack">${parts.map(p=>p[0]>0?`<i style="width:${p[0]/A*100}%;background:${p[2]}"></i>`:'').join('')}</div><div class="legend2">${parts.map(p=>`<span style="--c:${p[2]}">${p[1]} ${p[0]}</span>`).join('')}</div></div>
+ <div class="sgrid">${decks}</div>
+ <div class="sec"><h3>Coming up</h3><p class="lab">Words due for review in the next 7 days.</p><div class="bars" style="height:90px">${fc}</div><div class="blab">${fl}</div></div>
+ ${hard.length?`<div class="sec"><h3>Your toughest words</h3><ul class="hlist">${hard.map(([x,cc])=>`<li>${tiles(x)}<span class="lab" style="margin:0">missed ${cc[8]}×${cc[7]?`, hard ${cc[7]}×`:''}</span></li>`).join('')}</ul><div class="row"><button class="btn" data-act="practice-hard">Quiz my hard words</button></div></div>`:''}
+ <div class="sec"><h3>Milestones</h3><p class="lab">${ms.filter(m=>m.got).length} of ${ms.length} reached.</p><div class="badges">${ms.map(m=>`<div class="badge ${m.got?'got':''}"><b>${esc(m.name)}</b>${m.got?'':`<div class="mini"><i style="width:${Math.min(100,m.v/m.n*100)}%"></i></div>`}</div>`).join('')}</div></div>`}
+
 /* ---------- Shell ---------- */
-function setView(v){view=v;for(const k of ['learn','quiz','browse']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()}
-function render(){if(view==='learn')renderLearn();if(view==='quiz')renderQuiz();if(view==='browse')renderBrowse()}
+function setView(v){view=v;$('#decks').hidden=v==='stats';$('#goalline').style.display=v==='stats'?'none':'';for(const k of ['learn','quiz','browse','stats']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()}
+function render(){if(view==='learn')renderLearn();if(view==='quiz')renderQuiz();if(view==='browse')renderBrowse();if(view==='stats')renderStats()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='tab')setView(b.dataset.v);
  else if(a==='deck'){deck=b.dataset.k;LQ=null;doneN=0;renderDecks();render()}
@@ -933,6 +1024,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='more'){buildLearn();renderLearn()}
  else if(a==='more-new'){buildLearn(true);renderLearn()}
  else if(a==='known-learn')doKnown();
+ else if(a==='practice-hard'){qSet='weak';Q=null;setView('quiz');startQuiz()}
  else if(a==='undo-known'){if(UNDO&&UNDO.id===b.dataset.id){if(UNDO.old)S.p[UNDO.id]=UNDO.old;else delete S.p[UNDO.id];S.t=now();save();stats();const x=V.find(y=>y.id===UNDO.id);if(LQ&&x)LQ.unshift({x});doneN=Math.max(0,doneN-1);UNDO=null}$('#toast').hidden=true;render()}
  else if(a==='known-browse'){rate(b.dataset.id,3);LQ=null;listBrowse()}
  else if(a==='unknown-browse'){const c=card(b.dataset.id);if(c){c[9]=0;c[4]=Math.min(c[4],21);c[1]=now()+c[4]*DAY;S.p[b.dataset.id]=c;S.t=now();save();stats()}LQ=null;listBrowse()}
@@ -959,8 +1051,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
  if(view==='learn'&&LQ&&LQ[0]){if(e.key===' '){e.preventDefault();flipped=!flipped;renderLearn()}else if(e.key==='4')doKnown();else if(flipped&&['1','2','3'].includes(e.key))doGrade(+e.key-1)}
  if(view==='quiz'&&Q&&Q.i<Q.items.length){if(Q.ans===null&&Q.opts&&['1','2','3','4'].includes(e.key))pick(+e.key-1)}});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['learn','quiz','browse'].includes(h)&&h!==view)setView(h)});
-renderDecks();stats();setView(['learn','quiz','browse'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['learn','quiz','browse','stats'].includes(h)&&h!==view)setView(h)});
+renderDecks();stats();setView(['learn','quiz','browse','stats'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
 
 (async()=>{if(!(window.claude&&window.claude.use)){return}
  claude.use('sample').then(s=>{smp=s;if(view==='quiz'&&!Q)renderQuiz()}).catch(()=>{});
