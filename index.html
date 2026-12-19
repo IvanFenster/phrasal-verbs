@@ -154,6 +154,10 @@ textarea{min-height:96px;resize:vertical}
 .saybtn{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--vt);cursor:pointer;padding:0}
 .saybtn.big{width:40px;height:40px}.saybtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .exs li{display:list-item}.exs li>span{margin-right:6px}.exs .saybtn{width:28px;height:28px;vertical-align:middle}
+
+.exp .link+.link{margin-left:20px}
+.senses{margin:0;padding-left:24px}.senses>li{margin:0 0 12px}.senses>li::marker{font:700 17px Archivo,sans-serif;color:var(--vt)}
+.senses.one{list-style:none;padding-left:0}.senses .mean{font-size:19px;margin:0 0 6px}.senses .exs{padding-left:16px}
 @media(max-width:600px){.tabs button{font-size:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;min-height:290px}.prompt{font-size:20px}}
 </style>
 </head>
@@ -759,6 +763,284 @@ const pron=(x,cls='')=>`<div class="pron ${cls}"><span class="ipa">${esc(x.ipa)}
 const plain=e=>e.replace(/[\[\]{}]/g,'');
 const popLabel=p=>p>=75?'Very common':p>=50?'Common':p>=30?'Fairly common':p>=18?'Less common':'Rare or niche';
 const popBars=p=>{const n=Math.max(1,Math.ceil(p/20));return `<span class="pop" title="${popLabel(p)}" aria-label="${popLabel(p)}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`};
+/* every meaning of each verb, and which meaning each of its 5 examples uses: id|meaning~meaning|i i i i i */
+const SENR=`give up|stop trying~quit a habit or activity|1 0 1 0 0
+look after|take care of|0 0 0 0 0
+look for|try to find|0 0 0 0 0
+look up|search for information (in a dictionary or online)|0 0 0 0 0
+look forward to|feel excited about something that will happen|0 0 0 0 0
+look into|investigate; check|0 0 0 0 0
+look out|be careful~watch for someone or something|0 0 0 1 1
+look up to|admire and respect|0 0 0 0 0
+look down on|think you are better than someone|0 0 0 0 0
+run into|meet by chance~have (problems) unexpectedly|0 0 1 1 0
+run out of|have none left|0 0 0 0 0
+run away|escape; leave suddenly~avoid dealing with something|0 0 1 0 0
+run over|go past the planned time~hit with a vehicle~review quickly|0 1 0 2 1
+take off|become successful fast~remove (clothes, shoes)~leave the ground (a plane)~take time off work|0 1 2 0 3
+take up|start a new hobby~use space or time|0 1 0 1 0
+take on|accept work or responsibility~hire (new staff)|0 0 1 0 0
+take over|gain control of~do someone's job for a while|0 1 0 0 0
+take after|look or act like an older relative|0 0 0 0 0
+take back|say you were wrong to say something~return something to a store|0 0 1 0 1
+take in|understand and absorb~trick or deceive~give a home to|0 0 1 0 2
+get up|rise from bed~stand up|0 0 0 1 0
+get along with|have a good relationship with|0 0 0 0 0
+get over|recover from~stop being surprised by|0 0 0 1 0
+get by|manage with little money or skill|0 0 0 0 0
+get away with|do something wrong and avoid punishment|0 0 0 0 0
+get back|return home or to a place~get something returned to you|0 0 0 0 1
+get through|survive a hard time~reach someone by phone~finish|0 1 2 0 0
+get rid of|throw away; remove|0 0 0 0 0
+get on|board (a bus, train, plane or bike)|0 0 0 0 0
+get off|leave (a bus, train or plane)~stop using something~finish work|0 0 0 1 2
+get across|communicate an idea clearly|0 0 0 0 0
+get around to|finally do something you postponed|0 0 0 0 0
+put off|postpone|0 0 0 0 0
+put on|wear (clothes, glasses)~start playing (music)~gain (weight)|0 1 2 0 0
+put up with|tolerate|0 0 0 0 0
+put away|put something in its place~save (money)|0 0 0 1 0
+put out|extinguish (a fire or cigarette)~release (an album, a book)~put outside|0 0 0 1 2
+put together|assemble~prepare by combining parts|0 1 1 1 0
+put down|criticize; insult~set something down|0 1 0 1 1
+turn on|start a device|0 0 0 0 0
+turn off|stop a device|0 0 0 0 0
+turn down|refuse an offer~lower (the volume or heat)|0 1 0 0 1
+turn up|appear, often unexpectedly~raise (the volume or heat)~be found|0 1 2 0 1
+turn out|end up being; happen in the end|0 0 0 0 0
+turn into|become; change into|0 0 0 0 0
+bring up|mention a topic~raise a child|0 0 1 0 0
+bring back|make you remember~return something~start using again|0 1 2 0 1
+bring about|cause to happen|0 0 0 0 0
+break down|stop working~lose emotional control~divide into parts~fail (talks, plans)|0 0 1 2 3
+break up|end a romantic relationship~stop (a fight)~divide into groups~lose phone signal|0 0 1 2 3
+break into|enter by force~enter a new field~suddenly start (smiling, laughing)|0 0 1 2 0
+break out|start suddenly (a fire, war or fight)~escape~suddenly get (a sweat, a rash)|0 0 0 1 2
+come up with|think of an idea|0 0 0 0 0
+come across|find by chance~seem (to be)|0 0 1 0 0
+come back|return~become popular again|0 0 0 0 1
+come over|visit someone's home~affect someone suddenly|0 0 0 0 1
+come up|arise unexpectedly~be mentioned~rise (the sun)|0 1 0 1 2
+come down with|start to get a minor illness|0 0 0 0 0
+come along|make progress~go with someone~appear (a chance)|0 1 0 2 1
+carry on|continue|0 0 0 0 0
+find out|discover a fact|0 0 0 0 0
+figure out|understand; solve|0 0 0 0 0
+fill in|write information in a form or blanks~tell someone the latest news|0 0 1 0 0
+fill out|complete (a form)|0 0 0 0 0
+go on|happen~continue|0 1 1 0 1
+go out|leave home for fun~date someone~stop working or burning (lights, fire)|0 0 1 2 0
+go over|review; check carefully|0 0 0 0 0
+go through|experience something hard~look through carefully~be approved (a payment)|0 1 0 1 2
+go off|ring (an alarm or phone)~go bad (food)~explode|0 0 1 2 0
+go ahead|proceed; start~happen as planned|0 0 1 0 0
+go back|return to a place~have known each other a long time|0 0 0 0 1
+grow up|become an adult~behave like an adult|0 0 1 0 0
+hold on|wait a moment~hold tightly|0 1 0 0 1
+hold back|stop yourself (from showing feelings)~stop someone or something moving forward|0 0 1 1 0
+keep up with|stay at the same level or pace~stay informed about|1 1 0 1 0
+keep on|continue doing|0 0 0 0 0
+keep away from|avoid; stay at a distance|0 0 0 0 0
+let down|disappoint|0 0 0 0 0
+make up|invent (a story, an excuse, a song)~become friends again after an argument~form (a part of a whole)|0 1 2 0 0
+make up for|compensate|0 0 0 0 0
+make out|see or hear with difficulty~manage, do (in a situation)|0 0 0 0 1
+pick up|collect someone or something~learn without trying~answer (the phone); lift~increase; improve|0 0 1 2 3
+point out|draw attention to|0 0 0 0 0
+set up|arrange (a meeting)~prepare (equipment) for use~start (a company)|0 1 2 0 1
+set off|start a journey~trigger|0 0 1 1 0
+show up|arrive; appear|0 0 0 0 0
+sort out|organize; resolve|0 0 0 0 0
+stand out|be easy to notice|0 0 0 0 0
+stand up for|defend; support|0 0 0 0 0
+think over|consider carefully|0 0 0 0 0
+throw away|put in the trash~waste (a chance)|0 0 0 1 0
+try on|put on clothes to test the fit|0 0 0 0 0
+try out|test something~compete for a place on a team|0 0 1 0 0
+wake up|stop sleeping~realize the truth|0 0 0 0 1
+work out|exercise~end well~solve; calculate|0 0 1 2 1
+call off|cancel|0 0 0 0 0
+call back|return a phone call|0 0 0 0 0
+calm down|become calm; stop being upset|0 0 0 0 0
+check in|register at a hotel or airport~contact someone to see how they are|0 0 0 1 0
+check out|look at something interesting~leave a hotel~borrow (from a library)|0 1 0 0 2
+cheer up|become or make happier|0 0 0 0 0
+count on|rely on; expect|0 0 0 0 0
+cut down on|reduce how much you use|0 0 0 0 0
+deal with|handle~be about (a topic)|0 0 0 0 1
+drop off|take someone or something to a place~fall asleep~decrease|0 0 0 1 2
+drop out|leave school or a course~stop taking part|0 1 0 1 0
+end up|finally be in a situation|0 0 0 0 0
+fall apart|break into pieces~fail; collapse~lose emotional control|0 1 2 0 1
+fall behind|fail to keep pace; get late with work or payments|0 0 0 0 0
+fall for|be tricked by~fall in love with|0 0 1 0 0
+fall through|fail to happen|0 0 0 0 0
+give back|return something~help others in return|0 1 0 0 0
+give in|agree after resisting|0 0 0 0 0
+hand in|submit (work, a document)~give to someone in charge|0 0 0 1 0
+hang on|wait briefly~hold tightly; keep|0 0 1 0 1
+hang up|end a phone call~hang (clothes) on a hook|0 0 0 1 0
+hear from|get news from someone~listen to someone speak|0 0 1 0 0
+kick off|begin (an event)|0 0 0 0 0
+lay down|establish (rules)~put something down|0 0 1 0 1
+live up to|meet expectations~keep (a promise)|0 0 0 0 1
+log in|enter an account|0 0 0 0 0
+mix up|confuse two things|0 0 0 0 0
+move on|start something new; stop dwelling~go to the next topic|0 1 0 0 1
+pass away|die (polite)|0 0 0 0 0
+pass out|faint~fall asleep from tiredness~hand out|0 0 0 1 2
+pass up|miss (an opportunity); refuse|0 0 0 0 0
+pay back|return borrowed money|0 0 0 0 0
+pull over|stop a vehicle at the roadside~make a driver stop|0 0 1 0 0
+pull through|survive a serious situation|0 0 0 0 0
+see off|say goodbye to someone who is leaving|0 0 0 0 0
+settle down|start a stable life~become calm|0 1 0 1 0
+sleep in|sleep later than usual|0 0 0 0 0
+slow down|reduce speed~become less active; rest|0 0 0 0 1
+speak up|give your opinion~talk louder|0 1 0 0 0
+stay up|not go to bed|0 0 0 0 0
+switch off|stop a device~stop paying attention; relax|0 0 1 0 1
+talk into|persuade someone to do something|0 0 0 0 0
+tear up|rip into pieces|0 0 0 0 0
+use up|consume completely|0 0 0 0 0
+watch out|be careful|0 0 0 0 0
+wear out|make very tired~damage with use|0 0 1 0 1
+write down|record on paper|0 0 0 0 0
+blow up|explode~get suddenly angry~fill with air~get lots of attention|0 3 1 0 2
+back up|copy data for safety~support~(traffic) be blocked|0 0 1 2 1
+catch up|talk after time apart~reach someone who is ahead~do what you missed (work, sleep)|0 2 1 2 0
+clean up|make tidy|0 0 0 0 0
+dress up|wear fancy clothes~wear a costume|1 0 1 1 0
+burn out|become exhausted from overwork~stop working (a light bulb)|0 0 0 0 1
+throw up|vomit|0 0 0 0 0
+break in|wear new shoes until comfortable~interrupt~enter by force|0 1 2 0 1
+lean on|depend on for support|0 0 0 0 0
+look over|examine quickly|0 0 0 0 0
+hang out|spend free time together~spend time somewhere|0 0 1 0 0
+chill out|relax; stop worrying|0 0 0 0 0
+freak out|panic; get very upset|0 0 0 0 0
+pig out|eat a lot|0 0 0 0 0
+zone out|stop paying attention|0 0 0 0 0
+space out|lose focus~forget|0 1 0 0 0
+veg out|relax doing nothing|0 0 0 0 0
+kick back|relax|0 0 0 0 0
+flake out|cancel plans at the last minute|0 0 0 0 0
+bail on|abandon plans with someone|0 0 0 0 0
+hit up|contact someone~visit (a place)|0 0 0 0 1
+show off|try to impress people~display proudly|0 0 1 1 0
+suck up to|flatter someone to gain favor|0 0 0 0 0
+rip off|cheat by charging too much~copy (an idea) dishonestly|0 0 0 1 0
+screw up|make a big mistake~damage; spoil|0 0 1 0 1
+mess up|make a mistake~make untidy~spoil|1 0 0 2 0
+mess around|waste time; play around~play with something carelessly|0 0 1 0 1
+goof off|waste time; fool around|0 0 0 0 0
+geek out|get very excited about a nerdy topic|0 0 0 0 0
+nerd out|talk with passion about a niche interest|0 0 0 0 0
+crash at|stay the night at someone's place|0 0 0 0 0
+pull up|arrive (by car)~bring up on a screen~move (a chair) closer|0 0 1 2 0
+rock up|arrive casually (UK, Australia)|0 0 0 0 0
+link up|meet up|0 0 0 0 0
+max out|use the full limit~reach the highest level|0 1 0 1 0
+chip in|each give some money~contribute (ideas, help)|0 0 0 1 0
+cough up|pay, unwillingly~reveal (information), unwillingly|0 0 0 0 1
+shell out|spend a lot of money|0 0 0 0 0
+mouth off|talk back rudely|0 0 0 0 0
+tell off|scold|0 0 0 0 0
+call out|criticize someone publicly~shout (a name)|0 0 0 1 0
+sell out|be completely sold~give up your values for money|1 0 0 1 0
+cave in|finally agree under pressure~collapse (a roof)|0 1 0 0 0
+fess up|confess|0 0 0 0 0
+own up to|admit (a mistake)|0 0 0 0 0
+back off|stop pressuring; move away~withdraw (a plan)|0 0 1 0 0
+butt in|interrupt rudely|0 0 0 0 0
+hit on|flirt with~think of (an idea) by chance|0 0 0 0 1
+ask out|invite on a date|0 0 0 0 0
+scarf down|eat very quickly|0 0 0 0 0
+wolf down|eat very quickly|0 0 0 0 0
+chow down|eat with appetite|0 0 0 0 0
+jack up|raise (prices) sharply~lift (a car) with a jack|0 0 0 1 0
+rack up|collect a large amount|0 0 0 0 0
+crank up|turn up a lot (volume, heat)~increase strongly|0 0 1 0 1
+amp up|make someone energetic or excited~increase strongly|0 0 1 0 1
+pull off|succeed at something difficult~wear (a style) well|0 0 0 1 0
+luck out|get lucky|0 0 0 0 0
+clam up|suddenly stop talking|0 0 0 0 0
+beef up|strengthen; make bigger|0 0 0 0 0
+level up|improve your skills or status|0 0 0 0 0
+blow off|skip; ignore~release (stress, steam)|0 0 0 0 1
+psych out|make someone nervous|0 0 0 0 0
+psych up|get mentally ready and excited|0 0 0 0 0
+hype up|create excitement about~make someone excited and confident|0 0 0 1 0
+stress out|make or become anxious|0 0 0 0 0
+cool off|calm down after anger~become cooler~become less active (a market)|0 1 0 2 0
+conk out|fall asleep suddenly~stop working (a machine)|0 1 0 1 0
+tap out|quit because you are exhausted~give up in a fight|0 0 0 1 0
+lawyer up|hire a lawyer|0 0 0 0 0
+gear up|prepare~put on warm clothes or gear|0 0 0 1 0
+rope into|persuade someone to help|0 0 0 0 0
+talk up|praise to promote|0 0 0 0 0
+hook up with|get someone something good (slang)~put someone in contact with|0 1 0 0 1
+fall out|stop being friends after an argument|0 0 0 0 0
+knock out|finish quickly~make unconscious or very sleepy|0 1 0 1 0
+bug out|panic; freak out~open wide (eyes)|0 0 0 0 1
+wig out|lose control; get very upset|0 0 0 0 0
+crack up|make someone laugh~laugh a lot|0 1 0 1 1
+bum out|make sad or disappointed|0 0 0 0 0
+lose out|miss a benefit or chance|0 0 0 0 0
+dish out|give out freely (criticism, advice)~serve (food)|0 1 0 0 1
+big up|praise; give credit (UK)|0 0 0 0 0
+glam up|dress glamorously~make (a place) glamorous|0 0 1 0 0
+vibe with|feel connected to; like|0 0 0 0 0
+dial back|reduce; tone down|0 0 0 0 0
+screw over|treat someone unfairly|0 0 0 0 0
+follow up|check back later on something|0 0 0 0 0
+circle back|return to a topic later|0 0 0 0 0
+reach out|contact someone|0 0 0 0 0
+loop in|include someone in a conversation|0 0 0 0 0
+drill down|examine in detail|0 0 0 0 0
+roll out|launch, often gradually|0 0 0 0 0
+sign off on|approve officially|0 0 0 0 0
+push back|resist; object~delay|0 1 0 0 1
+flesh out|add detail to|0 0 0 0 0
+iron out|resolve small problems|0 0 0 0 0
+wrap up|finish~dress warmly|0 0 0 0 1
+step down|resign from a position|0 0 0 0 0
+lay off|dismiss workers~stop using (something)|0 0 0 0 1
+carry out|perform a task|0 0 0 0 0
+draw up|prepare (a document, a plan)|0 0 0 0 0
+spin off|create something separate from an existing one|0 0 0 0 0
+phase out|gradually stop using|0 0 0 0 0
+scale up|increase in size|0 0 0 0 0
+ramp up|increase quickly~get up to speed|0 0 0 0 1
+hand off|pass responsibility to someone~pass (an object)|0 0 1 0 0
+weigh in|give an opinion|0 0 0 0 0
+factor in|include in a calculation|0 0 0 0 0
+map out|plan in detail|0 0 0 0 0
+lock in|secure; commit to~focus completely (slang)|0 0 1 0 0
+free up|make time, space or money available|0 0 0 0 0
+run by|ask someone's opinion on|0 0 0 0 0
+fill in for|do someone's job temporarily|0 0 0 0 0
+take down|write down~remove|0 1 0 1 0
+narrow down|reduce the number of options|0 0 0 0 0
+sign up|register|0 0 0 0 0
+opt out|choose not to take part|0 0 0 0 0
+cut back|spend or use less|0 0 0 0 0
+branch out|expand into new areas|0 0 0 0 0
+bring on|hire~cause~("Bring it on!") I'm ready for the challenge|0 0 1 2 1
+set aside|reserve (time, money, land)~ignore for now (differences)|0 0 1 0 0
+sum up|summarize|0 0 0 0 0
+touch on|mention briefly|0 0 0 0 0
+pitch in|help with a shared task|0 0 0 0 0
+buy into|believe in an idea|0 0 0 0 0
+cash in on|profit from|0 0 0 0 0
+shut down|close; stop operating~stop (a rumor) firmly|0 0 0 0 1
+burn through|use up quickly~burn completely through|0 0 0 0 1
+boil down to|be basically about|0 0 0 0 0
+get back to|reply to someone later~return to (an activity or topic)|0 0 1 0 1
+put forward|propose an idea|0 0 0 0 0
+think through|consider all the consequences|0 0 0 0 0`;
+const SEN={};SENR.trim().split('\n').forEach(l=>{const [id,s,ix]=l.split('|');SEN[id]={s:s.split('~'),ix:ix.split(' ').map(Number)}});
+for(const x of V){const q=SEN[x.id];x.senses=q?q.s:[x.m];x.exSense=q?q.ix:x.ex.map(()=>0);x.m=x.senses.join(' · ')}
 /* American pronunciation (IPA), from the CMU Pronouncing Dictionary, checked by hand */
 const IPA={"give up": "/ɡɪv ʌp/", "look after": "/lʊk ˈæftɚ/", "look for": "/lʊk fɔr/", "look up": "/lʊk ʌp/", "look forward to": "/lʊk ˈfɔrwɚd tu/", "look into": "/lʊk ˈɪntu/", "look out": "/lʊk aʊt/", "look up to": "/lʊk ʌp tu/", "look down on": "/lʊk daʊn ɑn/", "run into": "/rʌn ˈɪntu/", "run out of": "/rʌn aʊt ʌv/", "run away": "/rʌn əˈweɪ/", "run over": "/rʌn ˈoʊvɚ/", "take off": "/teɪk ɔf/", "take up": "/teɪk ʌp/", "take on": "/teɪk ɑn/", "take over": "/teɪk ˈoʊvɚ/", "take after": "/teɪk ˈæftɚ/", "take back": "/teɪk bæk/", "take in": "/teɪk ɪn/", "get up": "/ɡɛt ʌp/", "get along with": "/ɡɛt əˈlɔŋ wɪð/", "get over": "/ɡɛt ˈoʊvɚ/", "get by": "/ɡɛt baɪ/", "get away with": "/ɡɛt əˈweɪ wɪð/", "get back": "/ɡɛt bæk/", "get through": "/ɡɛt θru/", "get rid of": "/ɡɛt rɪd ʌv/", "get on": "/ɡɛt ɑn/", "get off": "/ɡɛt ɔf/", "get across": "/ɡɛt əˈkrɔs/", "get around to": "/ɡɛt əˈraʊnd tu/", "put off": "/pʊt ɔf/", "put on": "/pʊt ɑn/", "put up with": "/pʊt ʌp wɪð/", "put away": "/pʊt əˈweɪ/", "put out": "/pʊt aʊt/", "put together": "/pʊt təˈɡɛðɚ/", "put down": "/pʊt daʊn/", "turn on": "/tɝn ɑn/", "turn off": "/tɝn ɔf/", "turn down": "/tɝn daʊn/", "turn up": "/tɝn ʌp/", "turn out": "/tɝn aʊt/", "turn into": "/tɝn ˈɪntu/", "bring up": "/brɪŋ ʌp/", "bring back": "/brɪŋ bæk/", "bring about": "/brɪŋ əˈbaʊt/", "break down": "/breɪk daʊn/", "break up": "/breɪk ʌp/", "break into": "/breɪk ˈɪntu/", "break out": "/breɪk aʊt/", "come up with": "/kʌm ʌp wɪð/", "come across": "/kʌm əˈkrɔs/", "come back": "/kʌm bæk/", "come over": "/kʌm ˈoʊvɚ/", "come up": "/kʌm ʌp/", "come down with": "/kʌm daʊn wɪð/", "come along": "/kʌm əˈlɔŋ/", "carry on": "/ˈkæri ɑn/", "find out": "/faɪnd aʊt/", "figure out": "/ˈfɪɡjɚ aʊt/", "fill in": "/fɪl ɪn/", "fill out": "/fɪl aʊt/", "go on": "/ɡoʊ ɑn/", "go out": "/ɡoʊ aʊt/", "go over": "/ɡoʊ ˈoʊvɚ/", "go through": "/ɡoʊ θru/", "go off": "/ɡoʊ ɔf/", "go ahead": "/ɡoʊ əˈhɛd/", "go back": "/ɡoʊ bæk/", "grow up": "/ɡroʊ ʌp/", "hold on": "/hoʊld ɑn/", "hold back": "/hoʊld bæk/", "keep up with": "/kip ʌp wɪð/", "keep on": "/kip ɑn/", "keep away from": "/kip əˈweɪ frʌm/", "let down": "/lɛt daʊn/", "make up": "/meɪk ʌp/", "make up for": "/meɪk ʌp fɔr/", "make out": "/meɪk aʊt/", "pick up": "/pɪk ʌp/", "point out": "/pɔɪnt aʊt/", "set up": "/sɛt ʌp/", "set off": "/sɛt ɔf/", "show up": "/ʃoʊ ʌp/", "sort out": "/sɔrt aʊt/", "stand out": "/stænd aʊt/", "stand up for": "/stænd ʌp fɔr/", "think over": "/θɪŋk ˈoʊvɚ/", "throw away": "/θroʊ əˈweɪ/", "try on": "/traɪ ɑn/", "try out": "/traɪ aʊt/", "wake up": "/weɪk ʌp/", "work out": "/wɝk aʊt/", "call off": "/kɔl ɔf/", "call back": "/kɔl bæk/", "calm down": "/kɑm daʊn/", "check in": "/tʃɛk ɪn/", "check out": "/tʃɛk aʊt/", "cheer up": "/tʃɪr ʌp/", "count on": "/kaʊnt ɑn/", "cut down on": "/kʌt daʊn ɑn/", "deal with": "/dil wɪð/", "drop off": "/drɑp ɔf/", "drop out": "/drɑp aʊt/", "end up": "/ɛnd ʌp/", "fall apart": "/fɔl əˈpɑrt/", "fall behind": "/fɔl bɪˈhaɪnd/", "fall for": "/fɔl fɔr/", "fall through": "/fɔl θru/", "give back": "/ɡɪv bæk/", "give in": "/ɡɪv ɪn/", "hand in": "/hænd ɪn/", "hang on": "/hæŋ ɑn/", "hang up": "/hæŋ ʌp/", "hear from": "/hɪr frʌm/", "kick off": "/kɪk ɔf/", "lay down": "/leɪ daʊn/", "live up to": "/lɪv ʌp tu/", "log in": "/lɔɡ ɪn/", "mix up": "/mɪks ʌp/", "move on": "/muv ɑn/", "pass away": "/pæs əˈweɪ/", "pass out": "/pæs aʊt/", "pass up": "/pæs ʌp/", "pay back": "/peɪ bæk/", "pull over": "/pʊl ˈoʊvɚ/", "pull through": "/pʊl θru/", "see off": "/si ɔf/", "settle down": "/ˈsɛtəl daʊn/", "sleep in": "/slip ɪn/", "slow down": "/sloʊ daʊn/", "speak up": "/spik ʌp/", "stay up": "/steɪ ʌp/", "switch off": "/swɪtʃ ɔf/", "talk into": "/tɔk ˈɪntu/", "tear up": "/tɛr ʌp/", "use up": "/juz ʌp/", "watch out": "/wɑtʃ aʊt/", "wear out": "/wɛr aʊt/", "write down": "/raɪt daʊn/", "blow up": "/bloʊ ʌp/", "back up": "/bæk ʌp/", "catch up": "/kætʃ ʌp/", "clean up": "/klin ʌp/", "dress up": "/drɛs ʌp/", "burn out": "/bɝn aʊt/", "throw up": "/θroʊ ʌp/", "break in": "/breɪk ɪn/", "lean on": "/lin ɑn/", "look over": "/lʊk ˈoʊvɚ/", "hang out": "/hæŋ aʊt/", "chill out": "/tʃɪl aʊt/", "freak out": "/frik aʊt/", "pig out": "/pɪɡ aʊt/", "zone out": "/zoʊn aʊt/", "space out": "/speɪs aʊt/", "veg out": "/vɛdʒ aʊt/", "kick back": "/kɪk bæk/", "flake out": "/fleɪk aʊt/", "bail on": "/beɪl ɑn/", "hit up": "/hɪt ʌp/", "show off": "/ʃoʊ ɔf/", "suck up to": "/sʌk ʌp tu/", "rip off": "/rɪp ɔf/", "screw up": "/skru ʌp/", "mess up": "/mɛs ʌp/", "mess around": "/mɛs əˈraʊnd/", "goof off": "/ɡuf ɔf/", "geek out": "/ɡik aʊt/", "nerd out": "/nɝd aʊt/", "crash at": "/kræʃ æt/", "pull up": "/pʊl ʌp/", "rock up": "/rɑk ʌp/", "link up": "/lɪŋk ʌp/", "max out": "/mæks aʊt/", "chip in": "/tʃɪp ɪn/", "cough up": "/kɔf ʌp/", "shell out": "/ʃɛl aʊt/", "mouth off": "/maʊθ ɔf/", "tell off": "/tɛl ɔf/", "call out": "/kɔl aʊt/", "sell out": "/sɛl aʊt/", "cave in": "/keɪv ɪn/", "fess up": "/fɛs ʌp/", "own up to": "/oʊn ʌp tu/", "back off": "/bæk ɔf/", "butt in": "/bʌt ɪn/", "hit on": "/hɪt ɑn/", "ask out": "/æsk aʊt/", "scarf down": "/skɑrf daʊn/", "wolf down": "/wʊlf daʊn/", "chow down": "/tʃaʊ daʊn/", "jack up": "/dʒæk ʌp/", "rack up": "/ræk ʌp/", "crank up": "/kræŋk ʌp/", "amp up": "/æmp ʌp/", "pull off": "/pʊl ɔf/", "luck out": "/lʌk aʊt/", "clam up": "/klæm ʌp/", "beef up": "/bif ʌp/", "level up": "/ˈlɛvəl ʌp/", "blow off": "/bloʊ ɔf/", "psych out": "/saɪk aʊt/", "psych up": "/saɪk ʌp/", "hype up": "/haɪp ʌp/", "stress out": "/strɛs aʊt/", "cool off": "/kul ɔf/", "conk out": "/kɑŋk aʊt/", "tap out": "/tæp aʊt/", "lawyer up": "/ˈlɔɪɚ ʌp/", "gear up": "/ɡɪr ʌp/", "rope into": "/roʊp ˈɪntu/", "talk up": "/tɔk ʌp/", "hook up with": "/hʊk ʌp wɪð/", "fall out": "/fɔl aʊt/", "knock out": "/nɑk aʊt/", "bug out": "/bʌɡ aʊt/", "wig out": "/wɪɡ aʊt/", "crack up": "/kræk ʌp/", "bum out": "/bʌm aʊt/", "lose out": "/luz aʊt/", "dish out": "/dɪʃ aʊt/", "big up": "/bɪɡ ʌp/", "glam up": "/ɡlæm ʌp/", "vibe with": "/vaɪb wɪð/", "dial back": "/ˈdaɪəl bæk/", "screw over": "/skru ˈoʊvɚ/", "follow up": "/ˈfɑloʊ ʌp/", "circle back": "/ˈsɝkəl bæk/", "reach out": "/ritʃ aʊt/", "loop in": "/lup ɪn/", "drill down": "/drɪl daʊn/", "roll out": "/roʊl aʊt/", "sign off on": "/saɪn ɔf ɑn/", "push back": "/pʊʃ bæk/", "flesh out": "/flɛʃ aʊt/", "iron out": "/ˈaɪɚn aʊt/", "wrap up": "/ræp ʌp/", "step down": "/stɛp daʊn/", "lay off": "/leɪ ɔf/", "carry out": "/ˈkæri aʊt/", "draw up": "/drɔ ʌp/", "spin off": "/spɪn ɔf/", "phase out": "/feɪz aʊt/", "scale up": "/skeɪl ʌp/", "ramp up": "/ræmp ʌp/", "hand off": "/hænd ɔf/", "weigh in": "/weɪ ɪn/", "factor in": "/ˈfæktɚ ɪn/", "map out": "/mæp aʊt/", "lock in": "/lɑk ɪn/", "free up": "/fri ʌp/", "run by": "/rʌn baɪ/", "fill in for": "/fɪl ɪn fɔr/", "take down": "/teɪk daʊn/", "narrow down": "/ˈnæroʊ daʊn/", "sign up": "/saɪn ʌp/", "opt out": "/ɑpt aʊt/", "cut back": "/kʌt bæk/", "branch out": "/bræntʃ aʊt/", "bring on": "/brɪŋ ɑn/", "set aside": "/sɛt əˈsaɪd/", "sum up": "/sʌm ʌp/", "touch on": "/tʌtʃ ɑn/", "pitch in": "/pɪtʃ ɪn/", "buy into": "/baɪ ˈɪntu/", "cash in on": "/kæʃ ɪn ɑn/", "shut down": "/ʃʌt daʊn/", "burn through": "/bɝn θru/", "boil down to": "/bɔɪl daʊn tu/", "get back to": "/ɡɛt bæk tu/", "put forward": "/pʊt ˈfɔrwɚd/", "think through": "/θɪŋk θru/"};
 for(const x of V)x.ipa=IPA[x.id]||'';
@@ -907,16 +1189,20 @@ function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
  <div class="big">${tiles(x)}</div>
  ${pron(x,'center')}
  <div class="skiprow"><button class="skipbtn" data-act="known-learn">I know it</button> <button class="skipbtn" data-act="skip-learn">I don't need this word</button></div>
- ${flipped?`<div class="back"><p class="mean">${esc(x.m)}</p>${exList(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
+ ${flipped?`<div class="back">${senseList(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
  </div>
  <div class="row">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
  <p class="keys">Keys: space flips, 1 Again, 2 Hard, 3 Got it, 4 I know it</p>`}
 /* example list: built-in sentences plus any Claude made this visit */
 const GEN={},GENL={};
+function genBtn(x){const g=GEN[x.id]||[];return smp?`<button class="link" data-act="gen" data-id="${esc(x.id)}" ${GENL[x.id]?'disabled':''}>${GENL[x.id]?'Claude is writing...':typeof GENL[x.id]==='string'?esc(GENL[x.id]):g.length?'Even more examples from Claude':'More examples from Claude'}</button>`:''}
+const exLi=e=>`<li><span>${exHTML(e)}</span>${sayBtn(plain(e),'Hear this sentence')}</li>`;
+function senseList(x){const g=GEN[x.id]||[],many=x.senses.length>1;
+ return `${many?`<p class="lab" style="margin:0 0 6px">${x.senses.length} meanings</p>`:''}<ol class="senses${many?'':' one'}">${x.senses.map((s,i)=>`<li><p class="mean">${esc(s)}</p><ul class="exs">${x.ex.filter((e,k)=>x.exSense[k]===i).map(exLi).join('')}</ul></li>`).join('')}</ol>${g.length?`<p class="lab" style="margin:10px 0 4px">More examples from Claude</p><ul class="exs gen">${g.map(exLi).join('')}</ul>`:''}${genBtn(x)}`}
 function exList(x){const g=GEN[x.id]||[];return `<ul class="exs">${x.ex.map(e=>`<li><span>${exHTML(e)}</span>${sayBtn(plain(e),'Hear this sentence')}</li>`).join('')}${g.map(e=>`<li class="gen"><span>${exHTML(e)}</span>${sayBtn(plain(e),'Hear this sentence')}</li>`).join('')}</ul>${smp?`<button class="link" data-act="gen" data-id="${esc(x.id)}" ${GENL[x.id]?'disabled':''}>${GENL[x.id]?'Claude is writing...':typeof GENL[x.id]==='string'?esc(GENL[x.id]):g.length?'Even more examples from Claude':'More examples from Claude'}</button>`:''}`}
 async function genEx(id){const x=V.find(y=>y.id===id);if(!x||!smp||GENL[id]===true)return;GENL[id]=true;render();
  const have=x.ex.concat(GEN[id]||[]).map(e=>e.replace(/[\[\]{}]/g,'')).join('\n');
- const prompt=`Write 5 new, natural example sentences using the English phrasal verb "${x.v}" (meaning: ${x.m}). Vary the tense, person and setting (school, work, friends, travel, online life). If the verb has other common meanings, use one of them in at most one sentence. Do not repeat these:\n${have}\nMark the verb word (in its inflected form) with square brackets and the particle word(s) "${x.part}" with curly braces, exactly like: I [ran] {into} her at the store. / She [turned] the offer {down}.\nReply with ONLY a JSON array of 5 strings.`;
+ const prompt=`Write 5 new, natural example sentences using the English phrasal verb "${x.v}" (meanings: ${x.senses.join('; ')}). Vary the tense, person and setting (school, work, friends, travel, online life). If the verb has other common meanings, use one of them in at most one sentence. Do not repeat these:\n${have}\nMark the verb word (in its inflected form) with square brackets and the particle word(s) "${x.part}" with curly braces, exactly like: I [ran] {into} her at the store. / She [turned] the offer {down}.\nReply with ONLY a JSON array of 5 strings.`;
  try{const r=await smp(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):null;
   if(!Array.isArray(arr)||!arr.length)throw 0;GEN[id]=(GEN[id]||[]).concat(arr.filter(s=>typeof s==='string'&&s.length<240).slice(0,5));GENL[id]=false}
  catch(e){GENL[id]=e&&e.code==='rate_limited'?'Too many requests, try again in a minute':'Could not get examples, tap to retry'}
@@ -946,12 +1232,12 @@ function pickQuiz(n){const p=qPool();if(qSet==='all')return shuffle(p).slice(0,n
  let pick=wpick(p.filter(x=>S.p[x.id]),p.filter(x=>S.p[x.id]).map(qWeight),n);
  if(qSet==='smart'&&pick.length<n){const fresh=p.filter(x=>!S.p[x.id]).sort((a,b)=>b.pop-a.pop).slice(0,30);pick=pick.concat(shuffle(fresh).slice(0,n-pick.length))}
  return shuffle(pick)}
-function distract(x,n){const ok=y=>y.id!==x.id&&!(x.g&&y.g===x.g)&&y.m!==x.m;const same=shuffle(V.filter(y=>ok(y)&&y.head===x.head)).slice(0,2);return [...same,...shuffle(V.filter(y=>ok(y)&&!same.includes(y)&&y.t===x.t)).slice(0,n-same.length)]}
+function distract(x,n){const ok=y=>y.id!==x.id&&!(x.g&&y.g===x.g)&&!y.senses.some(s=>x.senses.includes(s));const same=shuffle(V.filter(y=>ok(y)&&y.head===x.head)).slice(0,2);return [...same,...shuffle(V.filter(y=>ok(y)&&!same.includes(y)&&y.t===x.t)).slice(0,n-same.length)]}
 /* keep the question in view: scroll so the quiz starts at the top of the screen, never to the page top */
 function toQuiz(){const el=$('#v-quiz');if(!el)return;const y=el.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:'instant'})}
 function startQuiz(items){const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz();toQuiz()}
-function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const pe=shuffle(x.ex);Q.ex=pe[0];Q.ex2=pe[1]||'';
- if(Q.mode==='mean')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.m,ok:y===x}));
+function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const k=Math.floor(Math.random()*x.ex.length),si=x.exSense[k];Q.ex=x.ex[k];Q.sense=x.senses[si];Q.ex2=shuffle(x.ex.filter((e,j)=>j!==k&&x.exSense[j]===si))[0]||'';
+ if(Q.mode==='mean'){const ds=distract(x,3).map(y=>shuffle(y.senses)[0]);Q.opts=shuffle([{t:Q.sense,ok:true},...ds.map(t=>({t,ok:false}))])}
  if(Q.mode==='verb')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.v,ok:y===x}));
  if(Q.mode==='part'){const n=x.pform.split(' ').length,bad=new Set(V.filter(y=>y.head===x.head).map(y=>y.pform));let c=shuffle(PARTS.filter(p=>p.split(' ').length===n&&!bad.has(p))).slice(0,3);if(c.length<3)c=c.concat(shuffle(PARTS.filter(p=>!bad.has(p)&&!c.includes(p))).slice(0,3-c.length));Q.opts=shuffle([x.pform,...c]).map(t=>({t,ok:t===x.pform}))}}
 function renderQuiz(){const el=$('#v-quiz');
@@ -963,14 +1249,14 @@ function renderQuiz(){const el=$('#v-quiz');
  const x=Q.items[Q.i],t=Q.items.length;let body='';
  const head=`<div class="qhead"><span>Question ${Q.i+1} of ${t}</span><span>Score ${Q.score}</span></div><div class="qbar"><i style="width:${Q.i/t*100}%"></i></div>`;
  const opts=()=>`<div class="opts">${Q.opts.map((o,i)=>{const c=Q.ans===null?'':o.ok?'ok':Q.ans===i?'no':'';return `<button class="opt ${c}" data-act="opt" data-i="${i}" ${Q.ans!==null?'aria-disabled="true"':''}><kbd>${i+1}</kbd><span>${esc(o.t)}</span></button>`}).join('')}</div>`;
- if(Q.mode==='mean')body=`<p class="lab">What does it mean?</p><div class="big" style="padding:14px 0 20px">${tiles(x)}</div>${opts()}`;
- if(Q.mode==='verb')body=`<p class="lab">Which phrasal verb means</p><p class="prompt">${esc(x.m)}</p>${opts()}`;
- if(Q.mode==='part')body=`<p class="lab">Pick the missing particle</p><p class="prompt">${exHTML(Q.ex,'part')}</p><p class="lab">Meaning: ${esc(x.m)}</p>${opts()}`;
- if(Q.mode==='type')body=`<p class="lab">Type the phrasal verb in the right form</p><p class="prompt">${exHTML(Q.ex,'type')}</p><p class="lab">Meaning: ${esc(x.m)}</p><form data-form="type"><input type="text" id="ti" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. ran into" value="${esc(Q.typed)}" ${Q.ans!==null?'disabled':''}>${Q.ans===null?'<div class="row"><button class="btn" type="button" data-act="skip">Show answer</button><button class="btn pri" type="submit">Check</button></div>':''}</form>`;
- if(Q.mode==='use')body=`<p class="lab">Write your own sentence with</p><div class="big" style="padding:10px 0 12px">${tiles(x)}</div><p class="lab" style="text-align:center">${esc(x.m)}</p><form data-form="use"><textarea id="ui" placeholder="Make it about your own life, that's how it sticks" ${Q.ans!==null||(Q.fb&&Q.fb.loading)?'disabled':''}>${esc(Q.typed)}</textarea>${Q.ans===null?`<div class="row"><button class="btn" type="button" data-act="skip">Skip</button><button class="btn pri" type="submit" ${Q.fb&&Q.fb.loading?'disabled':''}>${Q.fb&&Q.fb.loading?'Claude is reading...':'Check with Claude'}</button></div>`:''}</form>`;
+ if(Q.mode==='mean')body=`<p class="lab">What does it mean in this sentence?</p><div class="big" style="padding:10px 0 12px">${tiles(x)}</div><p class="prompt" style="font-size:18px;font-weight:500">${exHTML(Q.ex)}</p>${opts()}`;
+ if(Q.mode==='verb')body=`<p class="lab">Which phrasal verb means</p><p class="prompt">${esc(Q.sense)}</p>${opts()}`;
+ if(Q.mode==='part')body=`<p class="lab">Pick the missing particle</p><p class="prompt">${exHTML(Q.ex,'part')}</p><p class="lab">Meaning here: ${esc(Q.sense)}</p>${opts()}`;
+ if(Q.mode==='type')body=`<p class="lab">Type the phrasal verb in the right form</p><p class="prompt">${exHTML(Q.ex,'type')}</p><p class="lab">Meaning here: ${esc(Q.sense)}</p><form data-form="type"><input type="text" id="ti" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. ran into" value="${esc(Q.typed)}" ${Q.ans!==null?'disabled':''}>${Q.ans===null?'<div class="row"><button class="btn" type="button" data-act="skip">Show answer</button><button class="btn pri" type="submit">Check</button></div>':''}</form>`;
+ if(Q.mode==='use')body=`<p class="lab">Write your own sentence with</p><div class="big" style="padding:10px 0 12px">${tiles(x)}</div><p class="lab" style="text-align:center">${x.senses.length>1?'Any of its meanings: ':''}${esc(x.senses.join('; '))}</p><form data-form="use"><textarea id="ui" placeholder="Make it about your own life, that's how it sticks" ${Q.ans!==null||(Q.fb&&Q.fb.loading)?'disabled':''}>${esc(Q.typed)}</textarea>${Q.ans===null?`<div class="row"><button class="btn" type="button" data-act="skip">Skip</button><button class="btn pri" type="submit" ${Q.fb&&Q.fb.loading?'disabled':''}>${Q.fb&&Q.fb.loading?'Claude is reading...':'Check with Claude'}</button></div>`:''}</form>`;
  let fb='';
  if(Q.ans!==null){if(Q.mode==='use'&&Q.fb&&Q.fb.verdict){const v=Q.fb.verdict;fb=`<div class="fb ${v==='wrong'?'no':'ok'}"><strong>${v==='correct'?'Natural and correct':v==='almost'?'Almost there':v==='skip'?'Skipped':'Not quite'}</strong>${Q.fb.feedback?`<p style="margin:0 0 6px">${esc(Q.fb.feedback)}</p>`:''}${Q.fb.better?`<p style="margin:0"><b>Try:</b> ${esc(Q.fb.better)}</p>`:''}<p class="lab" style="margin:8px 0 0">Example: ${exHTML(Q.ex)}</p></div>`}
-  else{const ok=Q.mode==='type'?Q.fb&&Q.fb.ok:Q.opts&&Q.opts[Q.ans]&&Q.opts[Q.ans].ok;fb=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Correct':'Not quite'}</strong>${Q.fb&&Q.fb.note?`<p style="margin:0 0 6px">${esc(Q.fb.note)}</p>`:''}<p style="margin:0">${exHTML(Q.ex)}</p>${Q.ex2?`<p style="margin:4px 0 0">${exHTML(Q.ex2)}</p>`:''}<p class="lab" style="margin:6px 0 0"><b>${esc(x.v)}</b> ${esc(x.ipa)}: ${esc(x.m)}</p>${pron(x)}</div>`}
+  else{const ok=Q.mode==='type'?Q.fb&&Q.fb.ok:Q.opts&&Q.opts[Q.ans]&&Q.opts[Q.ans].ok;fb=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Correct':'Not quite'}</strong>${Q.fb&&Q.fb.note?`<p style="margin:0 0 6px">${esc(Q.fb.note)}</p>`:''}<p style="margin:0">${exHTML(Q.ex)}</p>${Q.ex2?`<p style="margin:4px 0 0">${exHTML(Q.ex2)}</p>`:''}<p class="lab" style="margin:6px 0 0"><b>${esc(x.v)}</b> ${esc(x.ipa)}: ${esc(Q.sense)}${x.senses.length>1?`<br>Other meanings: ${esc(x.senses.filter(s=>s!==Q.sense).join('; '))}`:''}</p>${pron(x)}</div>`}
   fb+=`<div class="row"><button class="btn pri" data-act="next">${Q.i+1<t?'Next':'See results'}</button></div>`}
  else if(Q.fb&&Q.fb.err)fb=`<div class="fb no"><strong>Couldn't check</strong><p style="margin:0">${esc(Q.fb.err)}</p></div>`;
  el.innerHTML=head+`<div class="card plain">${body}${fb}</div><div class="row"><button class="link" data-act="modes">Quit round</button></div>`;
@@ -979,7 +1265,7 @@ function answer(ok,soft){if(ok)Q.score++;else Q.miss.push(Q.items[Q.i]);quizMark
 function pick(i){if(!Q||Q.ans!==null||!Q.opts||!Q.opts[i])return;Q.ans=i;answer(Q.opts[i].ok);renderQuiz()}
 function checkType(){const x=Q.items[Q.i],v=norm($('#ti').value);Q.typed=$('#ti').value;if(!v)return;const f=exForm(Q.ex),ok=v===norm(f),base=v===norm(x.v);Q.ans='t';Q.fb={ok:ok||base,note:ok?'':base?`Right verb. In this sentence the form is "${f}".`:`You wrote "${Q.typed.trim()}". The answer is "${f}".`};answer(ok||base,!ok&&base);renderQuiz()}
 async function checkUse(){const x=Q.items[Q.i],txt=$('#ui').value.trim();Q.typed=txt;if(!txt||!smp)return;Q.fb={loading:true};renderQuiz();
- const prompt=`You are a friendly, precise English tutor. A student is practicing the phrasal verb "${x.v}" (meaning: ${x.m}). Their sentence:\n"""${txt}"""\nJudge whether the phrasal verb is used correctly and naturally. Another real meaning of the same phrasal verb also counts as correct; say which meaning they used. Ignore tiny typos unless they change meaning, but mention grammar mistakes elsewhere in the sentence briefly.\nReply with ONLY a JSON object, no other text: {"verdict":"correct"|"almost"|"wrong","feedback":"one or two short sentences","better":"a corrected or more natural version of their sentence"}`;
+ const prompt=`You are a friendly, precise English tutor. A student is practicing the phrasal verb "${x.v}" (meanings: ${x.senses.join('; ')}). Their sentence:\n"""${txt}"""\nJudge whether the phrasal verb is used correctly and naturally. Another real meaning of the same phrasal verb also counts as correct; say which meaning they used. Ignore tiny typos unless they change meaning, but mention grammar mistakes elsewhere in the sentence briefly.\nReply with ONLY a JSON object, no other text: {"verdict":"correct"|"almost"|"wrong","feedback":"one or two short sentences","better":"a corrected or more natural version of their sentence"}`;
  try{const r=await smp(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\{[\s\S]*\}/);const d=m?JSON.parse(m[0]):null;
   if(!d||!['correct','almost','wrong'].includes(d.verdict))throw {message:'Claude sent an answer I could not read. Try again.'};
   Q.fb={verdict:d.verdict,feedback:String(d.feedback||''),better:String(d.better||'')};Q.ans='u';answer(d.verdict!=='wrong',d.verdict==='almost')}
@@ -994,7 +1280,7 @@ function listBrowse(){$('#bst').innerHTML=[['all','All'],['new','New'],['learnin
  const q=norm(bq);const items=V.filter(x=>inDeck(x)&&(bs==='all'?!skipped(x.id):status(x.id)===bs)&&(!q||norm(x.v+' '+x.m).includes(q))).sort(bsort==='pop'?(a,b)=>b.pop-a.pop||a.v.localeCompare(b.v):bsort==='rare'?(a,b)=>a.pop-b.pop||a.v.localeCompare(b.v):(a,b)=>a.v.localeCompare(b.v));
  $('#bsort').innerHTML='<span class="lab" style="margin:0">Sort</span>'+[['az','A to Z'],['pop','Most common first'],['rare','Least common first']].map(([k,n])=>`<button class="chip" data-act="sort" data-k="${k}" aria-pressed="${bsort===k}">${n}</button>`).join('');
  $('#bcount').textContent=items.length+' verb'+(items.length===1?'':'s')+(bsort!=='az'?'. Popularity is an estimate of how often each verb comes up in everyday English.':'');
- $('#blist').innerHTML=items.length?items.map(x=>{const c=card(x.id),st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${popBars(x.pop)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${pron(x)}${exList(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!c?'Not studied yet':`${st==='known'?'Marked as known':st}. Right ${c[2]}×, wrong ${c[3]}×${c[7]?`, hard ${c[7]}×`:''}. Chance you remember it now: ${Math.round(recall(c)*100)}%. Next review ${c[1]<=now()?'now':when(c[1])}.`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`${st==='known'?`<button class="link" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="link" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`} <button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
+ $('#blist').innerHTML=items.length?items.map(x=>{const c=card(x.id),st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${popBars(x.pop)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${pron(x)}${senseList(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!c?'Not studied yet':`${st==='known'?'Marked as known':st}. Right ${c[2]}×, wrong ${c[3]}×${c[7]?`, hard ${c[7]}×`:''}. Chance you remember it now: ${Math.round(recall(c)*100)}%. Next review ${c[1]<=now()?'now':when(c[1])}.`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`${st==='known'?`<button class="link" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="link" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`} <button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
 
 /* ---------- Stats ---------- */
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
