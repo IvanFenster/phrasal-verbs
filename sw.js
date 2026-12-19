@@ -1,6 +1,6 @@
 /* Phrasal verbs offline cache. The page is fetched fresh when online (so updates show
    at once) and served from the cache when offline. Fonts and icons: cache first. */
-const C='phrasal-v9';
+const C='phrasal-v10';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -1213,8 +1213,9 @@ function doKnown(){const x=LQ[0].x;dropAll(x.id);rate(x.id,3);doneN++;flipped=fa
 let toastT=0;
 function toast(msg,act,id){const t=$('#toast');t.innerHTML=`<span>${msg}</span>${act?`<button class="link" data-act="${act}" data-id="${esc(id)}">Undo</button>`:''}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},6000)}
 function doGrade(q){const it=LQ.shift(),x=it.x,wasNew=!S.p[x.id];rate(x.id,q);
- if(q===0)requeue(x,3,true);
- else if(wasNew&&!it.rep)requeue(x,q===1?4:6,true);
+ if(q===2)dropAll(x.id);              /* Got it: done with this word for the session */
+ else if(q===0)requeue(x,3,true);      /* Again: back in 3 cards, until you get it */
+ else if(wasNew&&!it.rep)requeue(x,4,true);   /* Hard on a brand-new word: one more try */
  if(!it.rep)doneN++;flipped=false;renderLearn()}
 
 /* ---------- Quiz ---------- */
