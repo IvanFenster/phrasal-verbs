@@ -1122,6 +1122,7 @@ function rate(id,q){const t=now(),old=S.p[id]?S.p[id].slice():null;let c=card(id
   else if(q===2){c[4]=c[4]*(1+growth(c,r));c[5]=clamp(c[5]-0.4,1,10)}
   else{c[4]=Math.max(c[4]*3,60);c[5]=clamp(c[5]-2,1,10);c[9]=1}}
  if(q===0)c[3]++;else c[2]++;
+ if(q===2)c[4]=Math.max(c[4],0.9);else if(q===1)c[4]=Math.max(c[4],0.5);
  c[4]=Math.min(c[4],400);c[6]=t;c[10]++;
  c[0]=c[9]?5:c[4]>=21?4:c[4]>=7?3:c[4]>=2?2:c[4]>=0.5?1:0;
  let days=c[4]*(0.95+Math.random()*0.1);if(c[9])days=Math.max(days,45);days=Math.min(days,365);
