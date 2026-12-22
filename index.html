@@ -1165,7 +1165,7 @@ function stats(){const c=counts(),s=streaks(),A=N-Object.keys(S.k).filter(skippe
  const td=(S.h[dk(0)]||[0])[0];
  $('#stS').textContent=s.cur;$('#stSl').textContent=s.cur===1?'day streak':'day streak';
  $('#stT').textContent=`${Math.min(td,999)}/${GOAL}`;$('#stTb').style.width=Math.min(100,td/GOAL*100)+'%';
- $('#stD').textContent=d;$('#stM').textContent=c.m;
+ $('#stD').textContent=Math.min(d,CAP);$('#stM').textContent=c.m;
  $('#barM').style.width=(c.m/A*100)+'%';$('#barL').style.width=(c.l/A*100)+'%';
  $('#legend').textContent=`${c.started} of ${A} verbs started · ${c.m} mastered${c.hd?` · ${c.hd} hard`:''}${c.kn?` · ${c.kn} known`:''}`;
  const g=$('#goalline');if(g){g.hidden=false;g.classList.toggle('risk',s.cur>0&&!s.today);
@@ -1200,9 +1200,9 @@ function requeue(x,gap,tag){LQ.splice(Math.min(gap,LQ.length),0,{x,rep:tag})}
 function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
  if(!it){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
   const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
-  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${dueN} more word${dueN===1?' is':'s are'} due. Doing them in sets of 20 keeps it manageable; new words wait until you're caught up.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
+  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${Math.min(CAP,dueN)} more review${Math.min(CAP,dueN)===1?' is':'s are'} ready. Do them now, or skip and learn new words.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
   ${(()=>{const s=streaks(),td=(S.h[dk(0)]||[0])[0],m=nextMilestone();return `<div class="card plain" style="margin-top:10px"><p style="margin:0"><b>Today:</b> ${td} answer${td===1?'':'s'}${td>=GOAL?' · goal done':` · ${GOAL-td} to today's goal`} · ${s.cur}-day streak${s.cur&&s.cur===s.best&&s.cur>1?' (your best)':''}</p>${m?`<div class="nextms">Next milestone: <b>${esc(m.name)}</b> (${m.v} of ${m.n})<div class="mini"><i style="width:${Math.min(100,m.f*100)}%"></i></div></div>`:''}</div>`})()}
-  <div class="row">${dueN?`<button class="btn pri" data-act="more">Review next ${Math.min(CAP,dueN)}</button>`:left?'<button class="btn pri" data-act="more-new">Learn 10 new</button>':''}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
+  <div class="row">${dueN?`<button class="btn pri" data-act="more">Review next ${Math.min(CAP,dueN)}</button>${left?'<button class="btn" data-act="more-new">Skip, learn new words</button>':''}`:left?'<button class="btn pri" data-act="more-new">Learn 10 new</button>':''}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
  const x=it.x,c=card(x.id),distinct=new Set(LQ.filter(i=>!i.rep).map(i=>i.x.id)).size;
  const kind=it.rep?'Again, until it sticks':!c?'New':c[9]?'Check: marked as known':isHard(c)?'Review · hard':'Review';
  el.innerHTML=`<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
@@ -1213,6 +1213,7 @@ function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
  ${flipped?`<div class="back">${senseList(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
  </div>
  <div class="row">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
+ ${LQ.some(i=>S.p[i.x.id]&&!i.rep)?'<div class="row" style="justify-content:center"><button class="link" data-act="skip-review">Skip review, learn new words</button></div>':''}
  <p class="keys">Keys: space flips, 1 Again, 2 Hard, 3 Got it, 4 I know it</p>`}
 /* example list: built-in sentences plus any Claude made this visit */
 const GEN={},GENL={};
@@ -1368,6 +1369,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='grade')doGrade(+b.dataset.q);
  else if(a==='more'){buildLearn();renderLearn()}
  else if(a==='more-new'){buildLearn(true);renderLearn()}
+ else if(a==='skip-review'){buildLearn(true);renderLearn();window.scrollTo({top:0,behavior:'instant'})}
  else if(a==='known-learn')doKnown();
  else if(a==='practice-hard'){qSet='weak';Q=null;setView('quiz');startQuiz()}
  else if(a==='undo-known'){if(UNDO&&UNDO.id===b.dataset.id){if(UNDO.old)S.p[UNDO.id]=UNDO.old;else delete S.p[UNDO.id];S.t=now();save();stats();const x=V.find(y=>y.id===UNDO.id);if(LQ&&x)LQ.unshift({x});doneN=Math.max(0,doneN-1);UNDO=null}$('#toast').hidden=true;render()}

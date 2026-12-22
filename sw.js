@@ -1,6 +1,6 @@
 /* Phrasal verbs offline cache. The page is fetched fresh when online (so updates show at once)
    and served from the cache when offline. Audio clips: cache first, kept in their own cache. */
-const C='phrasal-v13',A='phrasal-audio';
+const C='phrasal-v14',A='phrasal-audio';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
