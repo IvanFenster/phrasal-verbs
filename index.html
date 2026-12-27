@@ -122,6 +122,16 @@ textarea{min-height:96px;resize:vertical}
 .pop{flex:none;display:inline-flex;gap:2px;align-items:flex-end;height:14px}
 .pop i{width:4px;border-radius:1px;background:var(--line)}.pop i:nth-child(1){height:5px}.pop i:nth-child(2){height:7px}.pop i:nth-child(3){height:9px}.pop i:nth-child(4){height:11px}.pop i:nth-child(5){height:14px}
 .pop i.on{background:var(--vt)}
+.spark{flex:none;display:inline-flex;gap:1px;align-items:flex-end;height:14px;width:27px}
+.spark i{flex:1;border-radius:1px;background:currentColor;opacity:.45;min-height:2px}.spark i:last-child{opacity:1}
+.u-up{color:var(--ok)}.u-down{color:light-dark(#c2410c,#ff9a6b)}.u-flat,.u-rare{color:var(--mute)}
+.use{margin:12px 0 4px;text-align:left}.usehd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.usehd .lab{margin:0}.uk{font-weight:700;font-size:.9rem}
+.ubars{display:flex;gap:6px;align-items:flex-end;height:64px;padding-bottom:16px;position:relative}
+.ub{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.ub i{display:block;border-radius:3px 3px 0 0;background:var(--vt);opacity:.35;min-height:2px}.ub.now i{opacity:1}
+.ub span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:.68rem;color:var(--mute)}.ub.now span{font-weight:700;color:var(--ink)}
+.unote{font-size:.75rem;color:var(--mute);margin:6px 0 0}
 .sortrow{align-items:center}
 
 .tbar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
@@ -753,6 +763,300 @@ put forward|30|He [put] {forward} a strong argument.~Several names were [put] {f
 think through|30|Did you [think] {through} the consequences?~Let me [think] this {through}.~She [thought] {through} every detail.~We need to [think] {through} our next step.`;
 const EXM={};EXR.trim().split('\n').forEach(l=>{const [id,p,e]=l.split('|');EXM[id]={pop:+p,ex:e.split('~')}});
 for(const x of V){const m=EXM[x.id]||{pop:20,ex:[]};x.pop=m.pop;x.ex=[x.e,...m.ex]}
+/* real usage from Google Books Ngram (American English, 2019 corpus): per million words, decade averages 1950s..2010s */
+const USE={};`
+give up|14.2,14.4,13.6,13.5,15.4,21.5,27.5
+look after|3.55,3.14,2.67,2.56,2.81,4.38,6.48
+look for|19.1,20.3,21.1,26,32.2,46.1,58.7
+look up|7.21,5.9,5.18,7.63,10.9,22.5,36.3
+look forward to|5.26,5.23,5.6,7.46,9.2,10.7,10.1
+look into|6.07,5.87,5.6,5.03,5.41,8.33,11.1
+look out|3.98,3.62,3.12,3.76,4.97,9.35,13.5
+look up to|0.652,0.649,0.56,0.637,0.902,1.93,3.15
+look down on|0.685,0.689,0.57,0.599,0.76,1.25,1.69
+run into|6.97,5.84,5,4.5,4.89,7.42,9.88
+run out of|1.77,1.87,2.29,2.58,3.07,4.71,6.49
+run away|3.71,3.58,3.22,3.18,3.84,6.01,8.52
+run over|2.08,1.72,1.45,1.43,1.65,2.71,3.71
+take off|7.47,6.62,5.72,6.23,7.14,11.7,16.1
+take up|23.4,20.9,16.9,14.6,14.7,18.3,21.1
+take on|14.5,14.5,14.2,14.2,16.3,20.2,24
+take over|20.9,17.1,14.2,12.8,12.9,15.2,18.1
+take after|0.815,0.767,0.705,0.645,0.622,0.706,0.759
+take back|1.23,1.07,0.942,1.02,1.25,1.79,2.4
+take in|21.1,19,16.7,14.4,13.7,15.4,17.3
+get up|8.68,7.4,6.61,7.42,9.05,17,24.8
+get along with|2.1,1.43,1.07,0.982,0.996,1.32,1.5
+get over|1.98,1.62,1.43,1.48,1.81,3.35,4.63
+get by|1.56,1.31,1.12,1.04,1.13,1.53,1.83
+get away with|1.12,1.04,1.11,1.32,1.65,2.73,3.77
+get back|6.87,5.43,5.49,6.4,7.82,14.8,22.2
+get through|3.47,2.97,2.7,2.71,3.1,4.86,6.85
+get rid of|5.6,5.15,4.66,4.32,5,6.88,8.74
+get on|5.51,5.13,4.96,5.05,5.81,9.08,12.2
+get off|2.93,2.79,2.75,2.93,3.57,5.89,8.15
+get across|0.667,0.591,0.499,0.432,0.413,0.521,0.626
+get around to|1.02,0.768,0.687,0.628,0.677,0.954,1.12
+put off|1.4,1.48,1.37,1.36,1.52,1.92,2.22
+put on|15.4,12.7,10.7,10.4,11.2,15.9,20.3
+put up with|1.08,1.13,1.05,1.2,1.42,2.16,2.79
+put away|1.04,0.865,0.726,0.753,0.913,1.54,2.12
+put out|5.98,4.98,4.4,3.68,3.64,4.62,5.41
+put together|2.8,3.54,4.64,4.95,4.96,5.28,5.65
+put down|3.16,3.13,2.76,2.43,2.63,3.92,5.02
+turn on|5.65,5.81,5.95,6.72,7.74,11.2,14.6
+turn off|1.98,2.23,2.91,3.36,4.07,5.9,7.91
+turn down|2.79,2.56,2.69,2.42,2.49,3.12,3.87
+turn up|4.06,3.89,3.37,3.34,3.74,5.36,6.99
+turn out|17.3,18.2,17.1,16.6,18,23.8,29.7
+turn into|4.96,5.33,5.04,5.66,7.24,10.7,15.1
+bring up|11.1,9.22,7.15,5.93,6.14,7.89,9.39
+bring back|4.14,3.88,3.21,2.93,3.28,4.66,5.51
+bring about|25.7,23.1,18.7,13.7,11.3,10.6,11.4
+break down|11.2,10.5,9.65,8.77,8.93,10.1,12.2
+break up|7.16,6.75,5.56,4.75,5,6.39,7.86
+break into|3.09,3.11,2.94,3.18,3.7,5.35,6.95
+break out|5.62,5.83,4.89,4.33,4.82,6.32,7.46
+come up with|5.05,6.2,7.68,8,8.97,12.1,15.6
+come across|1.96,2.01,2.06,2.29,2.89,4.8,6.86
+come back|18.4,15.6,14.4,15.5,18.2,29.7,42.8
+come over|4.92,4.05,3.4,3.61,4.31,8.47,12.1
+come up|21.5,19.3,19,18.6,20.6,29.3,38.1
+come down with|0.456,0.386,0.359,0.406,0.471,0.712,0.88
+come along|4.17,3.26,2.83,2.82,2.98,4.44,5.72
+carry on|38.9,27.5,17.5,10.9,9.04,9.7,9.12
+find out|22.3,18.9,17.5,17.7,20.6,30.5,39.7
+figure out|1.83,1.62,2.1,3.31,5.63,10.2,15.9
+fill in|5.83,5.48,5.15,5.47,5.91,6.35,6.85
+fill out|4.03,3.67,4.13,4.21,4.13,4.16,4.01
+go on|58,55.2,49.4,46.7,50.2,70.1,90.3
+go out|23.8,20.1,18,17.6,18.9,27.5,34.7
+go over|9.5,7.23,5.97,5.55,5.92,9.4,12.2
+go through|16.8,15.6,16.4,16.7,18.4,24.5,32.7
+go off|4.74,4.51,4.01,4.33,4.94,7.64,10.2
+go ahead|6.83,5.13,4.65,4,3.49,4.15,5.05
+go back|22,19.3,18.4,19.5,22.1,34,47.4
+grow up|9.3,8.91,8.65,9.62,13.4,19.8,26.3
+hold on|12.3,10.4,9.65,9.18,9.1,11,13.9
+hold back|2.36,2.2,2,1.9,2.13,3.3,5.1
+keep up with|2.9,2.89,2.58,2.71,2.89,3.57,4.38
+keep on|6.27,4.79,4.06,3.98,3.92,4.89,6.11
+keep away from|0.559,0.446,0.335,0.322,0.315,0.43,0.563
+let down|0.81,0.638,0.494,0.448,0.518,0.809,1.08
+make up|38.9,35.6,29.7,27.7,27.3,30,32.8
+make up for|2.25,2.07,2,2.18,2.3,2.91,3.55
+make out|6.55,5.54,4.35,3.84,4.07,6.43,8.5
+pick up|21.5,19.1,18.6,20.4,23.2,37.2,50.5
+point out|30.1,29.6,27.4,22.3,19,17.7,17.2
+set up|56.8,44.2,34.5,29.9,31.4,33.8,37.3
+set off|3.78,3.78,3.16,3.27,3.8,5.31,6.6
+show up|5.04,4.79,4.93,5.63,7.5,12.9,19.4
+sort out|0.365,0.561,0.898,1.15,1.23,1.41,1.7
+stand out|4.45,4.1,3.29,3.36,3.9,5.59,7.62
+stand up for|0.418,0.438,0.454,0.511,0.848,1.22,1.78
+think over|0.484,0.397,0.297,0.285,0.284,0.422,0.55
+throw away|1.71,1.71,1.49,1.34,1.53,2.05,2.43
+try on|0.91,0.796,0.706,0.664,0.706,1.02,1.29
+try out|2.13,1.72,1.37,1.29,1.43,1.87,2.42
+wake up|2.46,2.32,2.43,3.28,4.85,10.3,18
+work out|9.75,7.93,6.66,5.72,5.5,6.69,8.7
+call off|0.735,0.648,0.51,0.477,0.508,0.654,0.785
+call back|1.05,0.901,0.834,1.04,1.24,1.95,2.52
+calm down|0.117,0.139,0.173,0.3,0.506,1.25,2.33
+check in|2.63,2.29,1.82,1.9,2.12,2.85,3.97
+check out|0.803,1.56,1.82,2.01,3.15,5.66,6.99
+cheer up|0.17,0.158,0.134,0.161,0.183,0.302,0.401
+count on|4.66,4.31,4,4.38,4.6,5.42,6.16
+cut down on|1.15,0.999,1.18,0.885,0.741,0.688,0.668
+deal with|80.2,85.7,99,89.6,78.4,73.3,72.9
+drop off|1.54,1.3,1.2,1.21,1.34,2.02,2.68
+drop out|2.45,3.25,3.36,3.12,3.51,3.63,3.99
+end up|1.93,2.86,4.56,6,8.09,11.9,16.7
+fall apart|0.678,0.743,0.908,1.14,1.53,2.24,3.44
+fall behind|0.679,0.771,0.702,0.766,0.793,0.94,1.16
+fall for|0.802,0.645,0.591,0.795,1.05,1.69,2.63
+fall through|0.82,0.743,0.737,0.906,0.992,1.2,1.43
+give back|0.603,0.559,0.507,0.539,0.773,1.23,1.61
+give in|40,40.9,33.8,29.3,23.3,18.9,18.6
+hand in|8.02,7.35,5.8,5.87,6.94,11.4,16.8
+hang on|2.87,2.53,2.24,2.47,3.08,5.1,7.01
+hang up|1.5,1.41,1.56,2.07,2.87,6.18,8.51
+hear from|6.98,6.67,7.18,7.7,7.59,8.8,9.46
+kick off|0.271,0.268,0.304,0.471,0.726,1.17,1.73
+lay down|11.5,10.3,7.36,5.48,5.28,6.99,7.89
+live up to|2.82,2.5,2.38,2.35,2.52,2.93,3.3
+log in|0.5,0.428,0.381,0.428,0.649,0.947,1.14
+mix up|1.56,1.35,1.06,0.933,1.05,1.53,2.02
+move on|4.5,4.8,4.83,5.3,6.71,11.1,16.4
+pass away|2.94,2.55,1.89,1.56,1.97,3.71,5.03
+pass out|2.14,1.91,1.61,1.46,1.68,3,4.25
+pass up|0.864,0.693,0.61,0.622,0.649,0.838,0.946
+pay back|1.05,0.778,0.906,1.08,1.03,1.06,1.22
+pull over|0.251,0.201,0.22,0.304,0.523,1.22,1.98
+pull through|0.352,0.256,0.256,0.261,0.272,0.394,0.581
+see off|0.0884,0.109,0.151,0.134,0.102,0.123,0.168
+settle down|3.13,2.75,2.1,1.98,2.13,3.44,4.56
+sleep in|1.31,1.36,1.27,1.35,1.6,2.66,3.75
+slow down|1.79,1.82,1.86,1.88,2.11,2.89,4.03
+speak up|1.02,0.93,0.848,0.937,1.26,2.36,3.97
+stay up|0.544,0.471,0.499,0.653,0.897,1.5,2.16
+switch off|0.0928,0.118,0.142,0.182,0.19,0.271,0.423
+talk into|0.157,0.144,0.139,0.158,0.194,0.31,0.397
+tear up|0.865,0.828,0.721,0.645,0.712,1.14,1.65
+use up|2.71,2.3,2.18,2.03,1.9,1.99,2.16
+watch out|0.517,0.448,0.487,0.628,0.843,1.36,1.84
+wear out|2.92,2.32,1.85,1.59,1.54,2.09,2.36
+write down|2.22,2.41,2.16,2.47,3.22,4.51,5.89
+blow up|1.79,1.81,1.68,1.73,1.95,3.01,3.74
+back up|2.38,2.22,2.49,3.09,3.89,6.68,10.2
+catch up|4.16,4.47,4.45,4.88,5.84,9.41,13.8
+clean up|1.38,1.29,1.96,2.36,3.18,3.37,3.85
+dress up|0.915,0.759,0.712,0.869,1.22,2,2.76
+burn out|1.15,0.913,0.807,0.893,0.89,1.21,1.51
+throw up|1.28,1.32,1.15,1.21,1.43,2.57,3.78
+break in|5.48,4.84,4.44,4.24,4.12,4.96,5.54
+lean on|1.07,1.05,0.94,1.04,1.27,2.28,3.57
+look over|3.13,2.45,2.03,2.26,3.02,6.79,11.4
+hang out|0.499,0.468,0.582,0.867,1.8,4.51,7.79
+chill out|0.00788,0.00713,0.00786,0.0139,0.047,0.129,0.217
+freak out|0.00118,0.00641,0.0268,0.0279,0.0586,0.202,0.563
+pig out|0.0312,0.0211,0.0165,0.0227,0.03,0.043,0.0485
+zone out|0.00936,0.0124,0.0211,0.0124,0.0203,0.0411,0.0872
+space out|0.0414,0.0445,0.0423,0.0421,0.0556,0.0726,0.107
+veg out|0,0,9.73e-5,0.00164,0.00882,0.0177,0.0234
+kick back|0.101,0.0616,0.0648,0.0813,0.141,0.28,0.377
+flake out|0.00368,0.00486,0.00445,0.0042,0.0058,0.01,0.0157
+bail on|0.0655,0.0618,0.0681,0.0565,0.0441,0.0609,0.0826
+hit up|0.0167,0.0154,0.0182,0.0218,0.0355,0.069,0.147
+show off|0.774,0.688,0.659,0.944,1.31,2.26,3.27
+suck up to|0.00792,0.00996,0.0115,0.0176,0.0364,0.083,0.106
+rip off|0.147,0.136,0.406,0.406,0.491,0.783,1.13
+screw up|0.0462,0.0485,0.0759,0.13,0.22,0.449,0.625
+mess up|0.0751,0.0684,0.112,0.161,0.273,0.52,0.864
+mess around|0.0311,0.0353,0.0629,0.0709,0.0944,0.17,0.266
+goof off|0.01,0.0211,0.0233,0.0238,0.0258,0.0355,0.0395
+geek out|0.000178,7.1e-5,2.5e-5,7.6e-5,0.00088,0.00382,0.019
+nerd out|0,4.03e-5,0,0.000232,0.000636,0.000865,0.00468
+crash at|0.0867,0.0832,0.104,0.103,0.121,0.175,0.207
+pull up|1.65,1.39,1.33,1.75,2.48,5.35,8.73
+rock up|0.0386,0.0409,0.0365,0.0436,0.038,0.0546,0.0753
+link up|0.209,0.264,0.295,0.361,0.411,0.401,0.421
+max out|0.00028,0.000347,0.00294,0.00541,0.0189,0.0525,0.0654
+chip in|0.218,0.218,0.276,0.474,0.502,0.522,0.613
+cough up|0.116,0.11,0.131,0.164,0.226,0.385,0.53
+shell out|0.0769,0.0617,0.0682,0.0735,0.106,0.138,0.135
+mouth off|0.0141,0.0148,0.0181,0.0231,0.0351,0.0703,0.105
+tell off|0.0869,0.0773,0.0576,0.0453,0.0513,0.0898,0.138
+call out|2.85,2.86,2.44,2.73,3.72,7.48,11.9
+sell out|1.64,1.45,1.52,1.33,1.36,1.62,1.68
+cave in|0.502,0.485,0.427,0.441,0.493,0.622,0.737
+fess up|0.00279,0.00222,0.0049,0.0124,0.0285,0.0648,0.0918
+back off|0.159,0.201,0.33,0.508,0.633,0.994,1.38
+butt in|0.12,0.0978,0.0802,0.0998,0.132,0.27,0.397
+hit on|0.594,0.553,0.518,0.564,0.737,1.21,1.57
+ask out|0.0273,0.0261,0.0277,0.0405,0.0584,0.137,0.223
+scarf down|0.000813,0.00075,0.000758,0.0021,0.00834,0.0192,0.0374
+wolf down|0.00482,0.00478,0.00707,0.012,0.0202,0.0359,0.0514
+chow down|0.00117,0.00105,0.00243,0.00648,0.0217,0.045,0.0645
+jack up|0.0618,0.0461,0.0603,0.062,0.0579,0.0643,0.0669
+rack up|0.0372,0.039,0.0335,0.0463,0.0728,0.111,0.134
+crank up|0.0439,0.0732,0.114,0.127,0.178,0.316,0.397
+amp up|0.00206,0.00257,0.00205,0.00259,0.00288,0.0166,0.0621
+pull off|0.741,0.689,0.722,0.958,1.32,2.53,3.81
+clam up|0.0269,0.0231,0.0255,0.0333,0.0439,0.0764,0.112
+beef up|0.044,0.134,0.177,0.203,0.198,0.176,0.124
+level up|0.267,0.339,0.367,0.346,0.293,0.244,0.28
+blow off|0.593,0.459,0.402,0.439,0.533,0.835,1.08
+psych out|0.000122,0.00347,0.02,0.0175,0.015,0.0168,0.0166
+psych up|4.32e-5,0.000858,0.0142,0.0194,0.0189,0.0254,0.0292
+hype up|0.000258,0.000295,0.00218,0.00222,0.00209,0.00384,0.00613
+stress out|0.00263,0.00204,0.00274,0.00701,0.0156,0.0406,0.0735
+cool off|0.225,0.195,0.181,0.191,0.229,0.377,0.523
+conk out|0.0333,0.0296,0.0255,0.0258,0.0315,0.056,0.0779
+tap out|0.0327,0.0298,0.028,0.0362,0.0367,0.0594,0.106
+lawyer up|0.00762,0.00511,0.0048,0.00587,0.00828,0.0145,0.0254
+gear up|0.0801,0.0939,0.204,0.201,0.169,0.155,0.143
+rope into|0.0215,0.0199,0.0195,0.0243,0.0331,0.0505,0.0724
+talk up|0.113,0.0846,0.0723,0.0701,0.0915,0.16,0.186
+hook up with|0.0224,0.0178,0.0252,0.0515,0.104,0.236,0.309
+fall out|1.67,1.71,1.55,1.6,1.96,3.16,4.32
+knock out|1.34,1.14,0.969,0.881,0.902,1.38,1.82
+bug out|0.0524,0.0518,0.0509,0.0521,0.0518,0.072,0.114
+wig out|0.00108,0.0016,0.00251,0.00205,0.00438,0.0113,0.0132
+crack up|0.0673,0.0538,0.0521,0.0511,0.0571,0.095,0.159
+bum out|0.017,0.0141,0.0181,0.0287,0.0492,0.0651,0.0733
+lose out|0.503,0.448,0.432,0.456,0.491,0.575,0.63
+dish out|0.0563,0.0494,0.0576,0.0723,0.0958,0.149,0.197
+big up|0.00408,0.00334,0.00376,0.00465,0.00702,0.0125,0.0188
+vibe with|0.000503,0.000464,0.000982,0.00127,0.00248,0.00945,0.0245
+dial back|0.00488,0.00408,0.00549,0.00913,0.00958,0.0167,0.0391
+screw over|0.00672,0.00366,0.00361,0.00398,0.00474,0.00966,0.0178
+follow up|2.95,3.01,3.39,3.61,3.85,4.28,4.8
+circle back|0.033,0.0349,0.0396,0.0593,0.0835,0.136,0.275
+reach out|2.33,2.3,2.5,3.65,5.23,8.86,14.8
+loop in|0.403,0.594,0.56,0.664,0.696,0.66,0.756
+drill down|0.0115,0.01,0.0116,0.0105,0.0498,0.179,0.255
+roll out|0.69,0.52,0.476,0.659,1.02,1.83,2.41
+sign off on|0.00225,0.00877,0.0408,0.0834,0.135,0.197,0.248
+push back|0.86,0.703,0.578,0.704,0.862,1.49,2.87
+iron out|0.394,0.268,0.211,0.177,0.16,0.156,0.16
+wrap up|0.838,0.809,0.74,0.823,1.11,1.91,2.85
+step down|0.396,0.391,0.448,0.569,0.726,0.928,1.2
+lay off|4.61,3.93,3.46,3.86,3.12,2.41,1.62
+carry out|73.6,81,84.3,71.5,62.1,48,39.4
+draw up|8.81,8.14,6.33,4.78,4.35,4.45,4.62
+spin off|0.0548,0.157,0.279,0.415,0.594,0.646,0.416
+phase out|0.0788,0.342,0.889,0.796,0.681,0.46,0.272
+scale up|0.0619,0.077,0.107,0.153,0.21,0.271,0.456
+ramp up|0.0079,0.0086,0.0104,0.0463,0.103,0.242,0.344
+hand off|0.403,0.372,0.349,0.388,0.476,0.855,1.36
+weigh in|0.839,0.804,0.804,0.793,0.931,1.29,1.19
+factor in|29.1,27.5,25.9,22.8,18.8,16.1,14.6
+map out|0.197,0.193,0.21,0.269,0.385,0.496,0.652
+lock in|0.453,0.377,0.387,0.491,0.534,0.563,0.603
+free up|0.0313,0.0563,0.15,0.284,0.463,0.488,0.508
+run by|2.19,2.46,2.92,3.08,3.56,4.15,4.55
+fill in for|0.106,0.12,0.152,0.197,0.236,0.308,0.343
+take down|1.71,1.45,1.16,0.999,1.15,1.87,2.75
+narrow down|0.0972,0.102,0.102,0.11,0.137,0.224,0.339
+sign up|0.585,0.521,0.538,0.69,0.998,1.62,2.3
+opt out|0.0102,0.0917,0.283,0.424,0.743,1.34,1.12
+cut back|1.79,2.08,3.24,3.18,2.2,1.73,1.59
+branch out|0.21,0.198,0.169,0.181,0.205,0.259,0.323
+bring on|2.99,2.88,2.91,2.67,2.55,2.96,3.01
+set aside|15.7,13,12,11.4,10.2,9.68,7.54
+sum up|2.45,2.65,2.13,1.77,1.63,1.77,1.95
+touch on|2.34,2.66,2.8,2.59,2.44,2.56,2.9
+pitch in|0.344,0.293,0.268,0.299,0.349,0.464,0.557
+buy into|0.134,0.158,0.209,0.362,0.727,1.05,1.28
+shut down|3.02,2.58,3.12,3.6,4.06,5.07,6.12
+burn through|0.157,0.139,0.126,0.157,0.181,0.351,0.621
+boil down to|0.73,0.674,0.71,0.633,0.679,0.823,0.984
+get back to|3.19,2.56,2.63,3.05,3.67,6.9,10.3
+put forward|2.62,3.37,3.13,2.98,2.85,2.61,2.93
+think through|0.708,0.69,0.657,0.765,0.977,1.35,2.11
+own up to|0.032,0.0364,0.0487,0.0684,0.121,0.169,0.217
+luck out|0.00289,0.00469,0.00934,0.0111,0.0143,0.0281,0.0385
+glam up|4.97e-5,9.02e-6,1.68e-5,1.44e-5,0.000166,0.00149,0.00302
+flesh out|0.014,0.04,0.114,0.192,0.264,0.333,0.409
+cash in on|0.255,0.151,0.168,0.195,0.198,0.211,0.204
+`.trim().split('\n').forEach(l=>{const [id,v]=l.split('|');USE[id]=v.split(',').map(Number)});
+const DEC=["'50s","'60s","'70s","'80s","'90s","2000s","2010s"],DECS=["'50s","'60s","'70s","'80s","'90s","'00s","'10s"];
+function useInfo(id){const v=USE[id];if(!v)return null;const mx=Math.max(...v),last=v[6],first=(v[0]+v[1]+v[2])/3;
+ if(mx<0.015)return {v,mx,k:'rare',txt:'Too rare in books to measure',g:-1,r:9};
+ const p=v.indexOf(mx),r=last/mx,g=last/Math.max(first,1e-6);let k='up',txt;const d=v.findIndex(y=>y>=last*0.25);
+ if(r<0.75){k='down';txt=`Peaked in the ${DEC[p]}, now down ${Math.round((1-r)*100)}%`}
+ else if(g>=10&&d>2)txt=`Took off in the ${DEC[d]}`;
+ else if(g>=2)txt=`Up ${Math.round(g)}x since the '50s`;
+ else if(g>=1.4)txt=`Up ${Math.round((g-1)*100)}% since the '50s`;
+ else{k='flat';txt="Steady since the '50s"}
+ return {v,mx,p,r,g,k,txt}}
+for(const x of V)x.u=useInfo(x.id);
+const perM=n=>n>=10?Math.round(n):n>=1?n.toFixed(1):n>=0.1?n.toFixed(2):n>=0.01?'about 0.01':'under 0.01';
+const UAR={up:'↑',down:'↓',flat:'→',rare:''};
+function spark(x){const u=x.u;if(!u)return '';return `<span class="spark u-${u.k}" title="${esc(u.txt)}" aria-label="${esc(u.txt)}">${u.v.map(y=>`<i style="height:${u.k==='rare'?2:Math.max(2,Math.round(y/u.mx*14))}px"></i>`).join('')}</span>`}
+function useHTML(x){const u=x.u;if(!u)return '';
+ return `<div class="use"><div class="usehd"><span class="lab">Use in books since the '50s</span><span class="uk u-${u.k}">${UAR[u.k]} ${esc(u.txt)}</span></div>${u.k==='rare'?'':`<div class="ubars" aria-hidden="true">${u.v.map((y,i)=>`<div class="ub${i===6?' now':''}"><i style="height:${Math.max(3,y/u.mx*100)}%"></i><span>${DECS[i]}</span></div>`).join('')}</div>`}<p class="unote">${u.k==='rare'?'':`2010s: ${perM(u.v[6])} per million words. `}Google Books, American English.${x.t==='s'?' Slang is said much more than written, so books undercount it.':''}</p></div>`}
 const exForm=e=>(((e.match(/\[([^\]]+)\]/)||[])[1]||'')+' '+[...e.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]).join(' ')).toLowerCase();
 /* speak with an American English voice of the device (works offline on iPhone) */
 const CAN_SAY=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';let VOICE=null;
@@ -1210,7 +1514,7 @@ function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
  <div class="big">${tiles(x)}</div>
  ${pron(x,'center')}
  <div class="skiprow"><button class="skipbtn" data-act="known-learn">I know it</button> <button class="skipbtn" data-act="skip-learn">I don't need this word</button></div>
- ${flipped?`<div class="back">${senseList(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
+ ${flipped?`<div class="back">${senseList(x)}${useHTML(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
  </div>
  <div class="row">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
  ${LQ.some(i=>S.p[i.x.id]&&!i.rep)?'<div class="row" style="justify-content:center"><button class="link" data-act="skip-review">Skip review, learn new words</button></div>':''}
@@ -1300,10 +1604,10 @@ function skipQ(){const x=Q.items[Q.i];if(Q.mode==='type'){Q.typed=$('#ti').value
 let bq='',bs='all',bsort='az',openId=null;
 function renderBrowse(){const el=$('#v-browse');if(!el.dataset.init){el.innerHTML='<div class="search"><input id="bq" type="search" placeholder="Search verbs or meanings" autocomplete="off" aria-label="Search"></div><div class="chips" id="bst"></div><div class="chips sortrow" id="bsort"></div><p class="count" id="bcount"></p><ul class="list" id="blist"></ul>';el.dataset.init='1';$('#bq').addEventListener('input',e=>{bq=e.target.value;listBrowse()})}listBrowse()}
 function listBrowse(){$('#bst').innerHTML=[['all','All'],['new','New'],['learning','Learning'],['hard','Hard'],['mastered','Mastered'],['known','Known'],['skipped','Skipped']].map(([k,n])=>`<button class="chip" data-act="bst" data-k="${k}" aria-pressed="${bs===k}">${n}</button>`).join('');
- const q=norm(bq);const items=V.filter(x=>inDeck(x)&&(bs==='all'?!skipped(x.id):status(x.id)===bs)&&(!q||norm(x.v+' '+x.m).includes(q))).sort(bsort==='pop'?(a,b)=>b.pop-a.pop||a.v.localeCompare(b.v):bsort==='rare'?(a,b)=>a.pop-b.pop||a.v.localeCompare(b.v):(a,b)=>a.v.localeCompare(b.v));
- $('#bsort').innerHTML='<span class="lab" style="margin:0">Sort</span>'+[['az','A to Z'],['pop','Most common first'],['rare','Least common first']].map(([k,n])=>`<button class="chip" data-act="sort" data-k="${k}" aria-pressed="${bsort===k}">${n}</button>`).join('');
- $('#bcount').textContent=items.length+' verb'+(items.length===1?'':'s')+(bsort!=='az'?'. Popularity is an estimate of how often each verb comes up in everyday English.':'');
- $('#blist').innerHTML=items.length?items.map(x=>{const c=card(x.id),st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${popBars(x.pop)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${pron(x)}${senseList(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!c?'Not studied yet':`${st==='known'?'Marked as known':st}. Right ${c[2]}×, wrong ${c[3]}×${c[7]?`, hard ${c[7]}×`:''}. Chance you remember it now: ${Math.round(recall(c)*100)}%. Next review ${c[1]<=now()?'now':when(c[1])}.`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`${st==='known'?`<button class="link" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="link" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`} <button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
+ const q=norm(bq);const items=V.filter(x=>inDeck(x)&&(bs==='all'?!skipped(x.id):status(x.id)===bs)&&(!q||norm(x.v+' '+x.m).includes(q))).sort(bsort==='pop'?(a,b)=>b.pop-a.pop||a.v.localeCompare(b.v):bsort==='rare'?(a,b)=>a.pop-b.pop||a.v.localeCompare(b.v):bsort==='rise'?(a,b)=>(b.u?b.u.g:-1)-(a.u?a.u.g:-1):bsort==='fade'?(a,b)=>(a.u?a.u.r:9)-(b.u?b.u.r:9):(a,b)=>a.v.localeCompare(b.v));
+ $('#bsort').innerHTML='<span class="lab" style="margin:0">Sort</span>'+[['az','A to Z'],['pop','Most common first'],['rare','Least common first'],['rise','Rising'],['fade','Fading']].map(([k,n])=>`<button class="chip" data-act="sort" data-k="${k}" aria-pressed="${bsort===k}">${n}</button>`).join('');
+ $('#bcount').textContent=items.length+' verb'+(items.length===1?'':'s')+(bsort==='pop'||bsort==='rare'?'. Popularity is an estimate of how often each verb comes up in everyday English.':bsort==='rise'||bsort==='fade'?'. Trends come from Google Books, American English, 1950s to 2010s. Books got more informal over time, so most verbs rose.':'');
+ $('#blist').innerHTML=items.length?items.map(x=>{const c=card(x.id),st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${spark(x)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${pron(x)}${senseList(x)}${useHTML(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!c?'Not studied yet':`${st==='known'?'Marked as known':st}. Right ${c[2]}×, wrong ${c[3]}×${c[7]?`, hard ${c[7]}×`:''}. Chance you remember it now: ${Math.round(recall(c)*100)}%. Next review ${c[1]<=now()?'now':when(c[1])}.`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`${st==='known'?`<button class="link" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="link" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`} <button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
 
 /* ---------- Stats ---------- */
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
