@@ -133,6 +133,8 @@ textarea{min-height:96px;resize:vertical}
 .ub span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:.68rem;color:var(--mute)}.ub.now span{font-weight:700;color:var(--ink)}
 .unote{font-size:.75rem;color:var(--mute);margin:6px 0 0}
 .sortrow{align-items:center}
+.sugg{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--card);font-size:15px;border-left:4px solid var(--vt)}
+.row.sticky{position:sticky;bottom:0;z-index:5;margin:6px -6px 0;padding:10px 6px 12px;background:linear-gradient(to top,var(--bg) 78%,color-mix(in srgb,var(--bg) 0%,transparent))}
 
 .tbar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
 .goalline{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--card);font-size:15px}
@@ -1500,24 +1502,35 @@ function buildLearn(onlyNew){const pool=V.filter(x=>inDeck(x)&&active(x));
  for(let i=0;i<sel.length;i++){q.push({x:sel[i]});if(i%2===1&&fi<fresh.length)q.push({x:fresh[fi++]})}
  while(fi<fresh.length)q.push({x:fresh[fi++]});
  LQ=q;SES={words:q.length,due:due.length};flipped=false;doneN=0}
+/* what to do next: review or learn new words. Only a suggestion: every choice stays available */
+function suggest(){const pool=V.filter(x=>inDeck(x)&&active(x)),due=pool.filter(x=>isDue(x.id)),left=pool.filter(x=>!S.p[x.id]).length,n=due.length;
+ if(!left)return {pick:'review',why:''};if(!n)return {pick:'new',why:''};
+ const rs=due.map(x=>recall(card(x.id))),avg=Math.round(rs.reduce((a,b)=>a+b,0)/n*100),urgent=rs.filter(r=>r<0.75).length,newToday=(S.h[dk(0)]||[])[2]||0;
+ if(newToday>=25)return {pick:'review',why:`You started ${newToday} new words today. Reviewing now helps them stick. Too many new words in one day mostly get forgotten.`};
+ if(urgent>=8)return {pick:'review',why:`${urgent} words are close to being forgotten. Reviewing them now saves relearning them later.`};
+ if(avg<80)return {pick:'review',why:`Your due words are down to ${avg}% memory on average. A quick review brings them back.`};
+ if(n>60)return {pick:'review',why:`${n} reviews are waiting. Clear some first so the pile stops growing.`};
+ return {pick:'new',why:`Your ${n} due review${n===1?' is':'s are'} still ${avg}% fresh on average, so ${n===1?'it':'they'} can wait. Good time to learn new words.`}}
 function requeue(x,gap,tag){LQ.splice(Math.min(gap,LQ.length),0,{x,rep:tag})}
 function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
  if(!it){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
   const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
-  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${Math.min(CAP,dueN)} more review${Math.min(CAP,dueN)===1?' is':'s are'} ready. Do them now, or skip and learn new words.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
+  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${Math.min(CAP,dueN)} more review${Math.min(CAP,dueN)===1?' is':'s are'} ready.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
   ${(()=>{const s=streaks(),td=(S.h[dk(0)]||[0])[0],m=nextMilestone();return `<div class="card plain" style="margin-top:10px"><p style="margin:0"><b>Today:</b> ${td} answer${td===1?'':'s'}${td>=GOAL?' · goal done':` · ${GOAL-td} to today's goal`} · ${s.cur}-day streak${s.cur&&s.cur===s.best&&s.cur>1?' (your best)':''}</p>${m?`<div class="nextms">Next milestone: <b>${esc(m.name)}</b> (${m.v} of ${m.n})<div class="mini"><i style="width:${Math.min(100,m.f*100)}%"></i></div></div>`:''}</div>`})()}
-  <div class="row">${dueN?`<button class="btn pri" data-act="more">Review next ${Math.min(CAP,dueN)}</button>${left?'<button class="btn" data-act="more-new">Skip, learn new words</button>':''}`:left?'<button class="btn pri" data-act="more-new">Learn 10 new</button>':''}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
+  ${(()=>{const sg=suggest();return dueN&&left&&sg.why?`<p class="sugg"><b>Suggested: ${sg.pick==='new'?'learn new words':'review'}.</b> ${esc(sg.why)}</p>`:''})()}
+  <div class="row">${(()=>{const sg=suggest(),rv=`<button class="btn ${sg.pick==='review'?'pri':''}" data-act="more">Review next ${Math.min(CAP,dueN)}</button>`,nw=`<button class="btn ${sg.pick==='new'?'pri':''}" data-act="more-new">${dueN?'Learn new words':'Learn 10 new'}</button>`;return dueN?(left?(sg.pick==='new'?nw+rv:rv+nw):rv.replace('class="btn "','class="btn pri"')):left?nw:''})()}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
  const x=it.x,c=card(x.id),distinct=new Set(LQ.filter(i=>!i.rep).map(i=>i.x.id)).size;
  const kind=it.rep?'Again, until it sticks':!c?'New':c[9]?'Check: marked as known':isHard(c)?'Review · hard':'Review';
- el.innerHTML=`<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
+ const sg0=LQ.some(i=>S.p[i.x.id]&&!i.rep)?suggest():null;
+ el.innerHTML=`${sg0&&sg0.pick==='new'&&sg0.why?`<div class="sugg" style="margin:0 0 10px"><b>Suggested: learn new words.</b> ${esc(sg0.why)}<div><button class="link" data-act="skip-review" style="min-height:36px;padding:4px 0 0">Learn new words now</button></div></div>`:''}<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
  <div class="meta"><span class="tag t-${x.t}">${TAG[x.t]}</span><span>${kind}</span><span class="grow"></span><span>${distinct} left</span></div>
  <div class="big">${tiles(x)}</div>
  ${pron(x,'center')}
  <div class="skiprow"><button class="skipbtn" data-act="known-learn">I know it</button> <button class="skipbtn" data-act="skip-learn">I don't need this word</button></div>
  ${flipped?`<div class="back">${senseList(x)}${useHTML(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
  </div>
- <div class="row">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
- ${LQ.some(i=>S.p[i.x.id]&&!i.rep)?'<div class="row" style="justify-content:center"><button class="link" data-act="skip-review">Skip review, learn new words</button></div>':''}
+ <div class="row sticky">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
+ ${LQ.some(i=>S.p[i.x.id]&&!i.rep)?(()=>{const sg=suggest();return `<div class="row" style="justify-content:center;margin-top:4px"><button class="link" data-act="skip-review">Skip review, learn new words</button></div>`})():''}
  <p class="keys">Keys: space flips, 1 Again, 2 Hard, 3 Got it, 4 I know it</p>`}
 /* example list: built-in sentences plus any Claude made this visit */
 const GEN={},GENL={};
