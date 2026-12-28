@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a3fd6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -134,7 +134,6 @@ textarea{min-height:96px;resize:vertical}
 .unote{font-size:.75rem;color:var(--mute);margin:6px 0 0}
 .sortrow{align-items:center}
 .sugg{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--card);font-size:15px;border-left:4px solid var(--vt)}
-.row.sticky{position:sticky;bottom:0;z-index:5;margin:6px -6px 0;padding:10px 6px 12px;background:linear-gradient(to top,var(--bg) 78%,color-mix(in srgb,var(--bg) 0%,transparent))}
 
 .tbar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:6px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
 .goalline{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--card);font-size:15px}
@@ -172,45 +171,132 @@ textarea{min-height:96px;resize:vertical}
 .senses{margin:0;padding-left:24px}.senses>li{margin:0 0 12px}.senses>li::marker{font:700 17px Archivo,sans-serif;color:var(--vt)}
 .senses.one{list-style:none;padding-left:0}.senses .mean{font-size:19px;margin:0 0 6px}.senses .exs{padding-left:16px}
 @media(max-width:600px){.tabs button{font-size:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;min-height:290px}.prompt{font-size:20px}}
+
+/* ===== One-screen layout: study screens take the whole phone, nothing to scroll ===== */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html.lock,html.lock body{overflow:hidden}
+.top{padding:calc(var(--sat) + 14px) 0 14px}.top h1{font-size:26px}.top .stats{margin-top:12px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}.stats div{padding:8px 9px}.stats b{font-size:22px}.stats span{font-size:12px;white-space:nowrap}
+.bar{margin:12px 0 4px}
+main.wrap{padding-top:12px;padding-bottom:calc(var(--sab) + 78px)}
+body.nohead main.wrap{padding-top:calc(var(--sat) + 12px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding-bottom:max(6px,calc(var(--sab) - 10px))}
+.tabbar .wrap{display:flex;padding:0 8px}
+.tabbar button{flex:1;min-height:54px;border:0;background:none;color:var(--mute);font:600 12px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.tabbar button[aria-selected=true]{color:light-dark(var(--vt),#8d99ff)}
+.tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.goalline{margin:0 0 10px;padding:9px 14px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);margin:0 0 8px}
+.seg button{flex:1 1 auto;min-height:40px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--acc)}
+.flab{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.sugg{margin:0 0 9px;padding:10px 14px;line-height:1.42}
+.go{display:flex;width:100%;align-items:center;gap:12px;min-height:58px;margin:0 0 8px;padding:8px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 17px/1.2 Archivo,Inter,sans-serif;text-align:start;cursor:pointer}
+.go small{display:block;font:400 13px/1.35 Inter,sans-serif;color:var(--mute);margin-top:2px}.go span{flex:1}
+.go.pri{background:var(--vt);border-color:var(--vt);color:#fff}.go.pri small{color:#dfe3ff}
+.go svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sumline{margin:0 0 10px;font-size:15px}.sumline b{font:700 20px Archivo,sans-serif;display:block}
+
+/* full-screen study layer */
+.fs{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--sat) + 4px) 0 calc(max(10px,var(--sab) - 6px))}
+.fs>*{width:100%;max-width:720px;margin-inline:auto;padding-inline:14px}
+body.kb .fs{top:var(--vvt,0px);height:var(--vvh,100%);bottom:auto;padding-bottom:8px}
+.fbar{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--mute)}
+.xbtn{flex:none;width:44px;height:44px;margin-left:-10px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.xbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.xbtn:disabled{opacity:.25}
+.xbtn:focus-visible{outline:3px solid var(--acc);outline-offset:-4px}
+.fprog{flex:1;height:7px;border-radius:7px;background:var(--line);overflow:hidden}.fprog i{display:block;height:100%;background:var(--vt);border-radius:7px}
+.fbody{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;--fs:17px;font-size:var(--fs);display:flex;flex-direction:column}
+.fpad{flex:1 0 auto;display:flex;flex-direction:column;background:var(--card);border-radius:20px;padding:14px 16px}
+.fpad.tap{cursor:pointer}.fpad:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.fact{flex:none;padding-top:8px}
+.pills{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.pill{flex:0 1 auto;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--mute);font:500 14px Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.pill:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.acts{display:flex;gap:8px}.acts .btn{min-height:56px;margin:0;padding:0 8px}
+.fmeta{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mute)}
+.fmeta .tag{flex:none}button,select,[data-act]{-webkit-tap-highlight-color:transparent}.goalline[hidden]{display:none}
+.tag.rude{background:none;border:1.5px solid var(--bad);color:var(--bad);padding:.5px 8px}
+.front{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+.front .tiles{font-size:46px}.front .tiles.l2{font-size:36px}.front .tiles.l3{font-size:30px}.front .tile.p{animation:snap .45s cubic-bezier(.2,1.4,.4,1)}
+.front .ipa{font-size:19px}.front .pron{margin:0;justify-content:center}
+.tile.idm{white-space:normal;text-wrap:balance}
+.whead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 .55em}
+.whead .tiles{font-size:1.55em;justify-content:flex-start}.whead .pron{margin:0;gap:8px}.whead .ipa{font-size:1em}.whead .saybtn.big{width:36px;height:36px}
+.fs .senses{padding-left:0;list-style:none;margin:0;counter-reset:s}.fs .senses>li{margin:0 0 .5em}
+.fs .senses .mean{font-size:1.12em;line-height:1.28;margin:0 0 .1em}
+.fs .senses:not(.one)>li>.mean::before{counter-increment:s;content:counter(s) ". ";color:light-dark(var(--vt),#8d99ff)}
+.exb{display:flex;align-items:baseline;gap:.5em;width:100%;text-align:start;border:0;background:none;color:inherit;font:inherit;line-height:1.34;padding:.27em 0;cursor:pointer}
+.exb svg{width:.95em;height:.95em;flex:none;align-self:center;color:light-dark(var(--vt),#8d99ff);opacity:.85}
+.exb>span{flex:1}.exb:active{opacity:.6}.exb:focus-visible{outline:2px solid var(--acc);border-radius:6px}
+.hv{color:light-dark(var(--vt),#8d99ff)}
+.um{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.3;color:var(--mute)}
+.um>div:first-child{flex:1}.um b{display:block;font-size:14px;line-height:1.25}
+.umb{flex:none;width:168px;display:flex;gap:3px;align-items:flex-end;height:46px}
+.umb div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:10px;line-height:13px}
+.umb i{display:block;border-radius:2px 2px 0 0;background:var(--vt);opacity:.45}.umb .now i{opacity:1}.umb .now{color:var(--ink);font-weight:700}
+.qlab{font-size:13.5px;color:var(--mute);margin:0 0 .4em}
+.fs .prompt{font-size:1.18em;margin:0 0 .5em;line-height:1.36}.fs .prompt.s{font-weight:500;font-size:1.08em}
+.qhd .tiles{font-size:1.6em;justify-content:flex-start}.qhd{margin:.1em 0 .6em}
+.fs .opts{margin:.2em 0 0;gap:.5em}.fs .opt{font-size:1em;min-height:3.1em;padding:.45em 14px}
+.fs .opt[aria-disabled]{cursor:default}.fs .answered .opt:not(.ok):not(.no){opacity:.45}
+.fs .tight .answered .opt:not(.ok):not(.no){display:none}
+.fs .fb{margin-top:.7em;padding:.6em 14px;font-size:.97em;line-height:1.4}.fs .fb p{margin:.25em 0 0}.fs .fb .exb{padding:.2em 0}
+.fbh{display:flex;align-items:center;gap:8px}.fbh .ipa{text-align:right;line-height:1.25}.fbh strong{flex:1 0 auto;margin:0!important;font-size:1.05em}
+.fs input[type=text]{font-size:17px;padding:13px 14px}
+.fpad.q{justify-content:center}.ghost{visibility:hidden}.fs .tight .ghost{display:none}
+.hintl{font:600 1em/1.5 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--mute);margin:0 0 .6em}
+.fs .miss{margin-top:8px}.fs .miss li{font-size:15px;gap:4px 10px}.miss .tiles,.item .tiles{font-size:16px}
+body.focus .toast{bottom:auto;top:calc(var(--sat) + 4px);left:56px;transform:none;width:auto;right:12px;z-index:30;font-size:14px}
+/* browse */
+.bhead{position:sticky;top:0;z-index:5;background:var(--bg);margin:calc(-12px - var(--sat)) calc(-1*max(4vw,16px)) 0;padding:calc(var(--sat) + 10px) max(4vw,16px) 8px}
+.search{margin-bottom:8px}.sels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sels select{width:100%;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Inter,sans-serif;padding:0 10px;text-overflow:ellipsis}
+.sels select.on{border-color:var(--vt)}
+.sels select:focus-visible{outline:3px solid var(--acc)}
+#bcount{margin:8px 0}
+.item{gap:10px}.item .tiles{flex:0 1 auto;max-width:56%;justify-content:flex-start}.item .m{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.modes{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0}.mode{padding:11px 12px;font-size:13px;line-height:1.32;min-height:78px}.mode b{font-size:16px}
+#settings{margin-top:26px;border-top:1px solid var(--line);padding-top:4px}
+@media(max-width:600px){.fs .prompt{font-size:1.18em}}
+
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top" id="top">
  <div class="wrap">
-  <h1>Phrasal verbs practice</h1>
-  <p class="sub" id="sub">Everyday, slang and workplace verbs, with spaced review</p>
+  <h1>Phrases practice</h1>
   <div class="stats">
    <div><b id="stS">0</b><span id="stSl">day streak</span></div>
-   <div><b id="stT">0/20</b><span>today's goal</span><i class="tbar"><i id="stTb"></i></i></div>
+   <div><b id="stT">0/20</b><span>today</span><i class="tbar"><i id="stTb"></i></i></div>
    <div><b id="stD">0</b><span>due now</span></div>
    <div><b id="stM">0</b><span>mastered</span></div>
   </div>
   <div class="bar" aria-hidden="true"><i class="m" id="barM" style="width:0"></i><i class="l" id="barL" style="width:0"></i></div>
   <p class="legend" id="legend"></p>
-  <nav class="tabs" role="tablist">
-   <button role="tab" data-act="tab" data-v="learn" id="tab-learn">Learn</button>
-   <button role="tab" data-act="tab" data-v="quiz" id="tab-quiz">Quiz</button>
-   <button role="tab" data-act="tab" data-v="browse" id="tab-browse">Browse</button>
-   <button role="tab" data-act="tab" data-v="stats" id="tab-stats">Stats</button>
-  </nav>
  </div>
 </header>
 <main class="wrap">
  <p class="goalline" id="goalline" hidden></p>
- <div class="chips" id="decks"></div>
  <section id="v-learn"></section>
  <section id="v-quiz" hidden></section>
  <section id="v-browse" hidden></section>
  <section id="v-stats" hidden></section>
- <p class="note" id="sync">Offline app: progress saves on this phone. Use Copy backup and Restore to move it between this app and the Claude version.</p>
+ <div id="settings" hidden>
+ <p class="note" id="sync">Progress saves on this phone. Copy a backup now and then to keep it safe.</p>
  <p class="note" id="audnote" hidden style="margin-top:8px"></p>
- <div class="bkrow"><button class="link" data-act="save-audio" id="audbtn" hidden>Save audio for offline (15 MB)</button><button class="link" data-act="copy">Copy backup</button><button class="link" data-act="restore">Restore from backup</button></div>
+ <div class="bkrow"><button class="link" data-act="save-audio" id="audbtn" hidden>Save audio for offline (30 MB)</button><button class="link" data-act="copy">Copy backup</button><button class="link" data-act="restore">Restore from backup</button></div>
  <div id="bkbox" hidden><p class="lab" id="bklab"></p><textarea id="bk" spellcheck="false" aria-label="Backup text"></textarea><div class="row"><button class="btn" data-act="restore-close">Close</button><button class="btn pri" id="bkapply" data-act="apply">Restore</button></div></div>
+ </div>
 </main>
+<nav class="tabbar" role="tablist" aria-label="Sections"><div class="wrap"><button role="tab" data-act="tab" data-v="learn" id="tab-learn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="13" height="14" rx="2.5"/><path d="M8 3h9.500a2.500 2.500 0 0 1 2.500 2.500V16"/></svg>Learn</button><button role="tab" data-act="tab" data-v="quiz" id="tab-quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.300 12.300l2.600 2.600 5-5.300"/></svg>Quiz</button><button role="tab" data-act="tab" data-v="browse" id="tab-browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Browse</button><button role="tab" data-act="tab" data-v="stats" id="tab-stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Stats</button></div></nav>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 {
-/* verb|meaning|example ([verb] {particle})|tag c=core s=slang w=work|synonym group */
+/* verb|meaning|example ([verb] {particle})|tag c=everyday s=slang w=work|synonym group */
 const RAW=`give up|stop trying; quit a habit|She finally [gave] {up} sugar.|c
 look after|take care of|Can you [look] {after} my cat this weekend?|c
 look for|try to find|I'm [looking] {for} my keys.|c
@@ -1042,6 +1128,196 @@ luck out|0.00289,0.00469,0.00934,0.0111,0.0143,0.0281,0.0385
 glam up|4.97e-5,9.02e-6,1.68e-5,1.44e-5,0.000166,0.00149,0.00302
 flesh out|0.014,0.04,0.114,0.192,0.264,0.333,0.409
 cash in on|0.255,0.151,0.168,0.195,0.198,0.211,0.204
+fuck up|0.00173,0.0138,0.0802,0.131,0.294,0.949,1.99
+fuck off|0.000359,0.00345,0.0176,0.0288,0.0535,0.169,0.392
+fuck around|0.000508,0.00369,0.0204,0.0307,0.0468,0.122,0.227
+fuck with|0.00111,0.00703,0.0292,0.048,0.119,0.37,0.749
+fuck over|0.000142,0.00165,0.013,0.0101,0.0172,0.0382,0.0715
+piss off|0.00365,0.012,0.0523,0.105,0.254,0.865,1.52
+piss away|0.00131,0.00171,0.00397,0.0059,0.0103,0.0252,0.0281
+shit on|0.00432,0.018,0.0446,0.0557,0.0891,0.209,0.364
+bitch about|0.00372,0.0055,0.0124,0.0163,0.0229,0.0582,0.0858
+bitch out|0.00368,0.0049,0.00512,0.00692,0.00955,0.0249,0.0386
+dick around|0.000264,0.000234,0.000828,0.00237,0.00765,0.0181,0.0374
+crap out|0.00618,0.0065,0.0125,0.0177,0.0436,0.2,0.391
+screw around|0.00542,0.00609,0.0142,0.0207,0.0319,0.0566,0.0688
+knock up|0.0459,0.0528,0.0489,0.0424,0.0527,0.122,0.199
+bugger off|0.000947,0.00315,0.00407,0.00592,0.0104,0.0244,0.05
+wuss out|0,0,8.1e-6,2.99e-5,0.000438,0.00184,0.00496
+butt out|0.00835,0.0092,0.0145,0.0266,0.0488,0.108,0.14
+mess with|0.0641,0.0715,0.107,0.157,0.315,0.729,1.29
+kiss up to|0.000203,0.00044,0.000796,0.00199,0.00991,0.0255,0.0288
+chicken out|0.019,0.0253,0.0249,0.0288,0.04,0.0779,0.144
+break the ice|0.146,0.128,0.114,0.127,0.154,0.268,0.357
+piece of cake|0.063,0.0568,0.0751,0.157,0.214,0.385,0.507
+under the weather|0.0463,0.0384,0.0316,0.0468,0.0531,0.102,0.149
+call it a day|0.0833,0.0535,0.0434,0.055,0.0817,0.205,0.349
+hit the sack|0.0219,0.0169,0.013,0.0176,0.0231,0.0672,0.083
+once in a blue moon|0.0285,0.0189,0.0153,0.02,0.0292,0.0496,0.0636
+the last straw|0.138,0.136,0.131,0.143,0.172,0.267,0.344
+cost an arm and a leg|0.000262,0.00199,0.0101,0.014,0.0149,0.02,0.0245
+beat around the bush|0.0553,0.0443,0.0437,0.0615,0.0708,0.132,0.2
+bite the bullet|0.00183,0.00887,0.114,0.138,0.106,0.109,0.126
+get out of hand|0.582,0.619,0.554,0.551,0.534,0.671,0.802
+hang in there|0.00234,0.0103,0.0881,0.138,0.183,0.31,0.403
+spill the beans|0.0204,0.0201,0.0257,0.0383,0.0572,0.137,0.22
+let the cat out of the bag|0.0467,0.0404,0.0286,0.0308,0.0321,0.0555,0.071
+out of the blue|0.138,0.147,0.168,0.27,0.384,0.776,1.23
+no big deal|0.00112,0.00523,0.0548,0.178,0.367,0.748,1.17
+take it easy|0.467,0.29,0.237,0.266,0.286,0.536,0.767
+the ball is in your court|0.000307,0.000739,0.00477,0.0115,0.011,0.0158,0.0229
+keep an eye on|0.621,0.576,0.55,0.738,0.993,1.99,3.27
+make ends meet|0.284,0.239,0.323,0.365,0.497,0.672,0.817
+miss the boat|0.135,0.101,0.0892,0.0939,0.1,0.109,0.109
+on thin ice|0.0412,0.0337,0.0339,0.0419,0.0458,0.0723,0.096
+sleep on it|0.0303,0.028,0.0262,0.0337,0.0466,0.0939,0.137
+speak of the devil|0.00452,0.00345,0.00289,0.00439,0.00628,0.0141,0.0239
+cut corners|0.131,0.12,0.135,0.17,0.167,0.209,0.267
+get the hang of|0.083,0.0692,0.0823,0.13,0.199,0.371,0.583
+give someone a hand|0.129,0.105,0.0934,0.129,0.176,0.305,0.443
+hit the road|0.0542,0.0435,0.0586,0.0955,0.178,0.345,0.468
+in a nutshell|0.328,0.322,0.328,0.372,0.446,0.651,0.854
+kill two birds with one stone|0.0568,0.0535,0.044,0.0441,0.0541,0.095,0.136
+a blessing in disguise|0.0817,0.0814,0.081,0.0682,0.0739,0.112,0.152
+better late than never|0.0355,0.0386,0.0348,0.0383,0.0474,0.0733,0.098
+easier said than done|0.0734,0.0919,0.107,0.158,0.206,0.356,0.604
+get cold feet|0.0279,0.0257,0.0248,0.0361,0.0548,0.0952,0.137
+go the extra mile|0.00648,0.0177,0.0262,0.0759,0.149,0.196,0.253
+hit the nail on the head|0.0856,0.0723,0.0624,0.0629,0.0682,0.0929,0.116
+jump on the bandwagon|0.0195,0.0306,0.043,0.0636,0.0768,0.0859,0.085
+let off steam|0.0729,0.0707,0.0605,0.0612,0.067,0.0921,0.111
+long story short|0.105,0.088,0.0856,0.0919,0.11,0.206,0.33
+pull someone's leg|0.0468,0.0464,0.0367,0.0416,0.0551,0.121,0.184
+take a rain check|0.00524,0.00302,0.00338,0.00719,0.0123,0.0442,0.0623
+see eye to eye|0.295,0.209,0.131,0.117,0.123,0.187,0.286
+so far so good|0.0641,0.069,0.0606,0.064,0.0733,0.131,0.18
+take with a grain of salt|0.0878,0.0836,0.0824,0.0873,0.101,0.145,0.188
+the elephant in the room|0,1.34e-5,1.97e-5,0.000116,0.00112,0.0315,0.141
+throw in the towel|0.0324,0.0419,0.0704,0.101,0.126,0.201,0.282
+when pigs fly|0.000233,7.39e-5,8.83e-5,0.000533,0.00411,0.00736,0.0103
+you can say that again|0.0291,0.0272,0.0244,0.03,0.0405,0.09,0.126
+wrap your head around|1.86e-5,1.14e-5,7.51e-5,0.000225,0.000384,0.0205,0.218
+keep in touch|1.02,0.789,0.65,0.647,0.684,1.04,1.3
+by heart|0.713,0.728,0.536,0.507,0.562,0.861,1.05
+in the long run|5.98,6.27,6.17,5.28,4.37,4.05,4.1
+out of the question|1.42,1.46,1.1,0.943,0.99,1.36,1.61
+have a lot on your plate|0.000242,0.000244,0.000597,0.00172,0.00604,0.0282,0.072
+not my cup of tea|0.0109,0.0126,0.0162,0.0185,0.023,0.0492,0.0795
+the best of both worlds|0.0347,0.0922,0.176,0.258,0.26,0.288,0.284
+burn the midnight oil|0.0325,0.0275,0.0201,0.0251,0.0267,0.04,0.0465
+face the music|0.0356,0.0291,0.0284,0.0333,0.0446,0.0825,0.121
+hit the books|0.00562,0.00733,0.00859,0.0153,0.0236,0.0405,0.0449
+cut to the chase|0.000176,0.000123,0.000306,0.0053,0.0461,0.149,0.212
+get on someone's nerves|0.109,0.0909,0.0719,0.0932,0.129,0.26,0.342
+drive someone crazy|0.0827,0.0742,0.106,0.217,0.34,0.636,0.94
+lose track of time|0.0138,0.0137,0.0206,0.0367,0.0645,0.171,0.334
+play it by ear|0.0176,0.0442,0.036,0.0321,0.0295,0.0598,0.0815
+over the moon|0.0368,0.0392,0.031,0.0328,0.0437,0.092,0.213
+sick and tired|0.176,0.177,0.185,0.171,0.229,0.31,0.383
+I'm all ears|0.00313,0.00348,0.00308,0.00791,0.0165,0.0547,0.1
+a dime a dozen|0.0522,0.0326,0.0305,0.0325,0.042,0.0709,0.0876
+on cloud nine|0.000957,0.00596,0.00686,0.0125,0.0175,0.0534,0.0962
+behind someone's back|0.536,0.519,0.496,0.674,0.964,1.98,3.31
+a piece of your mind|0.0396,0.0339,0.0264,0.0344,0.0503,0.111,0.187
+couch potato|4.5e-5,3.53e-5,0.000203,0.00842,0.0604,0.0847,0.0782
+no worries|0.0834,0.0641,0.0533,0.0534,0.077,0.259,0.823
+it is what it is|0.0265,0.0281,0.0194,0.0177,0.026,0.0864,0.287
+sounds like a plan|0.000143,0.000235,0.000103,0.000621,0.00701,0.0834,0.196
+fair enough|0.209,0.198,0.192,0.228,0.278,0.511,0.89
+my two cents|0.009,0.0084,0.00725,0.0109,0.0174,0.0295,0.0359
+got your back|0.00271,0.00387,0.00284,0.00288,0.00585,0.0503,0.169
+you do you|0.0677,0.0546,0.0484,0.0407,0.0424,0.0668,0.0986
+on the same page|0.279,0.266,0.234,0.237,0.286,0.563,0.92
+touch base|0.0122,0.0271,0.0563,0.0698,0.0768,0.13,0.187
+low-hanging fruit|0.000491,0.000234,0.000365,0.000678,0.0104,0.0524,0.107
+think outside the box|3.42e-5,0.000105,0.000191,0.000856,0.0206,0.168,0.284
+ballpark figure|0.000218,0.00706,0.0414,0.0389,0.0287,0.0238,0.0223
+back to the drawing board|0.00271,0.0161,0.0707,0.0947,0.105,0.125,0.144
+get the ball rolling|0.0334,0.0292,0.0313,0.044,0.0609,0.108,0.148
+keep someone in the loop|0,2.75e-5,9.7e-5,0.000487,0.00303,0.028,0.0763
+take it offline|0,0,3.65e-5,0.000251,0.00114,0.00347,0.00556
+the bottom line|0.11,0.125,0.65,2.1,2.59,2.65,2.29
+at the end of the day|26.3,23.7,22.3,22.4,24.6,26.7,28.9
+learning curve|0.122,0.221,0.299,0.488,0.636,0.684,0.877
+ahead of the curve|0.000338,0.000455,0.00279,0.014,0.0757,0.129,0.131
+up to speed|0.124,0.0694,0.0994,0.234,0.378,0.562,0.723
+hit the ground running|0.00203,0.00356,0.00503,0.0348,0.07,0.111,0.148
+call the shots|0.0543,0.0823,0.126,0.158,0.195,0.287,0.385
+wear many hats|0.00454,0.0149,0.017,0.0227,0.0316,0.0441,0.0541
+pick someone's brain|0.00144,0.00274,0.00617,0.00962,0.0175,0.0436,0.0767
+heads-up|0.00227,0.00332,0.00491,0.0086,0.0246,0.0848,0.199
+on my radar|0.00175,0.00215,0.00281,0.0042,0.00994,0.0338,0.084
+double down|0.00517,0.0068,0.00748,0.0115,0.0231,0.0374,0.102
+push the envelope|0.00133,0.000828,0.00122,0.00758,0.118,0.257,0.239
+red tape|1.1,0.908,1.31,0.865,0.769,0.625,0.625
+the big picture|0.0647,0.0939,0.113,0.241,0.567,0.974,1.29
+reinvent the wheel|0.000517,0.00884,0.0758,0.159,0.2,0.2,0.207
+on the back burner|0.00262,0.0136,0.063,0.117,0.125,0.168,0.208
+keep someone posted|0.105,0.0716,0.0662,0.0725,0.081,0.137,0.188
+get your foot in the door|0.0335,0.0262,0.026,0.039,0.0501,0.0842,0.106
+pull your weight|0.034,0.0313,0.0249,0.0324,0.0422,0.0733,0.12
+throw someone under the bus|0,1.37e-5,1.02e-5,8.82e-6,3.1e-5,0.00373,0.0451
+think on your feet|0.0237,0.019,0.0154,0.0298,0.0484,0.0924,0.13
+from scratch|0.611,0.636,0.747,0.965,1.31,1.65,2.06
+crunch time|0,7.57e-5,0.000428,0.00341,0.022,0.0429,0.0505
+drink the Kool-Aid|0,0,4.07e-5,9.75e-5,0.000546,0.00499,0.015
+a no-brainer|8.75e-5,3.46e-5,0.000158,0.00244,0.0547,0.182,0.261
+bite off more than you can chew|0.0266,0.0235,0.0223,0.0287,0.0352,0.0553,0.0755
+game plan|0.00221,0.018,0.284,0.314,0.335,0.483,0.608
+win-win|0.00162,0.00269,0.0135,0.103,0.512,0.728,0.896
+team player|0.0165,0.0181,0.0389,0.116,0.244,0.338,0.354
+cover your ass|3.16e-5,0.000515,0.00362,0.014,0.0241,0.0608,0.088
+shit show|7.04e-5,7.62e-5,0.000124,0.000131,0.000113,0.000811,0.0293
+clusterfuck|0,0,0.000113,0.000316,0.00238,0.012,0.0617
+ride or die|0,5.29e-5,0,4.76e-5,0.000167,0.00412,0.0202
+the struggle is real|0.000318,0.000522,0.000313,0.000194,0.000207,0.000391,0.00773
+keep it real|0.000806,0.000778,0.00104,0.00154,0.00887,0.0806,0.134
+chill pill|0,0,0,0.000186,0.00192,0.0075,0.0165
+holy shit|9.26e-5,0.00183,0.0137,0.0414,0.0809,0.326,0.889
+no shit|0.00123,0.00664,0.0304,0.0505,0.092,0.266,0.407
+shit happens|1.62e-5,0.00014,0.000153,0.00105,0.0181,0.056,0.103
+give a shit|0.00264,0.0126,0.056,0.0934,0.176,0.451,0.894
+don't give a damn|0.208,0.219,0.254,0.288,0.32,0.533,0.695
+pain in the ass|0.00479,0.011,0.0396,0.0728,0.113,0.298,0.48
+kick ass|0.000157,0.000613,0.00609,0.0211,0.0418,0.101,0.162
+kiss someone's ass|0.00427,0.00776,0.0164,0.0223,0.0353,0.0951,0.125
+bullshit|0.0134,0.067,0.326,0.521,0.886,2.31,4.2
+cut the crap|0.00102,0.00134,0.00328,0.00667,0.0118,0.0272,0.0351
+full of shit|0.00136,0.00812,0.0278,0.0388,0.0588,0.148,0.234
+piece of shit|0.000525,0.00244,0.0135,0.028,0.0758,0.245,0.465
+shit the bed|3.11e-5,0.000135,0.000122,0.000176,0.000368,0.00207,0.00576
+the shit hits the fan|8.86e-5,0.000336,0.00166,0.00322,0.00558,0.0183,0.0328
+scare the shit out of|0.000398,0.00209,0.0105,0.0222,0.0418,0.126,0.247
+beat the shit out of|0.000897,0.00426,0.0186,0.0295,0.055,0.127,0.225
+talk shit|6.46e-5,0.000568,0.00366,0.00427,0.0115,0.0497,0.126
+what the hell|0.757,0.727,0.987,1.48,2.02,5.04,8.31
+what the fuck|0.000965,0.00866,0.0615,0.128,0.277,0.975,2.39
+fuck it|0.00078,0.00619,0.027,0.0393,0.0708,0.186,0.402
+for fuck's sake|3.63e-5,0.000113,0.000494,0.00162,0.00603,0.033,0.136
+as fuck|0.000119,0.000427,0.000766,0.00134,0.00603,0.0264,0.193
+get your shit together|1.7e-5,0.000492,0.00767,0.00957,0.0161,0.0555,0.198
+hell no|0.0317,0.0397,0.0496,0.0586,0.0832,0.281,0.525
+hell yeah|0.00035,0.00116,0.00112,0.00141,0.00575,0.0673,0.192
+a hell of a|0.528,0.462,0.612,0.701,0.78,1.28,1.78
+like a bat out of hell|0.0105,0.0084,0.00708,0.0118,0.0177,0.046,0.0688
+go to hell|0.32,0.336,0.314,0.323,0.416,0.784,1.12
+raise hell|0.099,0.099,0.122,0.102,0.105,0.147,0.16
+batshit crazy|0,0,7.94e-6,2.2e-5,0.000146,0.00153,0.0349
+damn it|0.462,0.4,0.39,0.546,0.707,1.57,2.68
+son of a bitch|0.247,0.277,0.358,0.56,0.786,1.47,1.96
+half-assed|0.00528,0.00707,0.0173,0.0229,0.0334,0.0801,0.132
+badass|8.27e-5,0.000872,0.0051,0.00797,0.0198,0.103,0.535
+smart-ass|0.000395,0.00304,0.0159,0.0255,0.0396,0.123,0.186
+bust your ass|0.000493,0.000933,0.00523,0.00836,0.00994,0.0237,0.0327
+haul ass|0.00152,0.00271,0.00594,0.0107,0.0198,0.065,0.111
+tough shit|0.000404,0.00165,0.00675,0.00908,0.0126,0.0276,0.0371
+in deep shit|1.61e-5,5.96e-5,0.00057,0.00597,0.0232,0.0607,0.0794
+same shit, different day|0,0,0,0,2.94e-5,0.000499,0.000923
+bitch and moan|9.76e-5,0.000179,0.000943,0.00205,0.00587,0.0123,0.0168
+life's a bitch|5.29e-5,1.97e-5,0.000203,0.00121,0.00424,0.00863,0.0102
+scared shitless|0.000741,0.00382,0.0153,0.0255,0.039,0.0941,0.148
+shitfaced|0,3.78e-5,0.000948,0.00362,0.00737,0.0188,0.042
+dumbass|0.000101,0.000744,0.0023,0.00537,0.0116,0.0691,0.257
 `.trim().split('\n').forEach(l=>{const [id,v]=l.split('|');USE[id]=v.split(',').map(Number)});
 const DEC=["'50s","'60s","'70s","'80s","'90s","2000s","2010s"],DECS=["'50s","'60s","'70s","'80s","'90s","'00s","'10s"];
 function useInfo(id){const v=USE[id];if(!v)return null;const mx=Math.max(...v),last=v[6],first=(v[0]+v[1]+v[2])/3;
@@ -1059,7 +1335,7 @@ const UAR={up:'↑',down:'↓',flat:'→',rare:''};
 function spark(x){const u=x.u;if(!u)return '';return `<span class="spark u-${u.k}" title="${esc(u.txt)}" aria-label="${esc(u.txt)}">${u.v.map(y=>`<i style="height:${u.k==='rare'?2:Math.max(2,Math.round(y/u.mx*14))}px"></i>`).join('')}</span>`}
 function useHTML(x){const u=x.u;if(!u)return '';
  return `<div class="use"><div class="usehd"><span class="lab">Use in books since the '50s</span><span class="uk u-${u.k}">${UAR[u.k]} ${esc(u.txt)}</span></div>${u.k==='rare'?'':`<div class="ubars" aria-hidden="true">${u.v.map((y,i)=>`<div class="ub${i===6?' now':''}"><i style="height:${Math.max(3,y/u.mx*100)}%"></i><span>${DECS[i]}</span></div>`).join('')}</div>`}<p class="unote">${u.k==='rare'?'':`2010s: ${perM(u.v[6])} per million words. `}Google Books, American English.${x.t==='s'?' Slang is said much more than written, so books undercount it.':''}</p></div>`}
-const exForm=e=>(((e.match(/\[([^\]]+)\]/)||[])[1]||'')+' '+[...e.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]).join(' ')).toLowerCase();
+const exForm=e=>(((e.match(/\[([^\]]+)\]/)||[])[1]||'')+' '+[...e.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]).join(' ')).trim().toLowerCase();
 /* speak with an American English voice of the device (works offline on iPhone) */
 const CAN_SAY=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';let VOICE=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US$/i.test(v.lang));VOICE=vs.find(v=>/Ava|Samantha|Allison|Susan|Nicky|Aaron|Alex/i.test(v.name)&&v.localService===true)||vs.find(v=>v.default&&v.localService===true)||null}catch(e){}}
@@ -1369,9 +1645,256 @@ for(const x of V){const q=SEN[x.id];x.senses=q?q.s:[x.m];x.exSense=q?q.ix:x.ex.m
 /* American pronunciation (IPA), from the CMU Pronouncing Dictionary, checked by hand */
 const IPA={"give up": "/ɡɪv ʌp/", "look after": "/lʊk ˈæftɚ/", "look for": "/lʊk fɔr/", "look up": "/lʊk ʌp/", "look forward to": "/lʊk ˈfɔrwɚd tu/", "look into": "/lʊk ˈɪntu/", "look out": "/lʊk aʊt/", "look up to": "/lʊk ʌp tu/", "look down on": "/lʊk daʊn ɑn/", "run into": "/rʌn ˈɪntu/", "run out of": "/rʌn aʊt ʌv/", "run away": "/rʌn əˈweɪ/", "run over": "/rʌn ˈoʊvɚ/", "take off": "/teɪk ɔf/", "take up": "/teɪk ʌp/", "take on": "/teɪk ɑn/", "take over": "/teɪk ˈoʊvɚ/", "take after": "/teɪk ˈæftɚ/", "take back": "/teɪk bæk/", "take in": "/teɪk ɪn/", "get up": "/ɡɛt ʌp/", "get along with": "/ɡɛt əˈlɔŋ wɪð/", "get over": "/ɡɛt ˈoʊvɚ/", "get by": "/ɡɛt baɪ/", "get away with": "/ɡɛt əˈweɪ wɪð/", "get back": "/ɡɛt bæk/", "get through": "/ɡɛt θru/", "get rid of": "/ɡɛt rɪd ʌv/", "get on": "/ɡɛt ɑn/", "get off": "/ɡɛt ɔf/", "get across": "/ɡɛt əˈkrɔs/", "get around to": "/ɡɛt əˈraʊnd tu/", "put off": "/pʊt ɔf/", "put on": "/pʊt ɑn/", "put up with": "/pʊt ʌp wɪð/", "put away": "/pʊt əˈweɪ/", "put out": "/pʊt aʊt/", "put together": "/pʊt təˈɡɛðɚ/", "put down": "/pʊt daʊn/", "turn on": "/tɝn ɑn/", "turn off": "/tɝn ɔf/", "turn down": "/tɝn daʊn/", "turn up": "/tɝn ʌp/", "turn out": "/tɝn aʊt/", "turn into": "/tɝn ˈɪntu/", "bring up": "/brɪŋ ʌp/", "bring back": "/brɪŋ bæk/", "bring about": "/brɪŋ əˈbaʊt/", "break down": "/breɪk daʊn/", "break up": "/breɪk ʌp/", "break into": "/breɪk ˈɪntu/", "break out": "/breɪk aʊt/", "come up with": "/kʌm ʌp wɪð/", "come across": "/kʌm əˈkrɔs/", "come back": "/kʌm bæk/", "come over": "/kʌm ˈoʊvɚ/", "come up": "/kʌm ʌp/", "come down with": "/kʌm daʊn wɪð/", "come along": "/kʌm əˈlɔŋ/", "carry on": "/ˈkæri ɑn/", "find out": "/faɪnd aʊt/", "figure out": "/ˈfɪɡjɚ aʊt/", "fill in": "/fɪl ɪn/", "fill out": "/fɪl aʊt/", "go on": "/ɡoʊ ɑn/", "go out": "/ɡoʊ aʊt/", "go over": "/ɡoʊ ˈoʊvɚ/", "go through": "/ɡoʊ θru/", "go off": "/ɡoʊ ɔf/", "go ahead": "/ɡoʊ əˈhɛd/", "go back": "/ɡoʊ bæk/", "grow up": "/ɡroʊ ʌp/", "hold on": "/hoʊld ɑn/", "hold back": "/hoʊld bæk/", "keep up with": "/kip ʌp wɪð/", "keep on": "/kip ɑn/", "keep away from": "/kip əˈweɪ frʌm/", "let down": "/lɛt daʊn/", "make up": "/meɪk ʌp/", "make up for": "/meɪk ʌp fɔr/", "make out": "/meɪk aʊt/", "pick up": "/pɪk ʌp/", "point out": "/pɔɪnt aʊt/", "set up": "/sɛt ʌp/", "set off": "/sɛt ɔf/", "show up": "/ʃoʊ ʌp/", "sort out": "/sɔrt aʊt/", "stand out": "/stænd aʊt/", "stand up for": "/stænd ʌp fɔr/", "think over": "/θɪŋk ˈoʊvɚ/", "throw away": "/θroʊ əˈweɪ/", "try on": "/traɪ ɑn/", "try out": "/traɪ aʊt/", "wake up": "/weɪk ʌp/", "work out": "/wɝk aʊt/", "call off": "/kɔl ɔf/", "call back": "/kɔl bæk/", "calm down": "/kɑm daʊn/", "check in": "/tʃɛk ɪn/", "check out": "/tʃɛk aʊt/", "cheer up": "/tʃɪr ʌp/", "count on": "/kaʊnt ɑn/", "cut down on": "/kʌt daʊn ɑn/", "deal with": "/dil wɪð/", "drop off": "/drɑp ɔf/", "drop out": "/drɑp aʊt/", "end up": "/ɛnd ʌp/", "fall apart": "/fɔl əˈpɑrt/", "fall behind": "/fɔl bɪˈhaɪnd/", "fall for": "/fɔl fɔr/", "fall through": "/fɔl θru/", "give back": "/ɡɪv bæk/", "give in": "/ɡɪv ɪn/", "hand in": "/hænd ɪn/", "hang on": "/hæŋ ɑn/", "hang up": "/hæŋ ʌp/", "hear from": "/hɪr frʌm/", "kick off": "/kɪk ɔf/", "lay down": "/leɪ daʊn/", "live up to": "/lɪv ʌp tu/", "log in": "/lɔɡ ɪn/", "mix up": "/mɪks ʌp/", "move on": "/muv ɑn/", "pass away": "/pæs əˈweɪ/", "pass out": "/pæs aʊt/", "pass up": "/pæs ʌp/", "pay back": "/peɪ bæk/", "pull over": "/pʊl ˈoʊvɚ/", "pull through": "/pʊl θru/", "see off": "/si ɔf/", "settle down": "/ˈsɛtəl daʊn/", "sleep in": "/slip ɪn/", "slow down": "/sloʊ daʊn/", "speak up": "/spik ʌp/", "stay up": "/steɪ ʌp/", "switch off": "/swɪtʃ ɔf/", "talk into": "/tɔk ˈɪntu/", "tear up": "/tɛr ʌp/", "use up": "/juz ʌp/", "watch out": "/wɑtʃ aʊt/", "wear out": "/wɛr aʊt/", "write down": "/raɪt daʊn/", "blow up": "/bloʊ ʌp/", "back up": "/bæk ʌp/", "catch up": "/kætʃ ʌp/", "clean up": "/klin ʌp/", "dress up": "/drɛs ʌp/", "burn out": "/bɝn aʊt/", "throw up": "/θroʊ ʌp/", "break in": "/breɪk ɪn/", "lean on": "/lin ɑn/", "look over": "/lʊk ˈoʊvɚ/", "hang out": "/hæŋ aʊt/", "chill out": "/tʃɪl aʊt/", "freak out": "/frik aʊt/", "pig out": "/pɪɡ aʊt/", "zone out": "/zoʊn aʊt/", "space out": "/speɪs aʊt/", "veg out": "/vɛdʒ aʊt/", "kick back": "/kɪk bæk/", "flake out": "/fleɪk aʊt/", "bail on": "/beɪl ɑn/", "hit up": "/hɪt ʌp/", "show off": "/ʃoʊ ɔf/", "suck up to": "/sʌk ʌp tu/", "rip off": "/rɪp ɔf/", "screw up": "/skru ʌp/", "mess up": "/mɛs ʌp/", "mess around": "/mɛs əˈraʊnd/", "goof off": "/ɡuf ɔf/", "geek out": "/ɡik aʊt/", "nerd out": "/nɝd aʊt/", "crash at": "/kræʃ æt/", "pull up": "/pʊl ʌp/", "rock up": "/rɑk ʌp/", "link up": "/lɪŋk ʌp/", "max out": "/mæks aʊt/", "chip in": "/tʃɪp ɪn/", "cough up": "/kɔf ʌp/", "shell out": "/ʃɛl aʊt/", "mouth off": "/maʊθ ɔf/", "tell off": "/tɛl ɔf/", "call out": "/kɔl aʊt/", "sell out": "/sɛl aʊt/", "cave in": "/keɪv ɪn/", "fess up": "/fɛs ʌp/", "own up to": "/oʊn ʌp tu/", "back off": "/bæk ɔf/", "butt in": "/bʌt ɪn/", "hit on": "/hɪt ɑn/", "ask out": "/æsk aʊt/", "scarf down": "/skɑrf daʊn/", "wolf down": "/wʊlf daʊn/", "chow down": "/tʃaʊ daʊn/", "jack up": "/dʒæk ʌp/", "rack up": "/ræk ʌp/", "crank up": "/kræŋk ʌp/", "amp up": "/æmp ʌp/", "pull off": "/pʊl ɔf/", "luck out": "/lʌk aʊt/", "clam up": "/klæm ʌp/", "beef up": "/bif ʌp/", "level up": "/ˈlɛvəl ʌp/", "blow off": "/bloʊ ɔf/", "psych out": "/saɪk aʊt/", "psych up": "/saɪk ʌp/", "hype up": "/haɪp ʌp/", "stress out": "/strɛs aʊt/", "cool off": "/kul ɔf/", "conk out": "/kɑŋk aʊt/", "tap out": "/tæp aʊt/", "lawyer up": "/ˈlɔɪɚ ʌp/", "gear up": "/ɡɪr ʌp/", "rope into": "/roʊp ˈɪntu/", "talk up": "/tɔk ʌp/", "hook up with": "/hʊk ʌp wɪð/", "fall out": "/fɔl aʊt/", "knock out": "/nɑk aʊt/", "bug out": "/bʌɡ aʊt/", "wig out": "/wɪɡ aʊt/", "crack up": "/kræk ʌp/", "bum out": "/bʌm aʊt/", "lose out": "/luz aʊt/", "dish out": "/dɪʃ aʊt/", "big up": "/bɪɡ ʌp/", "glam up": "/ɡlæm ʌp/", "vibe with": "/vaɪb wɪð/", "dial back": "/ˈdaɪəl bæk/", "screw over": "/skru ˈoʊvɚ/", "follow up": "/ˈfɑloʊ ʌp/", "circle back": "/ˈsɝkəl bæk/", "reach out": "/ritʃ aʊt/", "loop in": "/lup ɪn/", "drill down": "/drɪl daʊn/", "roll out": "/roʊl aʊt/", "sign off on": "/saɪn ɔf ɑn/", "push back": "/pʊʃ bæk/", "flesh out": "/flɛʃ aʊt/", "iron out": "/ˈaɪɚn aʊt/", "wrap up": "/ræp ʌp/", "step down": "/stɛp daʊn/", "lay off": "/leɪ ɔf/", "carry out": "/ˈkæri aʊt/", "draw up": "/drɔ ʌp/", "spin off": "/spɪn ɔf/", "phase out": "/feɪz aʊt/", "scale up": "/skeɪl ʌp/", "ramp up": "/ræmp ʌp/", "hand off": "/hænd ɔf/", "weigh in": "/weɪ ɪn/", "factor in": "/ˈfæktɚ ɪn/", "map out": "/mæp aʊt/", "lock in": "/lɑk ɪn/", "free up": "/fri ʌp/", "run by": "/rʌn baɪ/", "fill in for": "/fɪl ɪn fɔr/", "take down": "/teɪk daʊn/", "narrow down": "/ˈnæroʊ daʊn/", "sign up": "/saɪn ʌp/", "opt out": "/ɑpt aʊt/", "cut back": "/kʌt bæk/", "branch out": "/bræntʃ aʊt/", "bring on": "/brɪŋ ɑn/", "set aside": "/sɛt əˈsaɪd/", "sum up": "/sʌm ʌp/", "touch on": "/tʌtʃ ɑn/", "pitch in": "/pɪtʃ ɪn/", "buy into": "/baɪ ˈɪntu/", "cash in on": "/kæʃ ɪn ɑn/", "shut down": "/ʃʌt daʊn/", "burn through": "/bɝn θru/", "boil down to": "/bɔɪl daʊn tu/", "get back to": "/ɡɛt bæk tu/", "put forward": "/pʊt ˈfɔrwɚd/", "think through": "/θɪŋk θru/"};
 for(const x of V)x.ipa=IPA[x.id]||'';
+/* idioms, phrases and extra (incl. rude) phrasal verbs: kind p|i, id, tag (x = rude), popularity, meanings, 5 examples, meaning index per example, IPA */
+const NEWR=`p|fuck up|sx|60|make a bad mistake; ruin something~hurt someone badly, physically or emotionally|I totally [fucked] {up} the interview.~Don't [fuck] this {up} for us.~He [fucked] {up} his knee playing football.~Her parents really [fucked] her {up}.~Sorry, I [fucked] {up} your order.|0 0 1 1 0|/fʌk ʌp/
+p|fuck off|sx|55|go away (very rude)~waste time instead of working|Just [fuck] {off} and leave me alone.~He told the reporter to [fuck] {off}.~We [fucked] {off} all afternoon and played video games.~Stop [fucking] {off} and help me.~If you're going to be rude, you can [fuck] {off}.|0 0 1 1 0|/fʌk ɔf/
+p|fuck around|sx|45|waste time; act stupidly~mess with something carelessly|Stop [fucking] {around} and get to work.~We just [fucked] {around} at the beach all day.~Don't [fuck] {around} with the settings.~He was [fucking] {around} with the wiring and broke it.~Quit [fucking] {around}, we're late.|0 0 1 1 0|/fʌk əˈraʊnd/
+p|fuck with|sx|40|annoy or trick someone on purpose~mess with something~like or enjoy (slang)|Don't [fuck] {with} me, I'm not in the mood.~Someone's been [fucking] {with} my laptop.~Are you [fucking] {with} me right now?~I really [fuck] {with} this album.~Nobody [fucks] {with} her code.|0 1 0 2 1|/fʌk wɪð/
+p|fuck over|sx|30|cheat or treat someone very unfairly|The landlord [fucked] us {over} on the deposit.~Don't let them [fuck] you {over}.~He got [fucked] {over} by his business partner.~They [fucked] {over} their own customers.~I feel like I got [fucked] {over}.|0 0 0 0 0|/fʌk ˈoʊvɚ/
+p|piss off|sx|55|annoy someone~go away (rude)|It really [pisses] me {off} when people are late.~You're starting to [piss] me {off}.~She was [pissed] {off} about the grade.~Just [piss] {off}, will you?~What [pissed] him {off} so much?|0 0 0 1 0|/pɪs ɔf/
+p|piss away|sx|25|waste money, time or a chance|He [pissed] {away} his savings on crypto.~Don't [piss] {away} this opportunity.~We [pissed] {away} the whole weekend.~They [pissed] {away} a ten-point lead.~I [pissed] {away} my twenties partying.|0 0 0 0 0|/pɪs əˈweɪ/
+p|shit on|sx|30|treat someone badly or criticize harshly|Stop [shitting] {on} my ideas.~The critics [shat] {on} the movie.~He [shits] {on} everyone who disagrees with him.~Don't let your boss [shit] {on} you.~Everyone online [shit] {on} the new update.|0 0 0 0 0|/ʃɪt ɑn/
+p|bitch about|sx|40|complain a lot (rude)|He's always [bitching] {about} his job.~Stop [bitching] {about} the weather.~We sat around [bitching] {about} our professors.~She [bitched] {about} the food all night.~What are you [bitching] {about} now?|0 0 0 0 0|/bɪtʃ əˈbaʊt/
+p|bitch out|sx|20|yell at someone angrily~back out because you're scared|My boss [bitched] me {out} for being late.~She [bitched] him {out} in front of everyone.~He was going to jump, but he [bitched] {out}.~Don't [bitch] {out} now, we're almost there.~I got [bitched] {out} by the coach.|0 0 1 1 0|/bɪtʃ aʊt/
+p|dick around|sx|20|waste time; fool around|Stop [dicking] {around} and do your homework.~We [dicked] {around} on our phones all night.~I'm done [dicking] {around}, let's start.~He [dicks] {around} instead of studying.~They [dicked] {around} for hours before fixing it.|0 0 0 0 0|/dɪk əˈraʊnd/
+p|crap out|sx|20|stop working; break down~back out of a plan|My laptop [crapped] {out} during the exam.~The car [crapped] {out} on the highway.~The Wi-Fi keeps [crapping] {out}.~He [crapped] {out} of the trip at the last minute.~The battery [crapped] {out} after two hours.|0 0 0 1 0|/kræp aʊt/
+p|screw around|s|35|waste time; fool around~cheat on a partner|Stop [screwing] {around} and focus.~We [screwed] {around} in class all day.~Don't [screw] {around} with my settings.~He was [screwing] {around} behind her back.~I [screwed] {around} too much in high school.|0 0 0 1 0|/skru əˈraʊnd/
+p|screw with|s|25|mess with; trick someone|Don't [screw] {with} me.~Someone [screwed] {with} the printer.~Are you [screwing] {with} me?~Jet lag really [screws] {with} your sleep.~Stop [screwing] {with} the thermostat.|0 0 0 0 0|/skru wɪð/
+p|knock up|sx|20|get someone pregnant (rude)|He [knocked] her {up} in college.~She got [knocked] {up} at nineteen.~Who [knocked] her {up}?~Be careful, or you'll [knock] someone {up}.~The movie is about a guy who [knocks] {up} his girlfriend.|0 0 0 0 0|/nɑk ʌp/
+p|bugger off|sx|15|go away (British, rude)|Tell him to [bugger] {off}.~Oh, [bugger] {off}, I'm busy.~The photographers finally [buggered] {off}.~Why don't you just [bugger] {off}?~He [buggered] {off} without saying goodbye.|0 0 0 0 0|/ˈbʌɡɚ ɔf/
+p|wuss out|s|20|back out because you're scared|I was going to ask her out, but I [wussed] {out}.~Don't [wuss] {out} on the roller coaster.~He [wussed] {out} of the bungee jump.~Everyone [wussed] {out} except me.~Come on, don't [wuss] {out} now.|0 0 0 0 0|/wʊs aʊt/
+p|butt out|s|25|stop interfering (rude)|This is none of your business, so [butt] {out}.~Can you [butt] {out} of my love life?~She told her mom to [butt] {out}.~I [butted] {out} and let them argue.~Just [butt] {out}, okay?|0 0 0 0 0|/bʌt aʊt/
+p|mess with|c|60|annoy or trick someone~touch or change something carelessly~affect something badly|Don't [mess] {with} me today.~Who's been [messing] {with} my desk?~Stop [messing] {with} your hair.~Caffeine [messes] {with} my sleep.~Are you [messing] {with} me?|0 1 1 2 0|/mɛs wɪð/
+p|kiss up to|s|30|flatter someone to get something|He's always [kissing] {up to} the boss.~Stop [kissing] {up to} the teacher.~She [kissed] {up to} the manager and got the shift.~I'm not going to [kiss] {up to} anyone.~Everyone [kisses] {up to} the investors.|0 0 0 0 0|/kɪs ʌp tu/
+p|chicken out|c|45|not do something because you're scared|I wanted to skydive, but I [chickened] {out}.~Don't [chicken] {out} now!~He [chickened] {out} of the speech.~She almost [chickened] {out} of the interview.~I always [chicken] {out} at the last second.|0 0 0 0 0|/ˈtʃɪkən aʊt/
+i|break the ice|c|60|make people feel relaxed at the start|He told a joke to [break the ice].~A quick game helps [break the ice] at parties.~Nobody talked until Sam [broke the ice].~Food is a great way to [break the ice].~She asked about my shoes to [break the ice].|0 0 0 0 0|/breɪk ðə aɪs/
+i|piece of cake|c|65|very easy|The test was a [piece of cake].~Don't worry, it's a [piece of cake].~Setting up the app is a [piece of cake].~For her, coding is a [piece of cake].~That hike was a [piece of cake].|0 0 0 0 0|/pis əv keɪk/
+i|under the weather|c|55|a little sick|I'm feeling a bit [under the weather] today.~She stayed home because she was [under the weather].~You look [under the weather], go rest.~He's been [under the weather] all week.~I was [under the weather], so I skipped the party.|0 0 0 0 0|/ˈʌndɚ ðə ˈwɛðɚ/
+i|call it a day|c|60|stop working for today|It's late, let's [call it a day].~We [called it a day] at six.~I'm exhausted, I'm going to [call it a day].~After ten hours, they finally [called it a day].~Should we [call it a day]?|0 0 0 0 0|/kɔl ɪt ə deɪ/
+i|hit the sack|c|45|go to bed|I'm tired, I'm going to [hit the sack].~We [hit the sack] early before the flight.~He [hit the sack] right after dinner.~Time to [hit the sack].~I didn't [hit the sack] until three in the morning.|0 0 0 0 0|/hɪt ðə sæk/
+i|once in a blue moon|c|50|very rarely|I only eat fast food [once in a blue moon].~He calls his parents [once in a blue moon].~We go to the movies [once in a blue moon].~It snows here [once in a blue moon].~[Once in a blue moon], she actually cleans her room.|0 0 0 0 0|/wʌns ɪn ə blu mun/
+i|the last straw|c|50|the final problem that makes you give up|Being late again was [the last straw].~That comment was [the last straw] for her.~When he lied, it was [the last straw].~The rent increase was [the last straw], so we moved.~This is [the last straw]!|0 0 0 0 0|/ðə læst strɔ/
+i|cost an arm and a leg|c|55|be very expensive|That laptop [cost an arm and a leg].~Rent in San Francisco [costs an arm and a leg].~Fixing the car will [cost an arm and a leg].~I don't want a wedding that [costs an arm and a leg].~Concert tickets [cost an arm and a leg] now.|0 0 0 0 0|/kɑst æn ɑrm ən ə lɛɡ/
+i|beat around the bush|c|50|avoid saying something directly|Stop [beating around the bush] and tell me.~I won't [beat around the bush]: you didn't get the job.~He kept [beating around the bush].~Don't [beat around the bush], just ask.~She never [beats around the bush].|0 0 0 0 0|/bit əˈraʊnd ðə bʊʃ/
+i|bite the bullet|c|50|do something unpleasant you've been avoiding|I finally [bit the bullet] and went to the dentist.~Just [bite the bullet] and call her.~We [bit the bullet] and bought a new car.~I need to [bite the bullet] and start studying.~He [bit the bullet] and apologized.|0 0 0 0 0|/baɪt ðə ˈbʊlət/
+i|get out of hand|c|55|become hard to control|The party [got out of hand].~Things [got out of hand] after midnight.~Don't let your spending [get out of hand].~The argument quickly [got out of hand].~The comments section [got out of hand].|0 0 0 0 0|/ɡɛt aʊt əv hænd/
+i|hang in there|c|55|keep going in a hard time|[Hang in there], finals are almost over.~I know it's tough, but [hang in there].~She told me to [hang in there].~[Hang in there], it gets easier.~We're all [hanging in there].|0 0 0 0 0|/hæŋ ɪn ðɛr/
+i|spill the beans|c|50|tell a secret|Who [spilled the beans] about the party?~Come on, [spill the beans]!~He [spilled the beans] about the new phone.~Don't [spill the beans] to Mom.~She finally [spilled the beans].|0 0 0 0 0|/spɪl ðə binz/
+i|let the cat out of the bag|c|40|reveal a secret by accident|I accidentally [let the cat out of the bag].~Who [let the cat out of the bag]?~Don't [let the cat out of the bag] before Friday.~He [let the cat out of the bag] about the wedding.~My little brother [let the cat out of the bag].|0 0 0 0 0|/lɛt ðə kæt aʊt əv ðə bæɡ/
+i|out of the blue|c|60|suddenly, without warning|She called me [out of the blue].~[Out of the blue], he quit his job.~The idea came to me [out of the blue].~An old friend texted me [out of the blue].~It started raining [out of the blue].|0 0 0 0 0|/aʊt əv ðə blu/
+i|no big deal|c|65|not important; not a problem|Don't worry, it's [no big deal].~I forgot my keys, but it's [no big deal].~He made it sound like [no big deal].~Missing one class is [no big deal].~"Sorry!" "[No big deal]."|0 0 0 0 0|/noʊ bɪɡ dil/
+i|on the fence|c|45|not decided yet|I'm still [on the fence] about the job offer.~She's [on the fence] about moving.~He's [on the fence] about buying a car.~I was [on the fence], but now I'm in.~Are you still [on the fence]?|0 0 0 0 0|/ɑn ðə fɛns/
+i|take it easy|c|65|relax; don't get upset~goodbye (casual)|[Take it easy] this weekend.~Hey, [take it easy], it was an accident.~The doctor told him to [take it easy].~See you later, [take it easy]!~I'm going to [take it easy] tonight.|0 0 0 1 0|/teɪk ɪt ˈizi/
+i|the ball is in your court|c|40|it's your turn to decide or act|I made an offer, so [the ball is in your court].~I've apologized. [The ball is in her court] now.~We sent the proposal, so [the ball is in their court].~[The ball is in your court], what do you want to do?~Now [the ball is in his court].|0 0 0 0 0|/ðə bɔl ɪz ɪn jʊr kɔrt/
+i|up in the air|c|50|not decided yet|Our summer plans are still [up in the air].~The date is [up in the air].~Everything was [up in the air] after the layoffs.~The trip is [up in the air] because of the weather.~My schedule is [up in the air].|0 0 0 0 0|/ʌp ɪn ðə ɛr/
+i|keep an eye on|c|60|watch carefully|Can you [keep an eye on] my bag?~[Keep an eye on] the oven.~I'll [keep an eye on] the kids.~We're [keeping an eye on] the prices.~[Keep an eye on] your email for the results.|0 0 0 0 0|/kip æn aɪ ɑn/
+i|make ends meet|c|50|have just enough money to live|It's hard to [make ends meet] in this city.~She works two jobs to [make ends meet].~We barely [made ends meet] that year.~Students struggle to [make ends meet].~He drives for Uber to [make ends meet].|0 0 0 0 0|/meɪk ɛndz mit/
+i|miss the boat|c|35|lose a chance by being too slow|I [missed the boat] on that apartment.~Apply now or you'll [miss the boat].~We [missed the boat] on Bitcoin.~Don't [miss the boat] on early tickets.~They [missed the boat] by waiting too long.|0 0 0 0 0|/mɪs ðə boʊt/
+i|in hot water|c|40|in trouble|He's [in hot water] with his boss.~You'll be [in hot water] if Mom finds out.~The company is [in hot water] over the data leak.~I got [in hot water] for skipping class.~She's [in hot water] again.|0 0 0 0 0|/ɪn hɑt ˈwɔtɚ/
+i|on thin ice|c|40|close to getting in trouble|You're [on thin ice] after being late twice.~He's [on thin ice] with his girlfriend.~We're [on thin ice] with this client.~After that joke, I was [on thin ice].~Careful, you're [on thin ice].|0 0 0 0 0|/ɑn θɪn aɪs/
+i|sleep on it|c|50|wait until tomorrow to decide|Don't decide now, [sleep on it].~Let me [sleep on it] and call you tomorrow.~I [slept on it] and said yes.~Can I [sleep on it]?~She wanted to [sleep on it] first.|0 0 0 0 0|/slip ɑn ɪt/
+i|speak of the devil|c|45|said when the person you're talking about appears|[Speak of the devil], here comes Jake.~"Where's Anna?" "[Speak of the devil]!"~[Speak of the devil], he just texted me.~Oh, [speak of the devil].~We were just talking about you. [Speak of the devil]!|0 0 0 0 0|/spik əv ðə ˈdɛvəl/
+i|cut corners|c|50|do something badly to save time or money|Don't [cut corners] on safety.~The builders [cut corners], and now the roof leaks.~We can't [cut corners] on testing.~He always [cuts corners] on his homework.~They [cut corners] to save money.|0 0 0 0 0|/kʌt ˈkɔrnɚz/
+i|get the hang of|c|60|learn how to do something|You'll [get the hang of] it soon.~I'm finally [getting the hang of] driving.~It took me a week to [get the hang of] the new app.~Once you [get the hang of] it, it's easy.~She [got the hang of] skiing fast.|0 0 0 0 0|/ɡɛt ðə hæŋ əv/
+i|give someone a hand|c|55|help someone|Can you [give me a hand] with these boxes?~I'll [give you a hand] after lunch.~He [gave us a hand] with the move.~Need me to [give you a hand]?~Let's [give her a hand] with dinner.|0 0 0 0 0|/ɡɪv ˈsʌmwʌn ə hænd/
+i|hit the road|c|50|leave; start a trip|It's late, I should [hit the road].~We [hit the road] at six in the morning.~Time to [hit the road].~They [hit the road] for a week in Utah.~Let's [hit the road] before traffic.|0 0 0 0 0|/hɪt ðə roʊd/
+i|in a nutshell|c|50|in a few words|[In a nutshell], we need more money.~That's the plan [in a nutshell].~Can you explain it [in a nutshell]?~[In a nutshell], the movie was boring.~[In a nutshell], I got the job.|0 0 0 0 0|/ɪn ə ˈnʌtˌʃɛl/
+i|kill two birds with one stone|c|40|do two things with one action|I [killed two birds with one stone] by studying on the bus.~Let's [kill two birds with one stone] and shop on the way.~Walking to work [kills two birds with one stone].~We can [kill two birds with one stone] with one meeting.~She [killed two birds with one stone].|0 0 0 0 0|/kɪl tu bɝdz wɪð wʌn stoʊn/
+i|a blessing in disguise|c|45|something bad that turns out good|Losing that job was [a blessing in disguise].~The rain was [a blessing in disguise].~Missing the flight turned out to be [a blessing in disguise].~Getting rejected was [a blessing in disguise].~Maybe it's [a blessing in disguise].|0 0 0 0 0|/ə ˈblɛsɪŋ ɪn dɪsˈɡaɪz/
+i|better late than never|c|50|it's good that it happened, even if late|You finally came. [Better late than never]!~I started learning English at thirty. [Better late than never].~The package came a week late, but [better late than never].~"Sorry I'm late." "[Better late than never]."~He apologized after a year. [Better late than never].|0 0 0 0 0|/ˈbɛtɚ leɪt ðæn ˈnɛvɚ/
+i|break a leg|c|40|good luck (before a performance)|[Break a leg] tonight!~[Break a leg] in your audition.~Everyone told her to [break a leg].~You'll be great. [Break a leg]!~[Break a leg] at the presentation tomorrow.|0 0 0 0 0|/breɪk ə lɛɡ/
+i|easier said than done|c|55|harder to do than to say|"Just stop worrying." "That's [easier said than done]."~Saving money is [easier said than done].~Waking up at five is [easier said than done].~Quitting sugar is [easier said than done].~It's [easier said than done], but try.|0 0 0 0 0|/ˈiziɚ sɛd ðæn dʌn/
+i|get cold feet|c|45|become nervous and want to back out|He [got cold feet] before the wedding.~Don't [get cold feet] now.~I [got cold feet] and didn't apply.~The investors [got cold feet].~She's [getting cold feet] about moving.|0 0 0 0 0|/ɡɛt koʊld fit/
+i|go the extra mile|c|50|do more than expected|She always [goes the extra mile] for her clients.~This hotel really [goes the extra mile].~If you want the job, [go the extra mile].~He [went the extra mile] to help me.~Thanks for [going the extra mile].|0 0 0 0 0|/ɡoʊ ðə ˈɛkstrə maɪl/
+i|hit the nail on the head|c|45|say exactly the right thing|You [hit the nail on the head].~Her comment [hit the nail on the head].~I think he [hit the nail on the head] with that point.~That review [hits the nail on the head].~Yes! You [hit the nail on the head].|0 0 0 0 0|/hɪt ðə neɪl ɑn ðə hɛd/
+i|jump on the bandwagon|c|35|join something because it's popular|Everyone is [jumping on the bandwagon] with AI.~I [jumped on the bandwagon] and bought an air fryer.~Brands quickly [jumped on the bandwagon].~Don't just [jump on the bandwagon].~He [jumped on the bandwagon] when the team started winning.|0 0 0 0 0|/dʒʌmp ɑn ðə ˈbændˌwæɡən/
+i|let off steam|c|45|release stress or anger|I go to the gym to [let off steam].~The kids ran outside to [let off steam].~We played basketball to [let off steam].~He [lets off steam] by playing guitar.~Sometimes you need to [let off steam].|0 0 0 0 0|/lɛt ɔf stim/
+i|long story short|c|55|to say it quickly|[Long story short], I missed the flight.~[Long story short], we broke up.~[Long story short], the app crashed and I lost everything.~So, [long story short], I'm moving to Boston.~[Long story short], it worked.|0 0 0 0 0|/lɔŋ ˈstɔri ʃɔrt/
+i|pull someone's leg|c|45|joke by saying something untrue|Are you [pulling my leg]?~I'm just [pulling your leg].~He was [pulling her leg] about the exam.~Stop [pulling my leg]!~Relax, she's [pulling your leg].|0 0 0 0 0|/pʊl ˈsʌmwʌnz lɛɡ/
+i|take a rain check|c|40|say no now but offer to do it later|Can I [take a rain check] on dinner?~I'll have to [take a rain check] tonight.~Let's [take a rain check] and go next week.~She [took a rain check] on the movie.~Mind if I [take a rain check]?|0 0 0 0 0|/teɪk ə reɪn tʃɛk/
+i|see eye to eye|c|45|agree|We don't always [see eye to eye].~My dad and I never [see eye to eye] about money.~They finally [saw eye to eye].~We [see eye to eye] on most things.~I don't [see eye to eye] with my roommate about cleaning.|0 0 0 0 0|/si aɪ tə aɪ/
+i|so far so good|c|55|everything is fine until now|"How's the new job?" "[So far so good]."~[So far so good] with the new diet.~The trip is going well, [so far so good].~[So far so good], no bugs yet.~We're halfway there. [So far so good].|0 0 0 0 0|/soʊ fɑr soʊ ɡʊd/
+i|take with a grain of salt|c|45|don't fully believe it|[Take it with a grain of salt], he exaggerates.~I [take online reviews with a grain of salt].~You should [take that rumor with a grain of salt].~[Take everything he says with a grain of salt].~She [took the news with a grain of salt].|0 0 0 0 0|/teɪk wɪð ə ɡreɪn əv sɔlt/
+i|the elephant in the room|c|40|an obvious problem nobody talks about|Let's talk about [the elephant in the room]: money.~His drinking was [the elephant in the room].~Nobody mentioned [the elephant in the room].~The layoffs are [the elephant in the room].~We need to address [the elephant in the room].|0 0 0 0 0|/ðə ˈɛləfənt ɪn ðə rum/
+i|throw in the towel|c|40|give up|I almost [threw in the towel], but I kept going.~Don't [throw in the towel] yet.~After three years, the startup [threw in the towel].~He [threw in the towel] on learning piano.~We're not [throwing in the towel].|0 0 0 0 0|/θroʊ ɪn ðə ˈtaʊəl/
+i|when pigs fly|c|40|never|"He'll clean his room." "Yeah, [when pigs fly]."~I'll wake up at five [when pigs fly].~She'll apologize [when pigs fly].~"Will the bus be on time?" "[When pigs fly]."~Sure, [when pigs fly].|0 0 0 0 0|/wɛn pɪɡz flaɪ/
+i|you can say that again|c|45|I completely agree|"It's so hot today." "[You can say that again]."~"That exam was brutal." "[You can say that again]!"~"Rent is crazy." "[You can say that again]."~"He talks a lot." "[You can say that again]."~"We need a vacation." "[You can say that again]."|0 0 0 0 0|/ju kæn seɪ ðæt əˈɡɛn/
+i|wrap your head around|c|45|understand something difficult|I can't [wrap my head around] this math.~It's hard to [wrap your head around] how big space is.~She couldn't [wrap her head around] the news.~Give me a minute to [wrap my head around] it.~I finally [wrapped my head around] recursion.|0 0 0 0 0|/ræp jʊr hɛd əˈraʊnd/
+i|keep in touch|c|60|stay in contact|Let's [keep in touch]!~We still [keep in touch] after ten years.~[Keep in touch] when you move.~I [keep in touch] with my old teachers.~It's hard to [keep in touch] with everyone.|0 0 0 0 0|/kip ɪn tʌtʃ/
+i|for good|c|55|forever; permanently|She left the city [for good].~I quit smoking [for good].~Is he gone [for good]?~They closed the store [for good].~I deleted the app [for good].|0 0 0 0 0|/fɔr ɡʊd/
+i|by heart|c|50|from memory|I know the song [by heart].~Learn these words [by heart].~She knew the speech [by heart].~He knows every line of the movie [by heart].~I learned the poem [by heart].|0 0 0 0 0|/baɪ hɑrt/
+i|in the long run|c|55|over a long time; eventually|It's cheaper [in the long run].~[In the long run], exercise pays off.~This will help you [in the long run].~[In the long run], it doesn't matter.~A good bike saves money [in the long run].|0 0 0 0 0|/ɪn ðə lɔŋ rʌn/
+i|out of the question|c|50|impossible; not allowed|Going out tonight is [out of the question].~A raise is [out of the question] this year.~"Can I borrow the car?" "[Out of the question]."~Flying is [out of the question], so we'll drive.~Cheating is [out of the question].|0 0 0 0 0|/aʊt əv ðə ˈkwɛstʃən/
+i|down to earth|c|55|practical and friendly, not arrogant|She's famous but really [down to earth].~I like him, he's so [down to earth].~Her parents are very [down to earth].~He's rich but [down to earth].~We need a more [down-to-earth] plan.|0 0 0 0 0|/daʊn tə ɝθ/
+i|have a lot on your plate|c|50|be very busy|I [have a lot on my plate] this week.~She [has a lot on her plate] with work and school.~I know you [have a lot on your plate].~He's got [a lot on his plate] right now.~We [have a lot on our plate].|0 0 0 0 0|/hæv ə lɑt ɑn jʊr pleɪt/
+i|not my cup of tea|c|50|not something I like|Horror movies are [not my cup of tea].~Jazz is [not really my cup of tea].~Camping isn't [my cup of tea].~It's [not my cup of tea], but you might like it.~Opera is [not her cup of tea].|0 0 0 0 0|/nɑt maɪ kʌp əv ti/
+i|the best of both worlds|c|45|the advantages of two things at once|Remote work gives me [the best of both worlds].~Living near the city is [the best of both worlds].~This laptop is [the best of both worlds]: light and powerful.~You get [the best of both worlds].~A hybrid car offers [the best of both worlds].|0 0 0 0 0|/ðə bɛst əv boʊθ wɝldz/
+i|burn the midnight oil|c|35|work late into the night|I [burned the midnight oil] to finish the paper.~We're [burning the midnight oil] before the deadline.~She [burns the midnight oil] every finals week.~He's been [burning the midnight oil] on his startup.~No more [burning the midnight oil] for me.|0 0 0 0 0|/bɝn ðə ˈmɪdˌnaɪt ɔɪl/
+i|face the music|c|35|accept the consequences|He has to [face the music] now.~It's time to [face the music].~She lied, and now she has to [face the music].~I [faced the music] and told my parents.~Sooner or later, you'll [face the music].|0 0 0 0 0|/feɪs ðə ˈmjuzɪk/
+i|hit the books|c|40|study hard|I have to [hit the books] tonight.~Finals are coming, time to [hit the books].~She [hit the books] all weekend.~We'd better [hit the books].~He never [hits the books] until the last minute.|0 0 0 0 0|/hɪt ðə bʊks/
+i|cut to the chase|c|50|get to the main point|Let's [cut to the chase]: how much?~I'll [cut to the chase]. You didn't get the part.~[Cut to the chase], we don't have time.~She [cut to the chase] and asked for a raise.~Can you [cut to the chase]?|0 0 0 0 0|/kʌt tə ðə tʃeɪs/
+i|get on someone's nerves|c|55|annoy someone|His chewing [gets on my nerves].~You're [getting on my nerves].~That song [gets on everyone's nerves].~She [got on his nerves] the whole trip.~Stop it, you're [getting on my nerves].|0 0 0 0 0|/ɡɛt ɑn ˈsʌmwʌnz nɝvz/
+i|drive someone crazy|c|60|annoy someone a lot|This noise is [driving me crazy].~My roommate [drives me crazy].~You're [driving me crazy]!~The slow Wi-Fi [drove us crazy].~Waiting for the results is [driving her crazy].|0 0 0 0 0|/draɪv ˈsʌmwʌn ˈkreɪzi/
+i|lose track of time|c|50|forget what time it is|Sorry, I [lost track of time].~I always [lose track of time] when I'm coding.~We [lost track of time] talking.~It's easy to [lose track of time] on TikTok.~Don't [lose track of time], the bus leaves at five.|0 0 0 0 0|/luz træk əv taɪm/
+i|play it by ear|c|50|decide as things happen|We don't have a plan, let's [play it by ear].~I'll [play it by ear] tonight.~Let's just [play it by ear].~We [played it by ear] and it worked out.~"What time?" "Let's [play it by ear]."|0 0 0 0 0|/pleɪ ɪt baɪ ir/
+i|over the moon|c|45|very happy|She was [over the moon] about the news.~I'm [over the moon]!~They were [over the moon] when the baby was born.~He's [over the moon] about his new car.~My parents were [over the moon].|0 0 0 0 0|/ˈoʊvɚ ðə mun/
+i|sick and tired|c|50|very annoyed by something that keeps happening|I'm [sick and tired] of your excuses.~We're [sick and tired] of waiting.~She was [sick and tired] of the noise.~I'm [sick and tired] of this rain.~Aren't you [sick and tired] of it?|0 0 0 0 0|/sɪk ən ˈtaɪɚd/
+i|I'm all ears|c|45|I'm listening carefully|Go ahead, [I'm all ears].~You have a plan? [I'm all ears].~Tell me everything, [I'm all ears].~If you have advice, [I'm all ears].~"Want to hear the gossip?" "[I'm all ears]."|0 0 0 0 0|/aɪm ɔl ɪrz/
+i|a dime a dozen|c|35|very common, nothing special|Coffee shops here are [a dime a dozen].~Ideas are [a dime a dozen]; doing them is hard.~Cheap headphones are [a dime a dozen].~Good engineers aren't [a dime a dozen].~Apps like this are [a dime a dozen].|0 0 0 0 0|/ə daɪm ə ˈdʌzən/
+i|on cloud nine|c|35|extremely happy|She's been [on cloud nine] since the wedding.~I was [on cloud nine] after the interview.~He's [on cloud nine] about the news.~We were [on cloud nine] all week.~After the win, the team was [on cloud nine].|0 0 0 0 0|/ɑn klaʊd naɪn/
+i|behind someone's back|c|45|secretly, without telling them|She talks about me [behind my back].~He went [behind our backs].~Don't do things [behind her back].~They planned it [behind his back].~I hate when people gossip [behind my back].|0 0 0 0 0|/bɪˈhaɪnd ˈsʌmwʌnz bæk/
+i|a piece of your mind|c|35|angry words telling someone what you think|I'm going to give him [a piece of my mind].~She gave the manager [a piece of her mind].~If he's late again, I'll give him [a piece of my mind].~My mom gave me [a piece of her mind].~He gave the driver [a piece of his mind].|0 0 0 0 0|/ə pis əv jʊr maɪnd/
+i|couch potato|c|35|a lazy person who watches a lot of TV|I was a [couch potato] all weekend.~Don't be a [couch potato], let's go hiking.~My brother is a total [couch potato].~He turned into a [couch potato] after retiring.~Winter turns me into a [couch potato].|0 0 0 0 0|/kaʊtʃ pəˈteɪˌtoʊ/
+i|no worries|c|70|it's okay; don't worry|"Sorry I'm late." "[No worries]."~[No worries], I'll handle it.~"Thanks!" "[No worries]!"~[No worries] if you can't come.~Oh, [no worries] at all.|0 0 0 0 0|/noʊ ˈwɝiz/
+i|it is what it is|c|55|it can't be changed, so accept it|We lost, but [it is what it is].~The flight's delayed. [It is what it is].~I don't love my schedule, but [it is what it is].~[It is what it is], let's move on.~Traffic's bad. [It is what it is].|0 0 0 0 0|/ɪt ɪz wʌt ɪt ɪz/
+i|sounds like a plan|c|55|that's a good idea, let's do it|"Pizza at seven?" "[Sounds like a plan]."~[Sounds like a plan] to me.~"Meet at the library?" "[Sounds like a plan]!"~Okay, [sounds like a plan].~"Let's leave at nine." "[Sounds like a plan]."|0 0 0 0 0|/saʊndz laɪk ə plæn/
+i|fair enough|c|55|that's reasonable|"I'm too tired to go." "[Fair enough]."~[Fair enough], you have a point.~"I'd rather pay later." "[Fair enough]."~Okay, [fair enough].~That's [fair enough].|0 0 0 0 0|/fɛr ɪˈnʌf/
+i|my two cents|c|45|my opinion|Just [my two cents], but I'd wait.~Here's [my two cents]: take the job.~Everyone wanted to add [their two cents].~If you want [my two cents], call her.~That's [my two cents].|0 0 0 0 0|/maɪ tu sɛnts/
+i|got your back|c|50|will support and protect you|Don't worry, [I've got your back].~We've [got your back].~She always [has my back].~Go for it, [I've got your back].~Thanks for [having my back].|0 0 0 0 0|/ɡɑt jʊr bæk/
+i|you do you|s|45|do what's right for you|You want to quit? [You do you].~I wouldn't wear that, but [you do you].~[You do you], don't listen to them.~"I'm skipping the party." "[You do you]."~Honestly, [you do you].|0 0 0 0 0|/ju du ju/
+i|my bad|s|60|sorry, my mistake|Oh, [my bad], I took your seat.~[My bad], I forgot to text you.~That was [my bad].~"You stepped on my foot." "[My bad]!"~[My bad], wrong file.|0 0 0 0 0|/maɪ bæd/
+i|on the same page|w|65|agreeing; understanding the same thing|Let's make sure we're [on the same page].~Are we all [on the same page]?~We weren't [on the same page] about the budget.~Good, now we're [on the same page].~I want everyone [on the same page] before Monday.|0 0 0 0 0|/ɑn ðə seɪm peɪdʒ/
+i|touch base|w|55|briefly contact someone to check in|Let's [touch base] next week.~I'll [touch base] with the client tomorrow.~Can we [touch base] after lunch?~I just wanted to [touch base] about the project.~We [touched base] on Friday.|0 0 0 0 0|/tʌtʃ beɪs/
+i|low-hanging fruit|w|45|the easiest tasks or wins|Let's start with the [low-hanging fruit].~Fixing the typos is [low-hanging fruit].~We already picked the [low-hanging fruit].~These bugs are [low-hanging fruit].~Focus on [low-hanging fruit] first.|0 0 0 0 0|/loʊ ˈhæŋɪŋ frut/
+i|think outside the box|w|50|think in a new, creative way|We need to [think outside the box].~She really [thinks outside the box].~Try to [think outside the box] on this one.~The best teams [think outside the box].~He [thought outside the box] and solved it.|0 0 0 0 0|/θɪŋk ˌaʊtˈsaɪd ðə bɑks/
+i|move the needle|w|40|make a noticeable difference|This feature won't [move the needle].~We need ideas that [move the needle].~Did the campaign [move the needle]?~Small changes didn't [move the needle].~That deal really [moved the needle].|0 0 0 0 0|/muv ðə ˈnidəl/
+i|ballpark figure|w|45|a rough estimate|Can you give me a [ballpark figure]?~A [ballpark figure] is fine for now.~We need a [ballpark figure] by Friday.~Just a [ballpark figure]: about two thousand dollars.~What's the [ballpark figure] for the trip?|0 0 0 0 0|/ˈbɔlˌpɑrk ˈfɪɡjɚ/
+i|back to the drawing board|w|45|start planning again after a failure|The test failed, so it's [back to the drawing board].~The client hated it. [Back to the drawing board].~We went [back to the drawing board].~If this doesn't work, it's [back to the drawing board].~Okay, everyone, [back to the drawing board].|0 0 0 0 0|/bæk tə ðə ˈdrɔɪŋ bɔrd/
+i|get the ball rolling|w|50|start something|Let's [get the ball rolling] on the project.~I'll [get the ball rolling] with a quick intro.~Who wants to [get the ball rolling]?~We [got the ball rolling] last week.~To [get the ball rolling], send me your ideas.|0 0 0 0 0|/ɡɛt ðə bɔl ˈroʊlɪŋ/
+i|drop the ball|w|50|make a mistake by forgetting or failing to do something|Sorry, I [dropped the ball] on that email.~Someone [dropped the ball] on the order.~We can't [drop the ball] this time.~He [dropped the ball] and missed the deadline.~I really [dropped the ball].|0 0 0 0 0|/drɑp ðə bɔl/
+i|keep someone in the loop|w|55|keep someone informed|Please [keep me in the loop].~I'll [keep you in the loop].~We [kept the client in the loop].~Thanks for [keeping me in the loop].~[Keep the team in the loop] about changes.|0 0 0 0 0|/kip ˈsʌmwʌn ɪn ðə lup/
+i|take it offline|w|35|discuss it later, privately, not in this meeting|Let's [take it offline].~Good question, can we [take this offline]?~We [took it offline] after the call.~I'd rather [take that offline].~Let's [take this conversation offline].|0 0 0 0 0|/teɪk ɪt ˌɔfˈlaɪn/
+i|the bottom line|w|50|the most important point; the final result|[The bottom line] is we need more users.~What's [the bottom line]?~The delays hurt [the bottom line].~[The bottom line]: we're over budget.~Cutting costs helped [the bottom line].|0 0 0 0 0|/ðə ˈbɑtəm laɪn/
+i|at the end of the day|w|60|in the end; when everything is considered|[At the end of the day], it's your choice.~[At the end of the day], users want speed.~It doesn't matter [at the end of the day].~[At the end of the day], family comes first.~We're a team [at the end of the day].|0 0 0 0 0|/æt ðə ɛnd əv ðə deɪ/
+i|learning curve|w|50|how hard something is to learn at first|The new software has a steep [learning curve].~There's a [learning curve], but it's worth it.~The [learning curve] was faster than I expected.~Every new job has a [learning curve].~Rust has a steep [learning curve].|0 0 0 0 0|/ˈlɝnɪŋ kɝv/
+i|ahead of the curve|w|40|more advanced than others|The company is [ahead of the curve] on AI.~She's always [ahead of the curve].~We want to stay [ahead of the curve].~They were [ahead of the curve] with remote work.~Being [ahead of the curve] pays off.|0 0 0 0 0|/əˈhɛd əv ðə kɝv/
+i|up to speed|w|55|fully informed about the latest news|Can you get me [up to speed]?~I'll bring you [up to speed] on the project.~She's [up to speed] now.~It took a week to get [up to speed].~Let me get the new hire [up to speed].|0 0 0 0 0|/ʌp tə spid/
+i|hit the ground running|w|45|start something quickly and well|She [hit the ground running] at her new job.~We want someone who can [hit the ground running].~The team [hit the ground running].~I plan to [hit the ground running] on Monday.~He [hit the ground running] after the break.|0 0 0 0 0|/hɪt ðə ɡraʊnd ˈrʌnɪŋ/
+i|call the shots|w|45|be the one who makes decisions|Who [calls the shots] here?~My boss [calls the shots].~In this project, she [calls the shots].~I want to [call the shots] in my own business.~The investors [call the shots] now.|0 0 0 0 0|/kɔl ðə ʃɑts/
+i|wear many hats|w|40|have many different roles|At a startup, you [wear many hats].~I [wear many hats]: designer, coder, and marketer.~She [wears many hats] at work.~On small teams, people [wear many hats].~He's used to [wearing many hats].|0 0 0 0 0|/wɛr ˈmɛni hæts/
+i|raise the bar|w|45|set a higher standard|This phone [raises the bar] for cameras.~She really [raised the bar].~We need to [raise the bar] on quality.~His essay [raised the bar] for the class.~They keep [raising the bar].|0 0 0 0 0|/reɪz ðə bɑr/
+i|pick someone's brain|w|40|ask someone for ideas or expert advice|Can I [pick your brain] about grad school?~I'd love to [pick her brain] about startups.~Mind if I [pick your brain] for a minute?~We [picked his brain] over coffee.~I want to [pick your brain] about the design.|0 0 0 0 0|/pɪk ˈsʌmwʌnz breɪn/
+i|heads-up|w|55|a warning or notice in advance|Thanks for the [heads-up].~Just a [heads-up]: the meeting moved to three.~Can you give me a [heads-up] before you come?~I'll give you a [heads-up] if anything changes.~She gave us a [heads-up] about the test.|0 0 0 0 0|/hɛdz ʌp/
+i|on my radar|w|40|something I know about and am watching|That issue is [on my radar].~Is the deadline [on your radar]?~The startup wasn't [on our radar] until now.~Thanks, it's [on my radar].~Put this [on your radar] for next month.|0 0 0 0 0|/ɑn maɪ ˈreɪˌdɑr/
+i|put out fires|w|40|deal with urgent problems|I spent all day [putting out fires].~Our manager is always [putting out fires].~We can't plan ahead if we're always [putting out fires].~She [puts out fires] for the whole team.~Today was just [putting out fires].|0 0 0 0 0|/pʊt aʊt ˈfaɪɚz/
+i|double down|w|45|commit even more strongly to something|The company [doubled down] on AI.~Instead of apologizing, he [doubled down].~We should [double down] on what works.~She [doubled down] on her decision.~They're [doubling down] on video.|0 0 0 0 0|/ˈdʌbəl daʊn/
+i|push the envelope|w|35|go beyond normal limits|The design really [pushes the envelope].~We want to [push the envelope].~Her art [pushes the envelope].~They keep [pushing the envelope] with new features.~He likes to [push the envelope].|0 0 0 0 0|/pʊʃ ðə ˈɛnvəˌloʊp/
+i|red tape|w|45|annoying official rules and paperwork|There's a lot of [red tape] to get a visa.~We spent weeks on [red tape].~The [red tape] slowed everything down.~Startups hate [red tape].~Cut the [red tape] and let us build.|0 0 0 0 0|/rɛd teɪp/
+i|the big picture|w|50|the overall situation, not small details|Don't forget [the big picture].~Let's look at [the big picture].~She's good at seeing [the big picture].~In [the big picture], this bug doesn't matter.~Focus on [the big picture].|0 0 0 0 0|/ðə bɪɡ ˈpɪktʃɚ/
+i|reinvent the wheel|w|45|waste time making something that already exists|Don't [reinvent the wheel], use a library.~We don't need to [reinvent the wheel].~Why [reinvent the wheel]?~He tried to [reinvent the wheel] and wasted a month.~Let's not [reinvent the wheel] here.|0 0 0 0 0|/ˌriɪnˈvɛnt ðə wil/
+i|by the book|w|45|exactly following the rules|She does everything [by the book].~Let's do this [by the book].~The audit went [by the book].~He plays it [by the book].~We followed the process [by the book].|0 0 0 0 0|/baɪ ðə bʊk/
+i|on the back burner|w|45|delayed; not a priority now|That project is [on the back burner].~Let's put the redesign [on the back burner].~My hobbies are [on the back burner] during exams.~The idea went [on the back burner].~Dating is [on the back burner] for now.|0 0 0 0 0|/ɑn ðə bæk ˈbɝnɚ/
+i|keep someone posted|w|55|keep someone updated|[Keep me posted]!~I'll [keep you posted].~Please [keep us posted] on the results.~She [kept me posted] all week.~Thanks for [keeping me posted].|0 0 0 0 0|/kip ˈsʌmwʌn ˈpoʊstɪd/
+i|get your foot in the door|w|45|get a first chance in a company or field|An internship helps you [get your foot in the door].~I just want to [get my foot in the door].~She [got her foot in the door] as an assistant.~Networking can [get your foot in the door].~He [got his foot in the door] at Google.|0 0 0 0 0|/ɡɛt jʊr fʊt ɪn ðə dɔr/
+i|burn bridges|w|45|ruin a relationship you might need later|Don't [burn bridges] when you quit.~I didn't want to [burn bridges] with my old boss.~He [burned bridges] with everyone.~Leave politely, never [burn bridges].~She [burned her bridges] with that email.|0 0 0 0 0|/bɝn ˈbrɪdʒəz/
+i|pull your weight|w|45|do your fair share of work|Everyone needs to [pull their weight].~He's not [pulling his weight].~I always [pull my weight] in group projects.~If you don't [pull your weight], you're out.~She [pulled her weight] and more.|0 0 0 0 0|/pʊl jʊr weɪt/
+i|throw someone under the bus|w|45|blame someone to protect yourself|He [threw me under the bus] in the meeting.~Don't [throw your team under the bus].~She [threw him under the bus] to save herself.~I felt like I got [thrown under the bus].~Never [throw a coworker under the bus].|0 0 0 0 0|/θroʊ ˈsʌmwʌn ˈʌndɚ ðə bʌs/
+i|hit a wall|w|45|get stuck and can't make progress|I [hit a wall] with this bug.~We've [hit a wall] in the negotiations.~Around mile twenty, I [hit a wall].~The project [hit a wall].~I'm [hitting a wall] with my essay.|0 0 0 0 0|/hɪt ə wɔl/
+i|think on your feet|w|40|think and react quickly|Good salespeople [think on their feet].~She had to [think on her feet] in the interview.~You learn to [think on your feet].~He's great at [thinking on his feet].~Improv helps you [think on your feet].|0 0 0 0 0|/θɪŋk ɑn jʊr fit/
+i|from scratch|w|55|from the very beginning|I built the app [from scratch].~She makes bread [from scratch].~We had to start [from scratch].~He learned Spanish [from scratch].~Let's rewrite it [from scratch].|0 0 0 0 0|/frʌm skrætʃ/
+i|crunch time|w|45|the busy period right before a deadline|It's [crunch time] before the launch.~During [crunch time], we work weekends.~Finals week is [crunch time].~He performs best at [crunch time].~[Crunch time] starts next week.|0 0 0 0 0|/krʌntʃ taɪm/
+i|in the weeds|w|35|stuck in small details~overwhelmed with work|Let's not get [in the weeds] here.~We got [in the weeds] about fonts.~I'm totally [in the weeds] this week.~The kitchen was [in the weeds] on Friday night.~Sorry, I went too far [in the weeds].|0 0 1 1 0|/ɪn ðə widz/
+i|drink the Kool-Aid|w|30|blindly believe in a group or idea|Everyone at the company [drank the Kool-Aid].~Don't [drink the Kool-Aid].~He totally [drank the Kool-Aid] about crypto.~I [drank the Kool-Aid] at first.~New hires quickly [drink the Kool-Aid].|0 0 0 0 0|/drɪŋk ðə kul eɪd/
+i|a no-brainer|w|50|a very easy decision|Free lunch? That's [a no-brainer].~Taking the job was [a no-brainer].~Using version control is [a no-brainer].~It's [a no-brainer], just do it.~Upgrading was [a no-brainer].|0 0 0 0 0|/ə noʊ ˈbreɪnɚ/
+i|bite off more than you can chew|w|45|take on too much|I [bit off more than I could chew] this semester.~Don't [bite off more than you can chew].~We [bit off more than we could chew] with this project.~He always [bites off more than he can chew].~She [bit off more than she could chew].|0 0 0 0 0|/baɪt ɔf mɔr ðæn ju kæn tʃu/
+i|per my last email|w|35|as I already said (passive-aggressive)|[Per my last email], the deadline is Friday.~"[Per my last email]" really means "read my email."~[Per my last email], I still need the files.~She started her reply with "[per my last email]."~Try not to start with "[per my last email]."|0 0 0 0 0|/pɝ maɪ læst ˈiˌmeɪl/
+i|hard stop|w|35|a fixed time when you must leave|I have a [hard stop] at three.~Sorry, [hard stop] at noon.~She has a [hard stop] in ten minutes.~Let's be quick, I have a [hard stop].~We'll end at four, it's a [hard stop].|0 0 0 0 0|/hɑrd stɑp/
+i|game plan|w|50|a plan of action|What's the [game plan]?~We need a [game plan] for finals.~Here's the [game plan] for tomorrow.~Stick to the [game plan].~Let's change the [game plan].|0 0 0 0 0|/ɡeɪm plæn/
+i|win-win|w|50|good for everyone involved|It's a [win-win] for both sides.~That deal is a [win-win].~Remote work can be a [win-win].~We want a [win-win] solution.~Everybody's happy, it's a [win-win].|0 0 0 0 0|/wɪn wɪn/
+i|team player|w|50|someone who works well with others|We're looking for a [team player].~She's a real [team player].~Be a [team player] and help out.~He's not much of a [team player].~Recruiters love a [team player].|0 0 0 0 0|/tim ˈpleɪɚ/
+i|climb the ladder|w|40|move up in a company|He [climbed the ladder] quickly.~I don't care about [climbing the ladder].~She [climbed the corporate ladder] in ten years.~It takes time to [climb the ladder].~They want to [climb the ladder] fast.|0 0 0 0 0|/klaɪm ðə ˈlædɚ/
+i|keep the lights on|w|30|do basic work to keep things running|Most of our budget goes to [keeping the lights on].~We just need to [keep the lights on] this year.~That client [keeps the lights on].~He does freelance work to [keep the lights on].~We're not growing, just [keeping the lights on].|0 0 0 0 0|/kip ðə laɪts ɑn/
+i|cover your ass|wx|40|protect yourself from blame (rude)|Save the emails to [cover your ass].~He sent the report just to [cover his ass].~Always [cover your ass] with written proof.~That policy is just them [covering their asses].~I copied my boss to [cover my ass].|0 0 0 0 0|/ˈkʌvɚ jʊr æs/
+i|shit show|wx|45|a total mess; chaos|The launch was a total [shit show].~The meeting turned into a [shit show].~Moving day was a [shit show].~That company is a [shit show].~What a [shit show].|0 0 0 0 0|/ʃɪt ʃoʊ/
+i|clusterfuck|wx|30|a chaotic, badly handled situation|The project became a [clusterfuck].~The airport was a complete [clusterfuck].~That reorganization was a [clusterfuck].~Registration day is always a [clusterfuck].~What a [clusterfuck].|0 0 0 0 0|/ˈklʌstɚˌfʌk/
+i|no cap|s|55|no lie; for real|This is the best pizza ever, [no cap].~[No cap], I studied for ten hours.~She's really good at chess, [no cap].~[No cap], that was scary.~I'm leaving tomorrow, [no cap].|0 0 0 0 0|/noʊ kæp/
+i|spill the tea|s|50|share the gossip|Okay, [spill the tea]!~She [spilled the tea] about the breakup.~Come on, [spill the tea].~He [spills the tea] on everyone.~I'm ready, [spill the tea].|0 0 0 0 0|/spɪl ðə ti/
+i|throw shade|s|50|insult someone in a subtle way|Was she [throwing shade] at me?~He [threw shade] at his ex in the song.~Stop [throwing shade].~They love [throwing shade] online.~I'm not [throwing shade], just being honest.|0 0 0 0 0|/θroʊ ʃeɪd/
+i|hits different|s|45|feels especially good or special|Coffee after a long night [hits different].~This song [hits different] at night.~Home cooking [hits different].~Winning a final [hits different].~Sleep after an exam [hits different].|0 0 0 0 0|/hɪts ˈdɪfɚənt/
+i|living rent free|s|40|stuck in your thoughts|That song is [living rent free] in my head.~His comment is still [living rent free] in my head.~That meme has been [living rent free] in my mind.~She's [living rent free] in his head.~That moment is [living rent free] in my head.|0 0 0 0 0|/ˈlɪvɪŋ rɛnt fri/
+i|touch grass|s|40|go outside and get off the internet|You've been online all day, go [touch grass].~He really needs to [touch grass].~I'm going to [touch grass] this weekend.~People fighting in the comments should [touch grass].~Okay, time to [touch grass].|0 0 0 0 0|/tʌtʃ ɡræs/
+i|main character energy|s|35|acting confident, like the star of a movie|She walked in with [main character energy].~Wearing sunglasses at night is [main character energy].~I'm giving [main character energy] today.~He has [main character energy].~That outfit is pure [main character energy].|0 0 0 0 0|/meɪn ˈkɛrɪktɚ ˈɛnɚdʒi/
+i|take the L|s|40|accept a loss|I'll [take the L] on this one.~We [took the L] last night.~Just [take the L] and move on.~He refused to [take the L].~I studied the wrong chapter, so I'm [taking the L].|0 0 0 0 0|/teɪk ðə ɛl/
+i|understood the assignment|s|35|did exactly what was needed, perfectly|Her outfit? She [understood the assignment].~The band totally [understood the assignment].~This team [understood the assignment].~The chef [understood the assignment].~He [understood the assignment] with that speech.|0 0 0 0 0|/ˌʌndɚˈstʊd ðə əˈsaɪnmənt/
+i|caught in 4K|s|30|caught clearly doing something wrong, with proof|He said he was home, but he got [caught in 4K].~She was [caught in 4K] eating my snacks.~Bro got [caught in 4K].~They were [caught in 4K] cheating.~You're [caught in 4K], just admit it.|0 0 0 0 0|/kɔt ɪn fɔr keɪ/
+i|let him cook|s|35|let someone keep going, it might be great|Don't stop him, [let him cook].~[Let her cook], she knows what she's doing.~I know it looks weird, but [let me cook].~Everyone said, "[Let him cook]."~Just [let them cook].|0 0 0 0 0|/lɛt hɪm kʊk/
+i|it's giving|s|35|it looks or feels like (something)|This outfit? [It's giving] rich mom.~These decorations... [it's giving] Halloween.~[It's giving] main character.~That room [is giving] hospital.~[It's giving] nineties.|0 0 0 0 0|/ɪts ˈɡɪvɪŋ/
+i|vibe check|s|30|a check of someone's mood or attitude|Quick [vibe check]: how's everyone feeling?~He failed the [vibe check].~This party passes the [vibe check].~Time for a [vibe check].~She did a [vibe check] before inviting him.|0 0 0 0 0|/vaɪb tʃɛk/
+i|glow up|s|45|a big improvement in looks or life|She had a huge [glow up] in college.~That's a serious [glow up].~My room got a [glow up].~He [glowed up] over the summer.~The app had a big [glow up].|0 0 0 0 0|/ɡloʊ ʌp/
+i|slide into someone's DMs|s|35|send someone a private message, often flirting|He [slid into her DMs].~I'm going to [slide into his DMs].~Someone [slid into my DMs] last night.~Don't just [slide into her DMs].~She [slid into my DMs] with a meme.|0 0 0 0 0|/slaɪd ˈɪntu ˈsʌmwʌnz ˌdiˈɛmz/
+i|ride or die|s|40|a loyal friend who supports you no matter what|She's my [ride or die].~We're [ride or die].~He's a [ride-or-die] friend.~Everyone needs a [ride or die].~My best friend is my [ride or die].|0 0 0 0 0|/raɪd ɔr daɪ/
+i|the struggle is real|s|40|this is really hard (joking)|Monday morning and no coffee. [The struggle is real].~Finding parking here? [The struggle is real].~[The struggle is real] during finals.~Two exams tomorrow. [The struggle is real].~Waking up early... [the struggle is real].|0 0 0 0 0|/ðə ˈstrʌɡəl ɪz ril/
+i|I'm dead|s|40|that's so funny|That meme? [I'm dead].~[I'm dead], look at his face.~She fell in the pool. [I'm dead].~[I'm dead], that's hilarious.~Your text made me laugh so hard. [I'm dead].|0 0 0 0 0|/aɪm dɛd/
+i|I can't even|s|35|I'm too shocked or overwhelmed to react|He said what? [I can't even].~This puppy is so cute, [I can't even].~[I can't even] with this traffic.~Honestly, [I can't even].~That ending... [I can't even].|0 0 0 0 0|/aɪ kænt ˈivɪn/
+i|out of pocket|s|35|inappropriate; out of line|That comment was way [out of pocket].~He was being [out of pocket].~Bro, that's [out of pocket].~Her joke was a little [out of pocket].~You're [out of pocket] for that.|0 0 0 0 0|/aʊt əv ˈpɑkət/
+i|say less|s|35|I understand, no need to explain|"Free food in the lounge." "[Say less]."~"Want to go to the beach?" "[Say less]."~[Say less], I'm in.~"She likes you." "[Say less]."~"There's a sale." "[Say less]!"|0 0 0 0 0|/seɪ lɛs/
+i|hard pass|s|40|definitely no|Karaoke? [Hard pass].~That's a [hard pass] from me.~"Want to run a marathon?" "[Hard pass]."~Pineapple pizza is a [hard pass].~[Hard pass], thanks.|0 0 0 0 0|/hɑrd pæs/
+i|big mood|s|30|very relatable|Lying in bed all day. [Big mood].~That cat sleeping on the keyboard is a [big mood].~"I don't want to adult today." "[Big mood]."~This song is a [big mood].~[Big mood], honestly.|0 0 0 0 0|/bɪɡ mud/
+i|low-key|s|55|a little; secretly~calm, not dramatic|I [low-key] want to go home.~She's [low-key] the best player.~I'm [low-key] obsessed with this show.~We kept the party [low-key].~It was a [low-key] weekend.|0 0 0 1 1|/loʊ ki/
+i|for real|s|60|really; seriously|Are you [for real]?~[For real], thank you.~He's quitting [for real] this time.~That was amazing, [for real].~Wait, [for real]?|0 0 0 0 0|/fɔr ril/
+i|on point|s|45|perfect; exactly right|Your outfit is [on point].~Her timing was [on point].~The food was [on point].~His jokes are always [on point].~That presentation was [on point].|0 0 0 0 0|/ɑn pɔɪnt/
+i|keep it real|s|45|be honest and genuine|Let's [keep it real]: it was bad.~I like her, she [keeps it real].~Just [keep it real] with me.~He always [kept it real].~[Keeping it real], I'm nervous.|0 0 0 0 0|/kip ɪt ril/
+i|down for|s|50|willing to do; up for|I'm [down for] pizza.~Are you [down for] a movie tonight?~She's [down for] anything.~Who's [down for] a road trip?~I'm not [down for] that.|0 0 0 0 0|/daʊn fɔr/
+i|chill pill|s|30|calm down (said as "take a chill pill")|Take a [chill pill], it's fine.~You need a [chill pill].~Somebody give him a [chill pill].~Take a [chill pill], dude.~She told me to take a [chill pill].|0 0 0 0 0|/tʃɪl pɪl/
+i|my dude|s|35|friendly way to talk to a guy (or anyone)|What's up, [my dude]?~Thanks, [my dude].~[My dude], you're late.~Nice shot, [my dude].~Relax, [my dude].|0 0 0 0 0|/maɪ dud/
+i|what's good|s|40|hi, what's up|Hey, [what's good]?~[What's good], everyone!~Yo, [what's good] tonight?~[What's good] with you?~I texted him, "[What's good]?"|0 0 0 0 0|/wʌts ɡʊd/
+i|lit|s|35|exciting and fun|This party is [lit].~The concert was [lit].~Last night was [lit].~The game is going to be [lit].~It's [lit] in here!|0 0 0 0 0|/lɪt/
+i|holy shit|sx|55|wow (shock or surprise)|[Holy shit], look at that view!~[Holy shit], I passed!~[Holy shit], that car almost hit us.~He said, "[Holy shit]," when he saw the bill.~[Holy shit], is that real?|0 0 0 0 0|/ˈhoʊli ʃɪt/
+i|no shit|sx|45|obviously~really? (surprise)|"It's cold outside." "[No shit]."~[No shit] it's expensive, it's Apple.~"I got the job." "[No shit]! Congrats!"~"He's moving to Japan." "[No shit]?"~"You need to study to pass." "[No shit]."|0 0 1 1 0|/noʊ ʃɪt/
+i|shit happens|sx|45|bad things happen, accept it|We lost the game, but [shit happens].~[Shit happens], move on.~The car broke down. [Shit happens].~Don't stress, [shit happens].~I dropped my phone again. [Shit happens].|0 0 0 0 0|/ʃɪt ˈhæpənz/
+i|give a shit|sx|50|care (usually said in the negative)|I don't [give a shit] what they think.~Nobody [gives a shit] about the dress code.~Does anyone [give a shit]?~He actually [gives a shit] about his students.~She didn't [give a shit].|0 0 0 0 0|/ɡɪv ə ʃɪt/
+i|don't give a damn|cx|40|not care at all|I [don't give a damn] about the rules.~He [doesn't give a damn] what people say.~They [don't give a damn] about us.~Frankly, I [don't give a damn].~She [didn't give a damn].|0 0 0 0 0|/doʊnt ɡɪv ə dæm/
+i|pain in the ass|cx|55|a very annoying person or thing|Filing taxes is a [pain in the ass].~My little brother is a [pain in the ass].~Parking here is a [pain in the ass].~This bug is a real [pain in the ass].~Don't be a [pain in the ass].|0 0 0 0 0|/peɪn ɪn ðə æs/
+i|kick ass|sx|50|be really great~beat someone badly|That movie [kicks ass]!~You totally [kicked ass] at the presentation.~We're going to [kick ass] tonight.~Our team [kicked their ass].~She [kicks ass] at chess.|0 0 0 1 0|/kɪk æs/
+i|kiss someone's ass|sx|35|flatter someone to get favors (rude)|Stop [kissing the boss's ass].~I'm not going to [kiss his ass].~He [kisses everyone's ass].~She [kissed the teacher's ass] all semester.~Quit [kissing my ass].|0 0 0 0 0|/kɪs ˈsʌmwʌnz æs/
+i|bullshit|sx|60|nonsense; lies~to lie or exaggerate|That's [bullshit]!~Don't give me that [bullshit].~He's [bullshitting] you.~I [bullshitted] my way through the essay.~The whole story was [bullshit].|0 0 1 1 0|/ˈbʊlˌʃɪt/
+i|cut the crap|sx|40|stop saying nonsense; be honest|[Cut the crap] and tell me the truth.~Okay, [cut the crap].~Let's [cut the crap] and get to work.~Can you just [cut the crap]?~She told him to [cut the crap].|0 0 0 0 0|/kʌt ðə kræp/
+i|full of shit|sx|45|lying; not to be believed|He's [full of shit].~Don't listen to her, she's [full of shit].~That ad is [full of shit].~You're so [full of shit].~I knew he was [full of shit].|0 0 0 0 0|/fʊl əv ʃɪt/
+i|piece of shit|sx|45|something or someone very bad|This car is a [piece of shit].~My old laptop was a [piece of shit].~He's a total [piece of shit].~This printer is a [piece of shit].~What a [piece of shit].|0 0 0 0 0|/pis əv ʃɪt/
+i|shit the bed|sx|30|fail badly|The team [shit the bed] in the final.~My laptop [shit the bed] right before the deadline.~The stock [shit the bed] today.~Don't [shit the bed] on the exam.~Our server [shit the bed] at launch.|0 0 0 0 0|/ʃɪt ðə bɛd/
+i|the shit hits the fan|sx|40|things suddenly go very badly|When [the shit hits the fan], call me.~[The shit hit the fan] when the boss found out.~Wait until [the shit hits the fan].~[The shit really hit the fan] after the leak.~Be ready when [the shit hits the fan].|0 0 0 0 0|/ðə ʃɪt hɪts ðə fæn/
+i|scare the shit out of|sx|45|scare someone very badly|You [scared the shit out of me]!~That movie [scared the shit out of us].~The thunder [scared the shit out of] the dog.~Don't [scare the shit out of me] like that.~The turbulence [scared the shit out of her].|0 0 0 0 0|/skɛr ðə ʃɪt aʊt əv/
+i|beat the shit out of|sx|35|beat someone up badly; defeat easily|He [beat the shit out of] the guy.~I'll [beat the shit out of you] at Mario Kart.~They [beat the shit out of us] in the game.~She [beats the shit out of] the punching bag.~The storm [beat the shit out of] my car.|0 0 0 0 0|/bit ðə ʃɪt aʊt əv/
+i|talk shit|sx|45|say bad things about someone~brag or trash-talk|Stop [talking shit] about her.~He [talks shit] behind your back.~They were [talking shit] before the game.~Don't [talk shit] if you can't back it up.~People love to [talk shit] online.|0 0 1 1 0|/tɔk ʃɪt/
+i|what the hell|cx|60|what (surprise or anger)~why not, let's do it|[What the hell] happened here?~[What the hell] are you doing?~[What the hell], let's go.~Oh, [what the hell], I'll have dessert.~[What the hell] is that noise?|0 0 1 1 0|/wʌt ðə hɛl/
+i|what the fuck|sx|60|what (strong surprise or anger)|[What the fuck] was that?~[What the fuck] are you talking about?~[What the fuck], dude?~He looked at the bill and said, "[What the fuck]?"~[What the fuck] happened to my car?|0 0 0 0 0|/wʌt ðə fʌk/
+i|fuck it|sx|50|I don't care anymore; let's just do it|[Fuck it], let's order pizza.~I tried to fix it, then said, "[Fuck it]."~[Fuck it], I'm going.~Oh, [fuck it], buy the tickets.~Sometimes you just have to say "[fuck it]."|0 0 0 0 0|/fʌk ɪt/
+i|for fuck's sake|sx|40|said when you're very frustrated|[For fuck's sake], be quiet!~Oh, [for fuck's sake], not again.~[For fuck's sake], it's three in the morning.~Hurry up, [for fuck's sake].~[For fuck's sake], who did this?|0 0 0 0 0|/fɔr fʌks seɪk/
+i|as fuck|sx|45|very (after an adjective)|I'm tired [as fuck].~That test was hard [as fuck].~It's cold [as fuck] outside.~This song is good [as fuck].~He's rich [as fuck].|0 0 0 0 0|/æz fʌk/
+i|get your shit together|sx|45|get organized; start acting responsibly|You need to [get your shit together].~I finally [got my shit together].~He has to [get his shit together] before finals.~[Get your shit together], man.~She [got her shit together] and found a job.|0 0 0 0 0|/ɡɛt jʊr ʃɪt təˈɡɛðɚ/
+i|fuck around and find out|sx|35|do something risky and face the consequences|Keep skipping class. [Fuck around and find out].~He [fucked around and found out].~The sign said, "[Fuck around and find out]."~Go ahead, try it. [Fuck around and find out].~They [fucked around and found out].|0 0 0 0 0|/fʌk əˈraʊnd ən faɪnd aʊt/
+i|hell no|cx|50|definitely not|"Want to jump?" "[Hell no]!"~[Hell no], I'm not paying that.~[Hell no], I'm not going back there.~"Want to hold the snake?" "[Hell no]."~Oh, [hell no].|0 0 0 0 0|/hɛl noʊ/
+i|hell yeah|cx|45|definitely yes|"Pizza?" "[Hell yeah]!"~[Hell yeah], we won!~"Want to come?" "[Hell yeah]."~[Hell yeah], that was awesome.~"Road trip?" "[Hell yeah]!"|0 0 0 0 0|/hɛl jæ/
+i|a hell of a|cx|50|a really great or big (something)|That's [a hell of a] car.~She did [a hell of a] job.~It was [a hell of a] day.~That's [a hell of a] lot of money.~He's [a hell of a] player.|0 0 0 0 0|/ə hɛl əv ə/
+i|like a bat out of hell|cx|30|very fast|He drove off [like a bat out of hell].~She ran [like a bat out of hell].~The cat shot out of the room [like a bat out of hell].~The bus came around the corner [like a bat out of hell].~I left work [like a bat out of hell].|0 0 0 0 0|/laɪk ə bæt aʊt əv hɛl/
+i|go to hell|cx|35|an angry way to reject someone|[Go to hell]!~He told his boss to [go to hell].~You can [go to hell].~She just said, "[Go to hell]," and left.~Tell them to [go to hell].|0 0 0 0 0|/ɡoʊ tə hɛl/
+i|raise hell|cx|35|cause trouble; complain loudly|The kids [raised hell] all night.~Customers [raised hell] about the price.~If they cancel, I'll [raise hell].~He [raised hell] until they gave him a refund.~We used to [raise hell] in college.|0 0 0 0 0|/reɪz hɛl/
+i|batshit crazy|sx|35|completely crazy|That plan is [batshit crazy].~My neighbor is [batshit crazy].~The ending was [batshit crazy].~People went [batshit crazy] over the sale.~You're [batshit crazy] if you think that works.|0 0 0 0 0|/ˈbætˌʃɪt ˈkreɪzi/
+i|damn it|cx|55|said when angry or disappointed|[Damn it], I forgot my keys.~Oh, [damn it], it's raining.~[Damn it], we missed the bus.~[Damn it]! I dropped my phone.~[Damn it], not again.|0 0 0 0 0|/dæm ɪt/
+i|son of a bitch|sx|40|an insult; also said when hurt or angry|That [son of a bitch] stole my bike!~[Son of a bitch], that hurts!~He's one lucky [son of a bitch].~[Son of a bitch], I locked my keys in the car.~The [son of a bitch] lied to me.|0 0 0 0 0|/sʌn əv ə bɪtʃ/
+i|half-assed|sx|45|done badly, with little effort|That was a [half-assed] job.~Don't do it [half-assed].~He gave a [half-assed] apology.~She [half-assed] her homework.~I'm tired of [half-assed] answers.|0 0 0 0 0|/hæf æst/
+i|badass|sx|50|very cool and tough~a very cool, tough person|That motorcycle is [badass].~She's a total [badass].~What a [badass] move.~He looked [badass] in that jacket.~My grandma is a [badass].|0 1 0 0 1|/ˈbædˌæs/
+i|smart-ass|sx|35|someone who makes annoying clever comments|Don't be a [smart-ass].~Okay, [smart-ass], you do it.~He's such a [smart-ass] in class.~She gave a [smart-ass] answer.~Nobody likes a [smart-ass].|0 0 0 0 0|/smɑrt æs/
+i|bust your ass|sx|40|work extremely hard|I [busted my ass] on this project.~She [busts her ass] every day.~We [busted our asses] for nothing.~You have to [bust your ass] to get in.~He [busted his ass] to pay rent.|0 0 0 0 0|/bʌst jʊr æs/
+i|haul ass|sx|30|move or go very fast|We need to [haul ass] or we'll miss the train.~He [hauled ass] to the airport.~[Haul ass], we're late!~She [hauled ass] down the highway.~Let's [haul ass].|0 0 0 0 0|/hɔl æs/
+i|tough shit|sx|35|too bad, deal with it (rude)|You don't like it? [Tough shit].~"I'm hungry." "[Tough shit], we're not stopping."~[Tough shit], rules are rules.~If you miss the bus, [tough shit].~He just said, "[Tough shit]."|0 0 0 0 0|/tʌf ʃɪt/
+i|in deep shit|sx|40|in serious trouble|If Dad finds out, we're [in deep shit].~He's [in deep shit] with his landlord.~We're [in deep shit] if the server goes down.~You're [in deep shit] now.~I was [in deep shit] after that.|0 0 0 0 0|/ɪn dip ʃɪt/
+i|the shit|sx|35|the best (slang)|This song is [the shit].~That new phone is [the shit].~He thinks he's [the shit].~Their tacos are [the shit].~You're [the shit]!|0 0 0 0 0|/ðə ʃɪt/
+i|same shit, different day|sx|35|nothing has changed; another boring day|"How's work?" "[Same shit, different day]."~Monday again. [Same shit, different day].~It's [same shit, different day] at the office.~Traffic again? [Same shit, different day].~Nothing new here, [same shit, different day].|0 0 0 0 0|/seɪm ʃɪt ˈdɪfɚənt deɪ/
+i|bitch and moan|sx|30|complain a lot|Stop [bitching and moaning].~All he does is [bitch and moan].~We [bitched and moaned] about the food.~Quit [bitching and moaning] and help.~They [bitch and moan] every Monday.|0 0 0 0 0|/bɪtʃ ən moʊn/
+i|life's a bitch|sx|35|life is unfair, but that's how it is|You failed by one point? [Life's a bitch].~Rain on my day off. [Life's a bitch].~I lost my job. [Life's a bitch].~Well, [life's a bitch].~[Life's a bitch], but we keep going.|0 0 0 0 0|/laɪfs ə bɪtʃ/
+i|scared shitless|sx|30|extremely scared|I was [scared shitless] on that ride.~She's [scared shitless] of spiders.~We were [scared shitless].~He looked [scared shitless].~I'm [scared shitless] about the exam.|0 0 0 0 0|/skɛrd ˈʃɪtləs/
+i|shitfaced|sx|30|very drunk|He got [shitfaced] at the party.~We were [shitfaced] by midnight.~Don't get [shitfaced] tonight.~She was too [shitfaced] to drive.~They got [shitfaced] after the game.|0 0 0 0 0|/ˈʃɪtˌfeɪst/
+i|dumbass|sx|40|a stupid person (insult)|Don't be a [dumbass].~I'm such a [dumbass], I forgot my wallet.~Some [dumbass] parked in my spot.~What a [dumbass] move.~He called me a [dumbass].|0 0 0 0 0|/ˈdʌmˌæs/
+i|my ass|sx|35|said to show you don't believe something|"I'm on a diet." "Diet, [my ass]."~He's busy? Busy, [my ass].~Expert, [my ass], he got it wrong.~"It's cheap." "Cheap, [my ass], it cost two hundred dollars."~An accident, [my ass].|0 0 0 0 0|/maɪ æs/`;
+for(const x of V){x.k='p';x.rude=false}
+for(const l of NEWR.split('\n')){const [k,id,t,p,m,e,ix,ipa]=l.split('|'),ex=e.split('~'),w=id.split(' '),pts=[...ex[0].matchAll(/\{([^}]+)\}/g)].map(y=>y[1]);
+ V.push({id,v:id,k,t:t[0],rude:t.includes('x'),g:'',head:k==='p'?w[0]:id,part:k==='p'?w.slice(1).join(' '):'',form:exForm(ex[0]),pform:pts.join(' '),pop:+p,ex,e:ex[0],senses:m.split('~'),m:m.split('~').join(' · '),exSense:ix.split(' ').map(Number),ipa,u:useInfo(id)})}
+/* words with close meanings never appear together as quiz options */
+{const by={};for(const x of V){x.sim=[];by[x.id]=x}[["mess around", "goof off", "fuck around", "fuck off", "dick around", "screw around"], ["piss away", "burn through", "throw away", "use up"], ["screw up", "mess up", "fuck up", "shit the bed", "drop the ball", "my bad", "cut corners", "half-assed"], ["fuck off", "piss off", "bugger off", "back off", "go to hell", "butt out"], ["fuck with", "screw with", "mess with", "pull someone's leg", "piss off", "hype up", "psych out"], ["fuck over", "screw over", "shit on", "rip off", "throw someone under the bus"], ["suck up to", "kiss up to", "kiss someone's ass"], ["bitch about", "bitch and moan", "raise hell"], ["bitch out", "tell off", "a piece of your mind", "call out", "mouth off", "put down"], ["wuss out", "chicken out", "bitch out", "crap out", "get cold feet", "flake out", "bail on", "tap out", "throw in the towel", "give up", "cave in", "give in"], ["crap out", "break down", "conk out", "burn out", "shut down"], ["butt out", "butt in", "back off", "break in"], ["shit on", "throw shade", "talk shit", "call out", "put down", "behind someone's back", "bitch about"], ["piss off", "get on someone's nerves", "drive someone crazy", "pain in the ass", "sick and tired", "fuck with", "mess with", "screw with", "bum out"], ["piece of cake", "a no-brainer", "low-hanging fruit"], ["over the moon", "on cloud nine"], ["spill the beans", "let the cat out of the bag", "spill the tea", "cough up", "fess up", "own up to"], ["on the fence", "up in the air", "sleep on it", "play it by ear"], ["no big deal", "no worries", "it is what it is", "take it easy"], ["it is what it is", "shit happens", "life's a bitch", "tough shit", "take the L", "bite the bullet", "face the music", "same shit, different day"], ["in hot water", "on thin ice", "in deep shit", "the shit hits the fan"], ["call it a day", "throw in the towel", "wrap up", "give up"], ["hit the books", "burn the midnight oil", "bust your ass", "go the extra mile", "pull your weight", "crunch time"], ["you can say that again", "see eye to eye", "on the same page", "fair enough", "sounds like a plan", "say less", "big mood", "hell yeah", "down for"], ["calm down", "chill out", "kick back", "veg out", "cool off", "take it easy", "chill pill", "let off steam", "settle down", "blow off", "low-key"], ["get the hang of", "wrap your head around", "learning curve", "figure out", "take in", "pick up"], ["hit the road", "haul ass", "set off", "take off", "run away"], ["haul ass", "like a bat out of hell"], ["in a nutshell", "long story short", "cut to the chase", "sum up", "the bottom line", "at the end of the day", "boil down to", "the big picture", "in the long run"], ["the shit", "lit", "on point", "kick ass", "badass", "hits different", "understood the assignment", "a hell of a", "vibe with"], ["shit show", "clusterfuck", "the shit hits the fan"], ["bullshit", "full of shit", "cut the crap", "no cap", "my ass", "make up"], ["no cap", "for real", "keep it real", "cut the crap", "down to earth"], ["hell no", "hard pass", "when pigs fly", "out of the question", "my ass"], ["what the hell", "what the fuck", "holy shit", "damn it", "for fuck's sake", "son of a bitch", "I can't even", "no shit"], ["fuck it", "what the hell", "don't give a damn", "give a shit"], ["dumbass", "piece of shit", "son of a bitch", "smart-ass"], ["scared shitless", "scare the shit out of", "freak out"], ["reach out", "hit up", "touch base", "keep in touch", "check in", "get back to", "circle back", "slide into someone's DMs", "call back", "follow up", "take it offline"], ["keep someone posted", "keep someone in the loop", "up to speed", "heads-up", "fill in", "loop in", "keep up with"], ["got your back", "ride or die", "stand up for", "give someone a hand", "team player", "lean on", "back up", "chip in", "pitch in"], ["get the ball rolling", "kick off", "hit the ground running", "break the ice", "get your foot in the door", "from scratch", "go ahead"], ["bite off more than you can chew", "have a lot on your plate", "in the weeds", "crunch time", "take on"], ["hit a wall", "in the weeds"], ["keep an eye on", "on my radar", "watch out", "look out", "look after", "look over"], ["the best of both worlds", "win-win"], ["my two cents", "pick someone's brain", "weigh in", "speak up", "run by"], ["I'm dead", "crack up", "I can't even"], ["on the back burner", "take it offline", "put off", "take a rain check", "push back", "sleep on it", "circle back"], ["drink the Kool-Aid", "jump on the bandwagon", "buy into"], ["think outside the box", "push the envelope", "ahead of the curve", "raise the bar", "move the needle"], ["hang in there", "hang on", "hold on"], ["game plan", "map out", "back to the drawing board", "think on your feet"], ["as fuck", "a hell of a"], ["beat the shit out of", "kick ass"], ["glow up", "level up", "pick up", "climb the ladder"], ["double down", "scale up", "ramp up"], ["beat around the bush", "the elephant in the room"], ["make ends meet", "keep the lights on", "get by"], ["living rent free", "main character energy", "it's giving"], ["miss the boat", "pass up", "lose out"], ["play it by ear", "go the extra mile"], ["by the book", "red tape"], ["the last straw", "sick and tired"], ["call the shots", "the ball is in your court", "take over"], ["got your back", "cover your ass"], ["get your shit together", "sort out", "grow up"], ["I'm all ears", "pick someone's brain"]].forEach((g,n)=>g.forEach(id=>by[id].sim.push(n)))}
 V.forEach((x,i)=>{x.i=i});
-const N=V.length,TAG={c:'Core',s:'Slang',w:'Work'},NEW=10,DAY=864e5,IV=[0,1,3,7,16,35,80];
-const PARTS=[...new Set(V.map(x=>x.pform))];
+const N=V.length,TAG={c:'Everyday',s:'Slang',w:'Work'},NEW=10,DAY=864e5,IV=[0,1,3,7,16,35,80];
+const PARTS=[...new Set(V.filter(x=>x.k==='p').map(x=>x.pform))];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1379,7 +1902,7 @@ const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' ]/g,' ').re
 const now=()=>Date.now();
 const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const today=()=>dstr(new Date()),yday=()=>dstr(new Date(now()-DAY));
-const tiles=x=>`<span class="tiles"><span class="tile v">${esc(x.head)}</span>${x.part?`<span class="tile p">${esc(x.part)}</span>`:''}</span>`;
+const tiles=x=>x.k==='i'?`<span class="tiles"><span class="tile v idm">${esc(x.v)}</span></span>`:`<span class="tiles"><span class="tile v">${esc(x.head)}</span>${x.part?`<span class="tile p">${esc(x.part)}</span>`:''}</span>`;
 const exHTML=(e,mode)=>esc(e).replace(/\[([^\]]+)\]/g,(_,a)=>mode==='type'?'<span class="blank">?</span>':`<b class="hv">${a}</b>`).replace(/\{([^}]+)\}/g,(_,a)=>mode?'<span class="blank">?</span>':`<b class="hp">${a}</b>`);
 const when=t=>{const d=t-now();if(d<36e5)return 'in '+Math.max(1,Math.round(d/6e4))+' min';if(d<DAY)return 'in '+Math.round(d/36e5)+' h';const n=Math.round(d/DAY);return n<=1?'tomorrow':'in '+n+' days'};
 
@@ -1449,7 +1972,7 @@ function backfill(){if(Object.keys(S.h).length)return;for(const id in S.p){const
 backfill();
 function counts(){let started=0,m=0,kn=0,hd=0,l=0;for(const x of V){if(skipped(x.id))continue;const c=card(x.id);if(!c)continue;started++;if(c[9]){kn++;m++}else if(c[4]>=21)m++;else{l++;if(isHard(c))hd++}}
  let ans=0;for(const k in S.h)ans+=S.h[k][0]||0;return {started,m,kn,hd,l,ans}}
-const MS=[['streak',[3,7,14,30,60,100],n=>`${n}-day streak`],['days',[10,30,100],n=>`${n} days practiced`],['started',[10,50,100,200,275],n=>n===275?'Every verb started':`${n} words started`],['mastered',[1,10,25,50,100,200],n=>n===1?'First word mastered':`${n} words mastered`],['answers',[100,500,1000,2500,5000],n=>`${n.toLocaleString()} answers`]];
+const MS=[['streak',[3,7,14,30,60,100],n=>`${n}-day streak`],['days',[10,30,100],n=>`${n} days practiced`],['started',[10,50,100,200,300,400,N],n=>n===N?'Everything started':`${n} words started`],['mastered',[1,10,25,50,100,200],n=>n===1?'First word mastered':`${n} words mastered`],['answers',[100,500,1000,2500,5000],n=>`${n.toLocaleString()} answers`]];
 function milestones(){const s=streaks(),c=counts(),val={streak:s.best,days:s.days,started:c.started,mastered:c.m,answers:c.ans};const out=[];
  for(const [k,steps,name] of MS)for(const n of steps)out.push({k,n,name:name(n),v:val[k],got:val[k]>=n});return out}
 let msGot=null;
@@ -1467,41 +1990,45 @@ async function flush(){if(!ref||writing||!dirty)return;writing=true;dirty=false;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty){clearTimeout(timer);flush()}});
 const note=t=>{$('#sync').textContent=t};
 
-function stats(){const c=counts(),s=streaks(),A=N-Object.keys(S.k).filter(skipped).length;let d=0;for(const x of V){if(isDue(x.id))d++}
+function stats(){const c=counts(),s=streaks(),A=N-Object.keys(S.k).filter(skipped).length;let d=0;for(const x of V){if(inDeck(x)&&isDue(x.id))d++}
  const td=(S.h[dk(0)]||[0])[0];
  $('#stS').textContent=s.cur;$('#stSl').textContent=s.cur===1?'day streak':'day streak';
  $('#stT').textContent=`${Math.min(td,999)}/${GOAL}`;$('#stTb').style.width=Math.min(100,td/GOAL*100)+'%';
  $('#stD').textContent=Math.min(d,CAP);$('#stM').textContent=c.m;
  $('#barM').style.width=(c.m/A*100)+'%';$('#barL').style.width=(c.l/A*100)+'%';
- $('#legend').textContent=`${c.started} of ${A} verbs started · ${c.m} mastered${c.hd?` · ${c.hd} hard`:''}${c.kn?` · ${c.kn} known`:''}`;
- const g=$('#goalline');if(g){g.hidden=false;g.classList.toggle('risk',s.cur>0&&!s.today);
-  g.innerHTML=td>=GOAL?`Daily goal done: <b>${td} answers</b> today. ${s.cur>1?`Streak: <b>${s.cur} days</b>.`:''}`:s.cur>0&&!s.today?`Your <b>${s.cur}-day streak</b> ends tonight unless you practice today.`:td?`<b>${GOAL-td} more answers</b> to reach today's goal.`:`Today's goal: <b>${GOAL} answers</b>. About 5 minutes.`}
+ $('#legend').textContent=`${c.started} of ${A} started · ${c.m} mastered${c.hd?` · ${c.hd} hard`:''}${c.kn?` · ${c.kn} known`:''}`;
+ const g=$('#goalline'),risk=s.cur>0&&!s.today;g.hidden=!risk;g.classList.toggle('risk',risk);g.innerHTML=risk?`Practice today to keep your <b>${s.cur}-day streak</b>.`:'';
  checkMilestones();if(view==='stats')renderStats()}
 
-let view='learn',deck='all',smp=null;
-const inDeck=x=>deck==='all'||x.t===deck;
-function renderDecks(){$('#decks').innerHTML=[['all','All'],['c','Core'],['s','Slang'],['w','Work']].map(([k,n])=>`<button class="chip" data-act="deck" data-k="${k}" aria-pressed="${deck===k}">${n}</button>`).join('')}
+let view='learn',deck='all',kind='all',smp=null,sess=false;
+/* content filters: kind (phrasal verbs, idioms, or both) and style; remembered on this phone */
+try{const f=JSON.parse(localStorage.getItem('pv-filters')||'{}');if(['all','p','i'].includes(f.kind))kind=f.kind;if(['all','c','s','w'].includes(f.deck))deck=f.deck}catch(e){}
+const inDeck=x=>(deck==='all'||x.t===deck)&&(kind==='all'||x.k===kind);
+const KINDS=[['all','Everything'],['p','Phrasal verbs'],['i','Idioms']],DECKS=[['all','All'],['c','Everyday'],['s','Slang'],['w','Work']];
+const seg=(act,opts,cur,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([k,n])=>`<button data-act="${act}" data-k="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
+const filters=()=>`<p class="flab">What to study</p>${seg('kind',KINDS,kind,'Type')}${seg('deck',DECKS,deck,'Style')}`;
+const ICO={x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',r:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',l:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
+/* make everything on a study screen fit without scrolling: shrink type step by step until it does */
+function fit(el){if(!el)return;el.classList.remove('tight');let f=el.dataset.max?+el.dataset.max:17.5;const over=()=>el.scrollHeight>el.clientHeight+1;
+ el.style.setProperty('--fs',f+'px');while(f>15.5&&over()){f-=0.5;el.style.setProperty('--fs',f+'px')}
+ if(over())el.classList.add('tight');
+ while(f>12.5&&over()){f-=0.5;el.style.setProperty('--fs',f+'px')}}
+const fitAll=()=>document.querySelectorAll('.fbody').forEach(fit);
+function setFocus(){const on=!!document.querySelector('.fs');document.documentElement.classList.toggle('lock',on);document.body.classList.toggle('focus',on);if(on)fitAll()}
 
 /* ---------- Learn ---------- */
-/* A session holds at most 20 different words. Due words come first, the ones you are
-   closest to forgetting (and hard ones) at the top. No new words while a backlog is due.
-   Successive relearning: a missed word comes back later in the same session until you get
-   it, and a brand-new word is asked once more before the session ends. */
+/* A review session holds at most 20 different words: the ones you are closest to forgetting
+   (and hard ones) first. A new-words session holds 10. A missed word comes back later in the
+   same session until you get it. */
 const CAP=20,NEWMAX=10;
 let LQ=null,flipped=false,doneN=0,SES=null;
-function buildLearn(onlyNew){const pool=V.filter(x=>inDeck(x)&&active(x));
- const due=pool.filter(x=>isDue(x.id));
- const pri=x=>{const c=card(x.id);return recall(c)-(isHard(c)?0.12:0)};
- const kn=shuffle(due.filter(x=>card(x.id)[9])),reg=due.filter(x=>!card(x.id)[9]).sort((a,b)=>pri(a)-pri(b));
- let sel=onlyNew?[]:reg.slice(0,CAP-Math.min(2,kn.length)).concat(kn.slice(0,2));
- if(!onlyNew&&sel.length<CAP)sel=sel.concat(kn.slice(2,2+CAP-sel.length));
- const backlog=!onlyNew&&due.length>sel.length;
- const nNew=backlog?0:Math.min(NEWMAX,CAP-sel.length);
- const fresh=pool.filter(x=>!S.p[x.id]).map(x=>[x,x.pop+Math.random()*35]).sort((a,b)=>b[1]-a[1]).slice(0,nNew).map(a=>a[0]);
- sel=shuffle(sel);const q=[];let fi=0;
- for(let i=0;i<sel.length;i++){q.push({x:sel[i]});if(i%2===1&&fi<fresh.length)q.push({x:fresh[fi++]})}
- while(fi<fresh.length)q.push({x:fresh[fi++]});
- LQ=q;SES={words:q.length,due:due.length};flipped=false;doneN=0}
+function buildLearn(onlyNew){const pool=V.filter(x=>inDeck(x)&&active(x));let sel;
+ if(onlyNew)sel=pool.filter(x=>!S.p[x.id]).map(x=>[x,x.pop+Math.random()*35]).sort((a,b)=>b[1]-a[1]).slice(0,NEWMAX).map(a=>a[0]);
+ else{const due=pool.filter(x=>isDue(x.id)),pri=x=>{const c=card(x.id);return recall(c)-(isHard(c)?0.12:0)};
+  const kn=shuffle(due.filter(x=>card(x.id)[9])),reg=due.filter(x=>!card(x.id)[9]).sort((a,b)=>pri(a)-pri(b));
+  sel=reg.slice(0,CAP-Math.min(2,kn.length)).concat(kn.slice(0,2));
+  if(sel.length<CAP)sel=sel.concat(kn.slice(2,2+CAP-sel.length));sel=shuffle(sel)}
+ LQ=sel.map(x=>({x}));SES={words:LQ.length,isNew:!!onlyNew};flipped=false;doneN=0;sess=LQ.length>0}
 /* what to do next: review, learn new words, or take a quiz. Only a suggestion: every choice stays.
    Review when words are slipping, quiz when lots of words are fresh or hard (testing them in a new
    format makes them stick), new words when reviews are fresh and the learning load is light. */
@@ -1520,43 +2047,40 @@ function suggest(){const pool=V.filter(x=>inDeck(x)&&active(x)),due=pool.filter(
  if(st.length)return {pick:'quiz',set:hard>=5?'weak':'smart',why:hard>=5?`Nothing is due. A quiz on your ${pl(hard,'hard word')} is the best use of time now.`:`Nothing is due. A quick quiz keeps your words fresh.`};
  return {pick:'new',why:''}}
 function requeue(x,gap,tag){LQ.splice(Math.min(gap,LQ.length),0,{x,rep:tag})}
-function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
- if(!it){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
-  const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
-  el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${Math.min(CAP,dueN)} more review${Math.min(CAP,dueN)===1?' is':'s are'} ready.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
-  ${(()=>{const sg=suggest(),qn=sg.pick==='quiz'?(sg.set==='weak'?'Quiz my hard words':'Take a quiz'):'Take a quiz',
-   rv=dueN?`<button class="btn ${sg.pick==='review'?'pri':''}" data-act="more">Review next ${Math.min(CAP,dueN)}</button>`:'',
-   nw=left?`<button class="btn ${sg.pick==='new'?'pri':''}" data-act="more-new">${dueN?'Learn new words':'Learn 10 new'}</button>`:'',
-   qz=`<button class="btn ${sg.pick==='quiz'?'pri':''}" data-act="sugg-quiz" data-k="${sg.pick==='quiz'?sg.set:'smart'}">${qn}</button>`,
-   order=sg.pick==='quiz'?[qz,rv,nw]:sg.pick==='new'?[nw,rv,qz]:[rv,nw,qz];
-   return `${sg.why?`<p class="sugg"><b>Suggested: ${sg.pick==='new'?'learn new words':sg.pick==='quiz'?(sg.set==='weak'?'quiz your hard words':'take a quiz'):'review'}.</b> ${esc(sg.why)}</p>`:''}<div class="row">${order.join('')}</div>`})()}
-  ${(()=>{const s=streaks(),td=(S.h[dk(0)]||[0])[0],m=nextMilestone();return `<div class="card plain" style="margin-top:10px"><p style="margin:0"><b>Today:</b> ${td} answer${td===1?'':'s'}${td>=GOAL?' · goal done':` · ${GOAL-td} to today's goal`} · ${s.cur}-day streak${s.cur&&s.cur===s.best&&s.cur>1?' (your best)':''}</p>${m?`<div class="nextms">Next milestone: <b>${esc(m.name)}</b> (${m.v} of ${m.n})<div class="mini"><i style="width:${Math.min(100,m.f*100)}%"></i></div></div>`:''}</div>`})()}`;return}
- const x=it.x,c=card(x.id),distinct=new Set(LQ.filter(i=>!i.rep).map(i=>i.x.id)).size;
- const kind=it.rep?'Again, until it sticks':!c?'New':c[9]?'Check: marked as known':isHard(c)?'Review · hard':'Review';
- el.innerHTML=`<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
- <div class="meta"><span class="tag t-${x.t}">${TAG[x.t]}</span><span>${kind}</span><span class="grow"></span><span>${distinct} left</span></div>
- <div class="big">${tiles(x)}</div>
- ${pron(x,'center')}
- <div class="skiprow"><button class="skipbtn" data-act="known-learn">I know it</button> <button class="skipbtn" data-act="skip-learn">I don't need this word</button></div>
- ${flipped?`<div class="back">${senseList(x)}${useHTML(x)}</div>`:'<p class="hint">Say the meaning out loud, then tap to check.</p>'}
- </div>
- <div class="row sticky">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div>
- ${LQ.some(i=>S.p[i.x.id]&&!i.rep)?(()=>{const sg=suggest();return `<div class="row" style="justify-content:center;margin-top:4px"><button class="link" data-act="skip-review">Skip review, learn new words</button></div>`})():''}
- <p class="keys">Keys: space flips, 1 Again, 2 Hard, 3 Got it, 4 I know it</p>`}
-/* example list: built-in sentences plus any Claude made this visit */
+function renderHome(){const el=$('#v-learn'),pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
+ const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0],sg=suggest(),open=LQ&&LQ.length&&(doneN>0||flipped),ended=LQ&&!LQ.length&&doneN>0;
+ const go=(pri,act,t,d,extra='')=>`<button class="go ${pri?'pri':''}" data-act="${act}" ${extra}><span>${t}<small>${d}</small></span>${ICO.r}</button>`;
+ const rv=dueN?go(!open&&sg.pick==='review','more',`Review ${Math.min(CAP,dueN)} word${Math.min(CAP,dueN)===1?'':'s'}`,dueN>CAP?'The ones closest to being forgotten':'All that are due now'):'';
+ const nw=left?go(!open&&sg.pick==='new','more-new',`Learn ${Math.min(NEWMAX,left)} new`,`${left} not started yet`):'';
+ const weakQ=sg.pick==='quiz'&&sg.set==='weak';
+ const qz=pool.length?go(!open&&sg.pick==='quiz','sugg-quiz',weakQ?'Quiz my hard words':'Take a quiz',weakQ?'10 questions on what you miss most':'10 questions on words you know a little',`data-k="${sg.pick==='quiz'?sg.set:'smart'}"`):'';
+ const order=sg.pick==='quiz'?[qz,rv,nw]:sg.pick==='new'?[nw,rv,qz]:[rv,nw,qz];
+ const left2=open?new Set(LQ.map(i=>i.x.id)).size:0;
+ el.innerHTML=`${ended?`<p class="sumline"><b>Session done: ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}</b></p>`:''}
+ ${open?go(true,'resume','Continue',`${left2} left in this session`):sg.why?`<p class="sugg"><b>Suggested: ${sg.pick==='new'?'learn new words':sg.pick==='quiz'?(weakQ?'quiz your hard words':'take a quiz'):'review'}.</b> ${esc(sg.why)}</p>`:''}
+ ${order.join('')}${!dueN&&next?`<p class="lab" style="margin:2px 0 0">Next review ${when(next)}.</p>`:''}${pool.length?'':'<p class="lab">Nothing here. Pick another type or style below.</p>'}
+ ${filters()}`}
+const metaRow=(x,txt)=>`<div class="fmeta"><span class="tag t-${x.t}">${TAG[x.t]}</span>${x.rude?'<span class="tag rude">Rude</span>':''}<span>${txt}</span></div>`;
+const wordHead=x=>`<div class="whead">${tiles(x)}${pron(x)}</div>`;
+const cardBack=x=>wordHead(x)+senseList(x)+useMini(x);
+function renderLearn(){const it=sess&&LQ&&LQ[0];if(!it){sess=false;renderHome();setFocus();return}
+ const el=$('#v-learn'),x=it.x,c=card(x.id),left=new Set(LQ.map(i=>i.x.id)).size,tot=Math.max(SES?SES.words:left,left);
+ const kindT=it.rep?'Again, until it sticks':!c?'New':c[9]?'Check: marked as known':isHard(c)?'Review, hard for you':'Review';
+ const n=x.v.length,sz=x.k==='i'?(n>20?'l3':n>10?'l2':''):n>14?'l2':'';
+ el.innerHTML=`<div class="fs"><div class="fbar"><button class="xbtn" data-act="exit" aria-label="Close session">${ICO.x}</button><div class="fprog"><i style="width:${(tot-left)/tot*100}%"></i></div><span>${left} left</span></div>
+ <div class="fbody" data-max="20"><div class="fpad ${flipped?'':'tap'}" ${flipped?'':'data-act="flip" role="button" tabindex="0" aria-label="Show meaning"'}>${metaRow(x,kindT)}
+ ${flipped?cardBack(x):`<div class="front"><div class="${sz}">${tiles(x).replace('class="tiles"',`class="tiles ${sz}"`)}</div>${pron(x)}</div><p class="hint">Say the meaning, then tap to check</p>`}</div></div>
+ <div class="fact"><div class="pills"><button class="pill" data-act="known-learn">I know it</button><button class="pill" data-act="skip-learn">Don't need it</button>${SES&&!SES.isNew&&V.some(y=>inDeck(y)&&active(y)&&!S.p[y.id])?'<button class="pill" data-act="skip-review">Skip review</button>':''}</div>
+ <div class="acts">${flipped?'<button class="btn bad" data-act="grade" data-q="0">Again</button><button class="btn" data-act="grade" data-q="1">Hard</button><button class="btn pri" data-act="grade" data-q="2">Got it</button>':'<button class="btn pri" data-act="flip">Show meaning</button>'}</div></div></div>`;
+ setFocus()}
+/* example sentences: tap a sentence to hear it */
 const GEN={},GENL={};
-function genBtn(x){const g=GEN[x.id]||[];return smp?`<button class="link" data-act="gen" data-id="${esc(x.id)}" ${GENL[x.id]?'disabled':''}>${GENL[x.id]?'Claude is writing...':typeof GENL[x.id]==='string'?esc(GENL[x.id]):g.length?'Even more examples from Claude':'More examples from Claude'}</button>`:''}
-const exLi=(e,clip)=>`<li><span>${exHTML(e)}</span>${sayBtn(plain(e),'Hear this sentence','',clip||'')}</li>`;
-function senseList(x){const g=GEN[x.id]||[],many=x.senses.length>1;
- return `${many?`<p class="lab" style="margin:0 0 6px">${x.senses.length} meanings</p>`:''}<ol class="senses${many?'':' one'}">${x.senses.map((s,i)=>`<li><p class="mean">${esc(s)}</p><ul class="exs">${x.ex.map((e,k)=>x.exSense[k]===i?exLi(e,'a/v'+x.i+'e'+k+'.m4a'):'').join('')}</ul></li>`).join('')}</ol>${g.length?`<p class="lab" style="margin:10px 0 4px">More examples from Claude</p><ul class="exs gen">${g.map(e=>exLi(e)).join('')}</ul>`:''}${genBtn(x)}`}
-function exList(x){const g=GEN[x.id]||[];return `<ul class="exs">${x.ex.map(e=>`<li><span>${exHTML(e)}</span>${sayBtn(plain(e),'Hear this sentence')}</li>`).join('')}${g.map(e=>`<li class="gen"><span>${exHTML(e)}</span>${sayBtn(plain(e),'Hear this sentence')}</li>`).join('')}</ul>${smp?`<button class="link" data-act="gen" data-id="${esc(x.id)}" ${GENL[x.id]?'disabled':''}>${GENL[x.id]?'Claude is writing...':typeof GENL[x.id]==='string'?esc(GENL[x.id]):g.length?'Even more examples from Claude':'More examples from Claude'}</button>`:''}`}
-async function genEx(id){const x=V.find(y=>y.id===id);if(!x||!smp||GENL[id]===true)return;GENL[id]=true;render();
- const have=x.ex.concat(GEN[id]||[]).map(e=>e.replace(/[\[\]{}]/g,'')).join('\n');
- const prompt=`Write 5 new, natural example sentences using the English phrasal verb "${x.v}" (meanings: ${x.senses.join('; ')}). Vary the tense, person and setting (school, work, friends, travel, online life). If the verb has other common meanings, use one of them in at most one sentence. Do not repeat these:\n${have}\nMark the verb word (in its inflected form) with square brackets and the particle word(s) "${x.part}" with curly braces, exactly like: I [ran] {into} her at the store. / She [turned] the offer {down}.\nReply with ONLY a JSON array of 5 strings.`;
- try{const r=await smp(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):null;
-  if(!Array.isArray(arr)||!arr.length)throw 0;GEN[id]=(GEN[id]||[]).concat(arr.filter(s=>typeof s==='string'&&s.length<240).slice(0,5));GENL[id]=false}
- catch(e){GENL[id]=e&&e.code==='rate_limited'?'Too many requests, try again in a minute':'Could not get examples, tap to retry'}
- render()}
+const SPK2='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const exb=(e,clip)=>`<button class="exb" data-act="say" data-t="${esc(plain(e))}"${HAS_AUDIO&&clip?` data-a="${esc(clip)}"`:''}><span>${exHTML(e)}</span>${SPK2}</button>`;
+function senseList(x){const many=x.senses.length>1;return `<ol class="senses${many?'':' one'}">${x.senses.map((s,i)=>`<li><p class="mean">${esc(s)}</p>${x.ex.map((e,k)=>x.exSense[k]===i?exb(e,'a/v'+x.i+'e'+k+'.m4a'):'').join('')}</li>`).join('')}</ol>`}
+function useMini(x){const u=x.u;if(!u)return '<div class="um"><div>No book trend: too new, or the words are also used literally.</div></div>';
+ if(u.k==='rare')return '<div class="um"><div>Too rare in books to show a trend.</div></div>';
+ return `<div class="um"><div><b class="u-${u.k}">${UAR[u.k]} ${esc(u.txt).replace('the &#39;','the&nbsp;&#39;')}</b>${perM(u.v[6])} per million words in&nbsp;books</div><div class="umb" aria-hidden="true">${u.v.map((y,i)=>`<div class="${i===6?'now':''}"><i style="height:${Math.max(6,y/u.mx*100)}%"></i>${DECS[i]}</div>`).join('')}</div></div>`}
 function dropAll(id){LQ=LQ.filter(i=>i.x.id!==id)}
 function doSkip(){const x=LQ[0].x;dropAll(x.id);setSkip(x.id,true);flipped=false;renderLearn();toast(`Skipped <b>${esc(x.v)}</b>. It won't show up again.`,'undo-skip',x.id)}
 function doKnown(){const x=LQ[0].x;dropAll(x.id);rate(x.id,3);doneN++;flipped=false;renderLearn();toast(`<b>${esc(x.v)}</b> marked as known. It will come back every few months to check.`,'undo-known',x.id)}
@@ -1569,7 +2093,7 @@ function doGrade(q){const it=LQ.shift(),x=it.x,wasNew=!S.p[x.id];rate(x.id,q);
  if(!it.rep)doneN++;flipped=false;renderLearn()}
 
 /* ---------- Quiz ---------- */
-const MODES=[{k:'mean',n:'Meaning',d:'See the verb, pick what it means'},{k:'verb',n:'Reverse',d:'See the meaning, pick the verb'},{k:'part',n:'Particle drop',d:'Fill in the missing up, off, out...'},{k:'type',n:'Type it',d:'Write the verb into the sentence'},{k:'use',n:'Use it',d:'Write your own sentence; Claude checks it'}];
+const MODES=[{k:'mean',n:'Meaning',d:'See the phrase, pick what it means'},{k:'verb',n:'Reverse',d:'See the meaning, pick the phrase'},{k:'part',n:'Fill the gap',d:'Pick the missing word'},{k:'type',n:'Type it',d:'Write the phrase into the sentence'}].concat(HAS_AUDIO?[]:[{k:'use',n:'Use it',d:'Write your own sentence; Claude checks it'}]);
 let qMode='mean',qSet='smart',Q=null;
 /* Smart mix: retrieval practice is worth most for words you are starting to forget,
    words learned in the last few days, and words you found hard or missed. Mastered words
@@ -1583,38 +2107,55 @@ function pickQuiz(n){const p=qPool();if(qSet==='all')return shuffle(p).slice(0,n
  let pick=wpick(p.filter(x=>S.p[x.id]),p.filter(x=>S.p[x.id]).map(qWeight),n);
  if(qSet==='smart'&&pick.length<n){const fresh=p.filter(x=>!S.p[x.id]).sort((a,b)=>b.pop-a.pop).slice(0,30);pick=pick.concat(shuffle(fresh).slice(0,n-pick.length))}
  return shuffle(pick)}
-function distract(x,n){const ok=y=>y.id!==x.id&&!(x.g&&y.g===x.g)&&!y.senses.some(s=>x.senses.includes(s));const same=shuffle(V.filter(y=>ok(y)&&y.head===x.head)).slice(0,2);return [...same,...shuffle(V.filter(y=>ok(y)&&!same.includes(y)&&y.t===x.t)).slice(0,n-same.length)]}
-/* keep the question in view: scroll so the quiz starts at the top of the screen, never to the page top */
-function toQuiz(){const el=$('#v-quiz');if(!el)return;const y=el.getBoundingClientRect().top+window.scrollY-8;window.scrollTo({top:Math.max(0,y),behavior:'instant'})}
-function startQuiz(items){const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz();toQuiz()}
-function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const k=Math.floor(Math.random()*x.ex.length),si=x.exSense[k];Q.ex=x.ex[k];Q.sense=x.senses[si];Q.ex2=shuffle(x.ex.filter((e,j)=>j!==k&&x.exSense[j]===si))[0]||'';
+const similar=(x,y)=>!!(x.g&&y.g===x.g)||x.sim.some(n=>y.sim.includes(n))||y.senses.some(s=>x.senses.includes(s));
+function distract(x,n){const ok=y=>y.id!==x.id&&!similar(x,y),out=[],add=(list,m)=>{for(const y of shuffle(list)){if(m<=0||out.length>=n)break;if(out.includes(y)||out.some(z=>similar(z,y)))continue;out.push(y);m--}};
+ if(x.k==='p')add(V.filter(y=>ok(y)&&y.k==='p'&&y.head===x.head),2);
+ add(V.filter(y=>ok(y)&&y.k===x.k&&y.t===x.t&&(x.k==='p'||y.v.includes(' ')===x.v.includes(' '))),n);add(V.filter(y=>ok(y)&&y.k===x.k),n);return out}
+/* the word to hide in an idiom: its last meaningful word */
+const STOP=new Set('a an the of in on it is to for up out with off my your his her their our me you him us them we he she i that be are was by at and or no not what do so from under'.split(' '));
+const innerOf=e=>(e.match(/\[([^\]]+)\]/)||[])[1]||'';
+function gapOf(p){const w=p.split(' ');for(let i=w.length-1;i>=0;i--){const c=w[i].replace(/[^A-Za-z0-9'-]/g,'');if(c&&!STOP.has(c.toLowerCase()))return i===0&&/^[A-Z][a-z]/.test(c)?c.toLowerCase():c}return p}
+const gapHTML=(e,g)=>{const p=innerOf(e),i=p.toLowerCase().lastIndexOf(g.toLowerCase());return esc(e.slice(0,e.indexOf('[')))+`<b class="hv">${esc(p.slice(0,i))}</b><span class="blank">?</span><b class="hv">${esc(p.slice(i+g.length))}</b>`+esc(e.slice(e.indexOf(']')+1))};
+const firstLetters=f=>f.split(' ').map(w=>w[0]+'_'.repeat(Math.max(0,Math.min(w.length-1,9)))).join(' ');
+function startQuiz(items){const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz()}
+function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const k=Math.floor(Math.random()*x.ex.length),si=x.exSense[k];Q.k=k;Q.ex=x.ex[k];Q.sense=x.senses[si];Q.k2=shuffle(x.ex.map((e,j)=>j).filter(j=>j!==k&&x.exSense[j]===si))[0];
  if(Q.mode==='mean'){const ds=distract(x,3).map(y=>shuffle(y.senses)[0]);Q.opts=shuffle([{t:Q.sense,ok:true},...ds.map(t=>({t,ok:false}))])}
  if(Q.mode==='verb')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.v,ok:y===x}));
- if(Q.mode==='part'){const n=x.pform.split(' ').length,bad=new Set(V.filter(y=>y.head===x.head).map(y=>y.pform));let c=shuffle(PARTS.filter(p=>p.split(' ').length===n&&!bad.has(p))).slice(0,3);if(c.length<3)c=c.concat(shuffle(PARTS.filter(p=>!bad.has(p)&&!c.includes(p))).slice(0,3-c.length));Q.opts=shuffle([x.pform,...c]).map(t=>({t,ok:t===x.pform}))}}
-function renderQuiz(){const el=$('#v-quiz');
- if(!Q){const pool=qPool();el.innerHTML=`<p class="lab">Choose a mode</p><div class="modes">${MODES.map(m=>{const off=m.k==='use'&&!smp;return `<button class="mode" data-act="mode" data-k="${m.k}" aria-pressed="${qMode===m.k}" ${off?'disabled':''}><b>${m.n}</b><span>${off?'Needs Claude, available when opened in the Claude app':m.d}</span></button>`}).join('')}</div>
- <p class="lab">Which verbs</p><div class="chips">${[['smart','Smart mix'],['weak','Hard and missed'],['all','Any word']].map(([k,n])=>`<button class="chip" data-act="set" data-k="${k}" aria-pressed="${qSet===k}">${n}</button>`).join('')}</div><p class="lab">${qSet==='smart'?'Picks words you learned recently, pressed Hard on, missed, or are about to forget. Mastered words come up less, known words rarely.':qSet==='weak'?'Only words you pressed Hard or Again on, or got wrong.':'Random words from the whole deck, including ones you haven\'t studied.'}</p>
- <button class="btn pri" style="width:100%" data-act="start" ${pool.length?'':'disabled'}>${pool.length?`Start ${Math.min(10,pool.length)} questions`:qSet==='weak'?'No hard words yet':'No verbs in this set yet'}</button>`;return}
- if(Q.i>=Q.items.length){const t=Q.items.length;el.innerHTML=`<div class="card plain"><p class="lab">${MODES.find(m=>m.k===Q.mode).n} round</p><div class="res">${Q.score}/${t}</div><p class="lab">${Q.score===t?'Perfect round.':Q.score>=t*.7?'Solid. Missed words come back in reviews soon and lose their known mark.':'Keep going. Missed words come back in reviews soon until they stick.'}</p>${Q.miss.length?`<ul class="miss">${Q.miss.map(x=>`<li>${tiles(x)}<span>${esc(x.m)}</span></li>`).join('')}</ul>`:''}</div>
- <div class="row">${Q.miss.length?'<button class="btn pri" data-act="retry">Retry missed</button>':''}<button class="btn" data-act="again">New round</button><button class="btn" data-act="modes">Change mode</button></div>`;return}
- const x=Q.items[Q.i],t=Q.items.length;let body='';
- const head=`<div class="qhead"><span>Question ${Q.i+1} of ${t}</span><span>Score ${Q.score}</span></div><div class="qbar"><i style="width:${Q.i/t*100}%"></i></div>`;
- const opts=()=>`<div class="opts">${Q.opts.map((o,i)=>{const c=Q.ans===null?'':o.ok?'ok':Q.ans===i?'no':'';return `<button class="opt ${c}" data-act="opt" data-i="${i}" ${Q.ans!==null?'aria-disabled="true"':''}><kbd>${i+1}</kbd><span>${esc(o.t)}</span></button>`}).join('')}</div>`;
- if(Q.mode==='mean')body=`<p class="lab">What does it mean in this sentence?</p><div class="big" style="padding:10px 0 12px">${tiles(x)}</div><p class="prompt" style="font-size:18px;font-weight:500">${exHTML(Q.ex)}</p>${opts()}`;
- if(Q.mode==='verb')body=`<p class="lab">Which phrasal verb means</p><p class="prompt">${esc(Q.sense)}</p>${opts()}`;
- if(Q.mode==='part')body=`<p class="lab">Pick the missing particle</p><p class="prompt">${exHTML(Q.ex,'part')}</p><p class="lab">Meaning here: ${esc(Q.sense)}</p>${opts()}`;
- if(Q.mode==='type')body=`<p class="lab">Type the phrasal verb in the right form</p><p class="prompt">${exHTML(Q.ex,'type')}</p><p class="lab">Meaning here: ${esc(Q.sense)}</p><form data-form="type"><input type="text" id="ti" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. ran into" value="${esc(Q.typed)}" ${Q.ans!==null?'disabled':''}>${Q.ans===null?'<div class="row"><button class="btn" type="button" data-act="skip">Show answer</button><button class="btn pri" type="submit">Check</button></div>':''}</form>`;
- if(Q.mode==='use')body=`<p class="lab">Write your own sentence with</p><div class="big" style="padding:10px 0 12px">${tiles(x)}</div><p class="lab" style="text-align:center">${x.senses.length>1?'Any of its meanings: ':''}${esc(x.senses.join('; '))}</p><form data-form="use"><textarea id="ui" placeholder="Make it about your own life, that's how it sticks" ${Q.ans!==null||(Q.fb&&Q.fb.loading)?'disabled':''}>${esc(Q.typed)}</textarea>${Q.ans===null?`<div class="row"><button class="btn" type="button" data-act="skip">Skip</button><button class="btn pri" type="submit" ${Q.fb&&Q.fb.loading?'disabled':''}>${Q.fb&&Q.fb.loading?'Claude is reading...':'Check with Claude'}</button></div>`:''}</form>`;
- let fb='';
- if(Q.ans!==null){if(Q.mode==='use'&&Q.fb&&Q.fb.verdict){const v=Q.fb.verdict;fb=`<div class="fb ${v==='wrong'?'no':'ok'}"><strong>${v==='correct'?'Natural and correct':v==='almost'?'Almost there':v==='skip'?'Skipped':'Not quite'}</strong>${Q.fb.feedback?`<p style="margin:0 0 6px">${esc(Q.fb.feedback)}</p>`:''}${Q.fb.better?`<p style="margin:0"><b>Try:</b> ${esc(Q.fb.better)}</p>`:''}<p class="lab" style="margin:8px 0 0">Example: ${exHTML(Q.ex)}</p></div>`}
-  else{const ok=Q.mode==='type'?Q.fb&&Q.fb.ok:Q.opts&&Q.opts[Q.ans]&&Q.opts[Q.ans].ok;fb=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'Correct':'Not quite'}</strong>${Q.fb&&Q.fb.note?`<p style="margin:0 0 6px">${esc(Q.fb.note)}</p>`:''}<p style="margin:0">${exHTML(Q.ex)}</p>${Q.ex2?`<p style="margin:4px 0 0">${exHTML(Q.ex2)}</p>`:''}<p class="lab" style="margin:6px 0 0"><b>${esc(x.v)}</b> ${esc(x.ipa)}: ${esc(Q.sense)}${x.senses.length>1?`<br>Other meanings: ${esc(x.senses.filter(s=>s!==Q.sense).join('; '))}`:''}</p>${pron(x)}</div>`}
-  fb+=`<div class="row"><button class="btn pri" data-act="next">${Q.i+1<t?'Next':'See results'}</button></div>`}
- else if(Q.fb&&Q.fb.err)fb=`<div class="fb no"><strong>Couldn't check</strong><p style="margin:0">${esc(Q.fb.err)}</p></div>`;
- el.innerHTML=head+`<div class="card plain">${body}${fb}</div><div class="row"><button class="link" data-act="modes">Quit round</button></div>`;
- if(Q.ans!==null){const n=el.querySelector('[data-act=next]');n&&n.focus({preventScroll:true})}}
+ if(Q.mode==='part'){if(x.k==='i'){const g=Q.gap=gapOf(innerOf(Q.ex)),seen=new Set([g.toLowerCase()]),c=[];const same=y=>y.k==='i'&&y!==x&&!similar(x,y)&&y.v.includes(' ')===x.v.includes(' ');
+   for(const y of shuffle(V.filter(y=>same(y)&&y.t===x.t)).concat(shuffle(V.filter(same)))){const t=gapOf(y.v);if(c.length===3)break;if(!seen.has(t.toLowerCase())){seen.add(t.toLowerCase());c.push(t)}}
+   Q.opts=shuffle([g,...c]).map(t=>({t,ok:t===g}))}
+  else{const n=x.pform.split(' ').length,bad=new Set(V.filter(y=>y.k==='p'&&y.head===x.head).map(y=>y.pform));let c=shuffle(PARTS.filter(p=>p.split(' ').length===n&&!bad.has(p))).slice(0,3);if(c.length<3)c=c.concat(shuffle(PARTS.filter(p=>!bad.has(p)&&!c.includes(p))).slice(0,3-c.length));Q.opts=shuffle([x.pform,...c]).map(t=>({t,ok:t===x.pform}))}}}
+function renderQuiz(){renderQuiz0();setFocus()}
+function renderQuiz0(){const el=$('#v-quiz');
+ if(!Q){const pool=qPool(),n=Math.min(10,pool.length);el.innerHTML=`<p class="flab" style="margin-top:0">How</p><div class="modes">${MODES.map(m=>{const off=m.k==='use'&&!smp;return `<button class="mode" data-act="mode" data-k="${m.k}" aria-pressed="${qMode===m.k}" ${off?'disabled':''}><b>${m.n}</b><span>${m.d}</span></button>`}).join('')}</div>
+ <p class="flab">Which words</p>${seg('set',[['smart','Smart mix'],['weak','Hard and missed'],['all','Any word']],qSet,'Which words')}<p class="lab">${qSet==='smart'?'Recent, hard, missed and nearly forgotten words.':qSet==='weak'?'Only words you pressed Hard or Again on, or got wrong.':'Random, including words you haven\'t studied.'}</p>
+ ${filters()}
+ <button class="btn pri" style="width:100%;min-height:56px;margin-top:8px" data-act="start" ${n?'':'disabled'}>${n?`Start ${n} question${n===1?'':'s'}`:qSet==='weak'?'No hard words here yet':'Nothing here yet'}</button>`;return}
+ const t=Q.items.length;
+ if(Q.i>=t){el.innerHTML=`<div class="fs"><div class="fbar"><button class="xbtn" data-act="modes" aria-label="Close">${ICO.x}</button><div class="fprog"><i style="width:100%"></i></div></div>
+ <div class="fbody"><div class="fpad"><div class="res">${Q.score}/${t}</div><p class="qlab" style="font-size:15px">${Q.score===t?'Perfect round.':`${Q.score>=t*.7?'Solid.':'Keep going.'} The words you missed come back in reviews soon.`}</p>${Q.miss.length?`<ul class="miss">${Q.miss.map(x=>`<li>${tiles(x)}<span>${esc(x.senses[0])}</span></li>`).join('')}</ul>`:''}</div></div>
+ <div class="fact"><div class="pills"><button class="pill" data-act="quiz-home">Done</button><button class="pill" data-act="modes">Change quiz</button></div><div class="acts">${Q.miss.length?'<button class="btn" data-act="retry">Retry missed</button>':''}<button class="btn pri" data-act="again">New round</button></div></div></div>`;return}
+ const x=Q.items[Q.i],done=Q.ans!==null;let body='';
+ const opts=()=>`<div class="opts ${done?'answered':''}">${Q.opts.map((o,i)=>{const c=!done?'':o.ok?'ok':Q.ans===i?'no':'';return `<button class="opt ${c}" data-act="opt" data-i="${i}" ${done?'aria-disabled="true"':''}><span>${esc(o.t)}</span></button>`}).join('')}</div>`;
+ const clip='a/v'+x.i+'e'+Q.k+'.m4a',full=()=>exb(Q.ex,clip);
+ if(Q.mode==='mean')body=`<p class="qlab">What does it mean here?</p><div class="qhd">${tiles(x)}</div><div class="prompt s">${full()}</div>${opts()}`;
+ if(Q.mode==='verb')body=`<p class="qlab">Which ${x.k==='i'?'phrase':'phrasal verb'} means</p><p class="prompt">${esc(Q.sense)}</p>${opts()}`;
+ if(Q.mode==='part')body=`<p class="qlab">Pick the missing word${x.k==='p'&&x.pform.includes(' ')?'s':''}. Meaning: ${esc(Q.sense)}</p><div class="prompt">${done?full():x.k==='i'?gapHTML(Q.ex,Q.gap):exHTML(Q.ex,'part')}</div>${opts()}`;
+ if(Q.mode==='type')body=`<p class="qlab">Type the missing ${x.k==='i'?'phrase':'phrasal verb'}. Meaning: ${esc(Q.sense)}</p><div class="prompt">${done?full():exHTML(Q.ex,'type')}</div>${done?'':`${x.k==='i'?`<p class="hintl">${esc(firstLetters(innerOf(Q.ex)))}</p>`:''}<form data-form="type" id="tf"><input type="text" id="ti" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="${x.k==='i'?'the whole phrase':'e.g. ran into'}" value="${esc(Q.typed)}"></form>`}`;
+ if(Q.mode==='use')body=`<p class="qlab">Write your own sentence with</p><div class="qhd">${tiles(x)}</div><p class="qlab">${esc(x.senses.join('; '))}</p><form data-form="use" id="tf"><textarea id="ui" placeholder="Make it about your own life" ${done||(Q.fb&&Q.fb.loading)?'disabled':''}>${esc(Q.typed)}</textarea></form>`;
+ let fb='';const ghost=!done&&!!Q.opts;
+ if(done||ghost){const other=x.senses.filter(s=>s!==Q.sense),ex2=Q.k2!=null?exb(x.ex[Q.k2],'a/v'+x.i+'e'+Q.k2+'.m4a'):'';
+  if(Q.mode==='use'&&Q.fb&&Q.fb.verdict){const v=Q.fb.verdict;fb=`<div class="fb ${v==='wrong'?'no':'ok'}"><strong>${v==='correct'?'Natural and correct':v==='almost'?'Almost there':v==='skip'?'Skipped':'Not quite'}</strong>${Q.fb.feedback?`<p>${esc(Q.fb.feedback)}</p>`:''}${Q.fb.better?`<p><b>Try:</b> ${esc(Q.fb.better)}</p>`:''}${full()}</div>`}
+  else{const ok=Q.mode==='type'?Q.fb&&Q.fb.ok:Q.opts&&Q.opts[Q.ans]&&Q.opts[Q.ans].ok;fb=`<div class="fb ${ghost?'ghost':ok?'ok':'no'}" ${ghost?'aria-hidden="true"':'role="status"'}><div class="fbh"><strong>${ok?'Correct':'Not quite'}</strong><span class="ipa" style="font-size:.95em">${esc(x.ipa)}</span>${sayBtn(x.v,'Hear "'+x.v+'"','big','a/v'+x.i+'.m4a')}</div>${Q.fb&&Q.fb.note?`<p>${esc(Q.fb.note)}</p>`:''}<p><b>${esc(x.v)}</b>: ${esc(Q.sense)}</p>${Q.mode==='verb'?full():''}${ex2}${other.length?`<p class="qlab" style="margin:.3em 0 0">Also: ${esc(other.join('; '))}</p>`:''}</div>`}}
+ else if(Q.fb&&Q.fb.err)fb=`<div class="fb no"><strong>Couldn't check</strong><p>${esc(Q.fb.err)}</p></div>`;
+ const load=Q.fb&&Q.fb.loading;
+ const acts=done||ghost?`<button class="btn pri" data-act="next">${Q.i+1<t?'Next':'See results'}</button>`:Q.mode==='type'?'<button class="btn" data-act="skip">Show answer</button><button class="btn pri" type="submit" form="tf">Check</button>':Q.mode==='use'?`<button class="btn" data-act="skip">Skip</button><button class="btn pri" type="submit" form="tf" ${load?'disabled':''}>${load?'Claude is reading...':'Check with Claude'}</button>`:'';
+ el.innerHTML=`<div class="fs"><div class="fbar"><button class="xbtn" data-act="modes" aria-label="Quit round">${ICO.x}</button><div class="fprog"><i style="width:${(Q.i+(done?1:0))/t*100}%"></i></div><span>${Q.i+1} of ${t}</span></div>
+ <div class="fbody"><div class="fpad ${Q.opts||(done&&Q.mode==='type')?'q':''}">${body}${fb}</div></div><div class="fact ${ghost?'ghost':''}"><div class="acts">${acts}</div></div></div>`;
+ if(!done&&Q.mode==='type'){const i=$('#ti');i&&i.focus({preventScroll:true})}}
 function answer(ok,soft){if(ok)Q.score++;else Q.miss.push(Q.items[Q.i]);quizMark(Q.items[Q.i].id,ok,soft)}
 function pick(i){if(!Q||Q.ans!==null||!Q.opts||!Q.opts[i])return;Q.ans=i;answer(Q.opts[i].ok);renderQuiz()}
-function checkType(){const x=Q.items[Q.i],v=norm($('#ti').value);Q.typed=$('#ti').value;if(!v)return;const f=exForm(Q.ex),ok=v===norm(f),base=v===norm(x.v);Q.ans='t';Q.fb={ok:ok||base,note:ok?'':base?`Right verb. In this sentence the form is "${f}".`:`You wrote "${Q.typed.trim()}". The answer is "${f}".`};answer(ok||base,!ok&&base);renderQuiz()}
+function checkType(){const x=Q.items[Q.i],v=norm($('#ti').value);Q.typed=$('#ti').value;if(!v)return;const f=exForm(Q.ex),ok=v===norm(f),base=v===norm(x.v);$('#ti').blur();Q.ans='t';Q.fb={ok:ok||base,note:ok?'':base?`Right phrase. In this sentence the form is "${f}".`:`You wrote "${Q.typed.trim()}". The answer is "${f}".`};answer(ok||base,!ok&&base);renderQuiz()}
 async function checkUse(){const x=Q.items[Q.i],txt=$('#ui').value.trim();Q.typed=txt;if(!txt||!smp)return;Q.fb={loading:true};renderQuiz();
  const prompt=`You are a friendly, precise English tutor. A student is practicing the phrasal verb "${x.v}" (meanings: ${x.senses.join('; ')}). Their sentence:\n"""${txt}"""\nJudge whether the phrasal verb is used correctly and naturally. Another real meaning of the same phrasal verb also counts as correct; say which meaning they used. Ignore tiny typos unless they change meaning, but mention grammar mistakes elsewhere in the sentence briefly.\nReply with ONLY a JSON object, no other text: {"verdict":"correct"|"almost"|"wrong","feedback":"one or two short sentences","better":"a corrected or more natural version of their sentence"}`;
  try{const r=await smp(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\{[\s\S]*\}/);const d=m?JSON.parse(m[0]):null;
@@ -1625,13 +2166,23 @@ async function checkUse(){const x=Q.items[Q.i],txt=$('#ui').value.trim();Q.typed
 function skipQ(){const x=Q.items[Q.i];if(Q.mode==='type'){Q.typed=$('#ti').value;Q.fb={ok:false,note:`The answer is "${exForm(Q.ex)}".`}}else Q.fb={verdict:'skip'};Q.ans='s';answer(false);renderQuiz()}
 
 /* ---------- Browse ---------- */
-let bq='',bs='all',bsort='az',openId=null;
-function renderBrowse(){const el=$('#v-browse');if(!el.dataset.init){el.innerHTML='<div class="search"><input id="bq" type="search" placeholder="Search verbs or meanings" autocomplete="off" aria-label="Search"></div><div class="chips" id="bst"></div><div class="chips sortrow" id="bsort"></div><p class="count" id="bcount"></p><ul class="list" id="blist"></ul>';el.dataset.init='1';$('#bq').addEventListener('input',e=>{bq=e.target.value;listBrowse()})}listBrowse()}
-function listBrowse(){$('#bst').innerHTML=[['all','All'],['new','New'],['learning','Learning'],['hard','Hard'],['mastered','Mastered'],['known','Known'],['skipped','Skipped']].map(([k,n])=>`<button class="chip" data-act="bst" data-k="${k}" aria-pressed="${bs===k}">${n}</button>`).join('');
- const q=norm(bq);const items=V.filter(x=>inDeck(x)&&(bs==='all'?!skipped(x.id):status(x.id)===bs)&&(!q||norm(x.v+' '+x.m).includes(q))).sort(bsort==='pop'?(a,b)=>b.pop-a.pop||a.v.localeCompare(b.v):bsort==='rare'?(a,b)=>a.pop-b.pop||a.v.localeCompare(b.v):bsort==='rise'?(a,b)=>(b.u?b.u.g:-1)-(a.u?a.u.g:-1):bsort==='fade'?(a,b)=>(a.u?a.u.r:9)-(b.u?b.u.r:9):(a,b)=>a.v.localeCompare(b.v));
- $('#bsort').innerHTML='<span class="lab" style="margin:0">Sort</span>'+[['az','A to Z'],['pop','Most common first'],['rare','Least common first'],['rise','Rising'],['fade','Fading']].map(([k,n])=>`<button class="chip" data-act="sort" data-k="${k}" aria-pressed="${bsort===k}">${n}</button>`).join('');
- $('#bcount').textContent=items.length+' verb'+(items.length===1?'':'s')+(bsort==='pop'||bsort==='rare'?'. Popularity is an estimate of how often each verb comes up in everyday English.':bsort==='rise'||bsort==='fade'?'. Trends come from Google Books, American English, 1950s to 2010s. Books got more informal over time, so most verbs rose.':'');
- $('#blist').innerHTML=items.length?items.map(x=>{const c=card(x.id),st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}">${tiles(x)}<span class="m">${esc(x.m)}</span>${spark(x)}<span class="dot ${st}" title="${st}"></span></button>${openId===x.id?`<div class="exp">${pron(x)}${senseList(x)}${useHTML(x)}<p class="lab">${TAG[x.t]} · ${popLabel(x.pop)} · ${st==='skipped'?'Skipped: hidden from Learn and Quiz':!c?'Not studied yet':`${st==='known'?'Marked as known':st}. Right ${c[2]}×, wrong ${c[3]}×${c[7]?`, hard ${c[7]}×`:''}. Chance you remember it now: ${Math.round(recall(c)*100)}%. Next review ${c[1]<=now()?'now':when(c[1])}.`}</p>${st==='skipped'?`<button class="link" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`${st==='known'?`<button class="link" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="link" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`} <button class="link" data-act="skip-browse" data-id="${esc(x.id)}">I don't need this word</button>`}</div>`:''}</li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search.</li>'}
+let bq='',bs='all',bsort='az',openId=null,BI=[];
+const sel=(id,opts,cur,label)=>`<select id="${id}" class="${cur!==opts[0][0]?'on':''}" aria-label="${label}">${opts.map(([k,n])=>`<option value="${k}" ${k===cur?'selected':''}>${n}</option>`).join('')}</select>`;
+function renderBrowse(){const el=$('#v-browse');if(!el.dataset.init){el.innerHTML='<div class="bhead"><div class="search"><input id="bq" type="search" placeholder="Search words or meanings" autocomplete="off" autocorrect="off" aria-label="Search"></div><div class="sels" id="bsel"></div></div><p class="count" id="bcount"></p><ul class="list" id="blist"></ul><div id="bsheet"></div>';el.dataset.init='1';$('#bq').addEventListener('input',e=>{bq=e.target.value;listBrowse()});
+  $('#bsel').addEventListener('change',e=>{const v=e.target.value;if(e.target.id==='sk'){kind=v;saveFilters()}else if(e.target.id==='sd'){deck=v;saveFilters()}else if(e.target.id==='ss')bs=v;else bsort=v;listBrowse();window.scrollTo({top:0,behavior:'instant'})})}listBrowse()}
+function listBrowse(){$('#bsel').innerHTML=sel('sk',[['all','Everything'],['p','Phrasal verbs'],['i','Idioms']],kind,'Type')+sel('sd',[['all','All styles'],['c','Everyday'],['s','Slang'],['w','Work']],deck,'Style')+sel('ss',[['all','Any progress'],['new','New'],['learning','Learning'],['hard','Hard'],['mastered','Mastered'],['known','Known'],['skipped','Skipped']],bs,'Progress')+sel('so',[['az','A to Z'],['pop','Most common first'],['rare','Least common first'],['rise','Rising in use'],['fade','Fading from use']],bsort,'Sort');
+ const q=norm(bq),az=(a,b)=>a.v.localeCompare(b.v);const items=V.filter(x=>inDeck(x)&&(bs==='all'?!skipped(x.id):status(x.id)===bs)&&(!q||norm(x.v+' '+x.m).includes(q))).sort(bsort==='pop'?(a,b)=>b.pop-a.pop||az(a,b):bsort==='rare'?(a,b)=>a.pop-b.pop||az(a,b):bsort==='rise'?(a,b)=>(b.u?b.u.g:-2)-(a.u?a.u.g:-2):bsort==='fade'?(a,b)=>(a.u?a.u.r:10)-(b.u?b.u.r:10):az);
+ BI=items.map(x=>x.id);
+ $('#bcount').textContent=items.length+' word'+(items.length===1?'':'s')+(bsort==='pop'||bsort==='rare'?'. How common each one is in speech is an estimate.':bsort==='rise'||bsort==='fade'?'. Trend in American books, 1950s to 2010s.':'');
+ $('#blist').innerHTML=items.length?items.map(x=>{const st=status(x.id);return `<li><button class="item" data-act="open" data-id="${esc(x.id)}">${tiles(x)}<span class="m">${esc(x.m)}</span>${spark(x)}<span class="dot ${st}" title="${st}"></span></button></li>`}).join(''):'<li class="lab">Nothing matches. Try a shorter search or other filters.</li>';
+ renderSheet()}
+/* one word, full screen, with arrows to move through the list */
+function renderSheet(){const h=$('#bsheet');if(!h)return;const x=openId&&V.find(y=>y.id===openId);if(!x){h.innerHTML='';setFocus();return}
+ const c=card(x.id),st=status(x.id),i=BI.indexOf(x.id);
+ const info=st==='skipped'?'Skipped':!c?'Not studied yet':`${st[0].toUpperCase()+st.slice(1)} · right ${c[2]}, wrong ${c[3]} · next ${c[1]<=now()?'now':when(c[1])}`;
+ h.innerHTML=`<div class="fs"><div class="fbar"><button class="xbtn" data-act="close-sheet" aria-label="Close">${ICO.x}</button><span style="flex:1;text-align:center">${i>=0?`${i+1} of ${BI.length}`:''}</span><button class="xbtn" style="margin:0" data-act="sheet-go" data-d="-1" aria-label="Previous word" ${i>0?'':'disabled'}>${ICO.l}</button><button class="xbtn" style="margin:0 -10px 0 0" data-act="sheet-go" data-d="1" aria-label="Next word" ${i>=0&&i<BI.length-1?'':'disabled'}>${ICO.r}</button></div>
+ <div class="fbody" data-max="20"><div class="fpad">${metaRow(x,info)}${cardBack(x)}</div></div>
+ <div class="fact"><div class="acts">${st==='skipped'?`<button class="btn pri" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`<button class="btn" data-act="skip-browse" data-id="${esc(x.id)}">Don't need it</button>${st==='known'?`<button class="btn" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="btn" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`}`}</div></div></div>`;setFocus()}
 
 /* ---------- Stats ---------- */
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -1652,7 +2203,7 @@ function renderStats(){const el=$('#v-stats'),s=streaks(),c=counts(),A=N-Object.
  const fm=Math.max(5,...due);due.forEach((n,i)=>{fc+=`<div title="${n} due"><i style="height:${n/fm*100}%"></i></div>`;const dd=new Date();dd.setDate(dd.getDate()+i);fl+=`<span>${i===0?'Today':i===1?'Tmrw':DN[(dd.getDay()+6)%7]} · ${n}</span>`});
  // word progress
  const parts=[[c.m-c.kn,'Mastered','var(--ok)'],[c.kn,'Known','color-mix(in srgb,var(--ok) 55%,var(--bg))'],[c.l-c.hd,'Learning','var(--vt)'],[c.hd,'Hard','var(--bad)'],[A-c.started,'Not started','var(--line)']];
- const decks=['c','s','w'].map(t=>{const all=V.filter(x=>x.t===t&&active(x)),m=all.filter(x=>{const cc=card(x.id);return cc&&(cc[9]||cc[4]>=21)}).length,st=all.filter(x=>card(x.id)).length;return `<div class="sbox"><b>${m}<span style="font:500 15px Inter"> / ${all.length}</span></b><span>${TAG[t]} mastered · ${st} started</span></div>`}).join('');
+ const decks=[['p',y=>y.k==='p','Phrasal verbs'],['i',y=>y.k==='i','Idioms'],...['c','s','w'].map(t=>[t,y=>y.t===t,TAG[t]])].map(([t,f,nm])=>{const all=V.filter(x=>f(x)&&active(x)),m=all.filter(x=>{const cc=card(x.id);return cc&&(cc[9]||cc[4]>=21)}).length,st=all.filter(x=>card(x.id)).length;return `<div class="sbox"><b>${m}<span style="font:500 15px Inter"> / ${all.length}</span></b><span>${nm} mastered · ${st} started</span></div>`}).join('');
  const hard=V.filter(x=>active(x)&&card(x.id)&&!card(x.id)[9]&&(card(x.id)[8]+card(x.id)[7]>0)).map(x=>[x,card(x.id)]).sort((a,b)=>(b[1][8]*2+b[1][7]+b[1][5])-(a[1][8]*2+a[1][7]+a[1][5])).slice(0,6);
  const ms=milestones(),nm=nextMilestone();
  const ringPct=Math.min(1,td[0]/GOAL);
@@ -1684,24 +2235,36 @@ async function saveAudio(){if(saving)return;saving=true;const btn=$('#audbtn'),n
 audioState();
 
 /* ---------- Shell ---------- */
-function setView(v){view=v;$('#decks').hidden=v==='stats';$('#goalline').style.display=v==='stats'?'none':'';for(const k of ['learn','quiz','browse','stats']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()}
+const saveFilters=()=>{try{localStorage.setItem('pv-filters',JSON.stringify({kind,deck}))}catch(e){}LQ=null;sess=false;doneN=0;stats()};
+function setView(v){view=v;if(v!=='browse')openId=null;const home=v==='learn';$('#top').hidden=!home;$('#goalline').style.display=home?'':'none';$('#settings').hidden=v!=='stats';document.body.classList.toggle('nohead',!home);
+ for(const k of ['learn','quiz','browse','stats']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+ if(v!=='quiz'&&Q){Q=null;$('#v-quiz').innerHTML=''}if(v!=='learn'){sess=false;$('#v-learn').innerHTML=''}if(v!=='browse'&&$('#bsheet'))$('#bsheet').innerHTML='';render();setFocus();window.scrollTo({top:0,behavior:'instant'})}
+/* keep study screens above the on-screen keyboard, and refit when sizes or fonts change */
+function vp(){const vv=window.visualViewport;if(!vv)return;const kb=window.innerHeight-vv.height>120&&!!document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+ const st=document.documentElement.style;st.setProperty('--vvh',vv.height+'px');st.setProperty('--vvt',vv.offsetTop+'px');document.body.classList.toggle('kb',kb);if(document.body.classList.contains('focus'))fitAll()}
+if(window.visualViewport){visualViewport.addEventListener('resize',vp);visualViewport.addEventListener('scroll',()=>{if(document.body.classList.contains('kb'))document.documentElement.style.setProperty('--vvt',visualViewport.offsetTop+'px')})}
+window.addEventListener('resize',fitAll);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
 function render(){if(view==='learn')renderLearn();if(view==='quiz')renderQuiz();if(view==='browse')renderBrowse();if(view==='stats')renderStats()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='tab')setView(b.dataset.v);
- else if(a==='deck'){deck=b.dataset.k;LQ=null;doneN=0;renderDecks();render()}
- else if(a==='flip'){if(b.classList.contains('card')&&flipped)return;flipped=!flipped;renderLearn()}
+ else if(a==='deck'){deck=b.dataset.k;saveFilters();render()}
+ else if(a==='kind'){kind=b.dataset.k;saveFilters();render()}
+ else if(a==='resume'){sess=true;renderLearn()}
+ else if(a==='exit'){sess=false;renderLearn();window.scrollTo({top:0,behavior:'instant'})}
+ else if(a==='quiz-home'){Q=null;setView('learn')}
+ else if(a==='close-sheet'){openId=null;listBrowse()}
+ else if(a==='sheet-go'){const i=BI.indexOf(openId)+ +b.dataset.d;if(BI[i]){openId=BI[i];renderSheet()}}
+ else if(a==='flip'){if(!flipped){flipped=true;renderLearn()}}
  else if(a==='say'){e.stopPropagation();play(b)}
  else if(a==='save-audio')saveAudio();
- else if(a==='gen')genEx(b.dataset.id);
- else if(a==='sort'){bsort=b.dataset.k;listBrowse()}
- else if(a==='grade')doGrade(+b.dataset.q);
+   else if(a==='grade')doGrade(+b.dataset.q);
  else if(a==='more'){buildLearn();renderLearn()}
  else if(a==='more-new'){buildLearn(true);renderLearn()}
- else if(a==='skip-review'){buildLearn(true);renderLearn();window.scrollTo({top:0,behavior:'instant'})}
+ else if(a==='skip-review'){buildLearn(true);renderLearn()}
  else if(a==='known-learn')doKnown();
  else if(a==='sugg-quiz'){qSet=b.dataset.k||'smart';Q=null;setView('quiz');startQuiz()}
  else if(a==='practice-hard'){qSet='weak';Q=null;setView('quiz');startQuiz()}
- else if(a==='undo-known'){if(UNDO&&UNDO.id===b.dataset.id){if(UNDO.old)S.p[UNDO.id]=UNDO.old;else delete S.p[UNDO.id];S.t=now();save();stats();const x=V.find(y=>y.id===UNDO.id);if(LQ&&x)LQ.unshift({x});doneN=Math.max(0,doneN-1);UNDO=null}$('#toast').hidden=true;render()}
+ else if(a==='undo-known'){if(UNDO&&UNDO.id===b.dataset.id){if(UNDO.old)S.p[UNDO.id]=UNDO.old;else delete S.p[UNDO.id];S.t=now();save();stats();const x=V.find(y=>y.id===UNDO.id);if(LQ&&x){LQ.unshift({x});sess=view==='learn'}doneN=Math.max(0,doneN-1);UNDO=null}$('#toast').hidden=true;render()}
  else if(a==='known-browse'){rate(b.dataset.id,3);LQ=null;listBrowse()}
  else if(a==='unknown-browse'){const c=card(b.dataset.id);if(c){c[9]=0;c[4]=Math.min(c[4],21);c[1]=now()+c[4]*DAY;S.p[b.dataset.id]=c;S.t=now();save();stats()}LQ=null;listBrowse()}
  else if(a==='mode'){qMode=b.dataset.k;renderQuiz()}
@@ -1710,12 +2273,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='retry')startQuiz(shuffle(Q.miss));
  else if(a==='modes'){Q=null;renderQuiz()}
  else if(a==='opt')pick(+b.dataset.i);
- else if(a==='next'){Q.i++;if(Q.i<Q.items.length)prepQ();renderQuiz();toQuiz()}
+ else if(a==='next'){Q.i++;if(Q.i<Q.items.length)prepQ();renderQuiz()}
  else if(a==='skip')skipQ();
- else if(a==='bst'){bs=b.dataset.k;listBrowse()}
- else if(a==='open'){openId=openId===b.dataset.id?null:b.dataset.id;listBrowse()}
+ else if(a==='open'){openId=b.dataset.id;const q=$('#bq');q&&q.blur();renderSheet()}
  else if(a==='skip-learn')doSkip();
- else if(a==='undo-skip'){const x=V.find(y=>y.id===b.dataset.id);setSkip(x.id,false);if(LQ)LQ.unshift({x});$('#toast').hidden=true;render()}
+ else if(a==='undo-skip'){const x=V.find(y=>y.id===b.dataset.id);setSkip(x.id,false);if(LQ){LQ.unshift({x});sess=view==='learn'}$('#toast').hidden=true;render()}
  else if(a==='skip-browse'){setSkip(b.dataset.id,true);LQ=null;listBrowse()}
  else if(a==='unskip'){setSkip(b.dataset.id,false);LQ=null;listBrowse()}
  else if(a==='copy'){const txt=JSON.stringify(S);const done=()=>note('Backup copied. Paste it into Notes or a message to yourself.');try{navigator.clipboard.writeText(txt).then(done,()=>showBox(txt))}catch(e){showBox(txt)}}
@@ -1725,10 +2287,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 function showBox(txt){$('#bkbox').hidden=false;const t=$('#bk');t.value=txt;$('#bkapply').hidden=!!txt;$('#bklab').textContent=txt?'Copy this text and keep it somewhere safe:':'Paste a backup here:';t.focus();if(txt)t.select()}
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;if(f==='type')checkType();if(f==='use')checkUse()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
- if(view==='learn'&&LQ&&LQ[0]){if(e.key===' '){e.preventDefault();flipped=!flipped;renderLearn()}else if(e.key==='4')doKnown();else if(flipped&&['1','2','3'].includes(e.key))doGrade(+e.key-1)}
+ if(view==='learn'&&sess&&LQ&&LQ[0]){if(e.key===' '){e.preventDefault();if(!flipped){flipped=true;renderLearn()}}else if(e.key==='4')doKnown();else if(flipped&&['1','2','3'].includes(e.key))doGrade(+e.key-1)}
  if(view==='quiz'&&Q&&Q.i<Q.items.length){if(Q.ans===null&&Q.opts&&['1','2','3','4'].includes(e.key))pick(+e.key-1)}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['learn','quiz','browse','stats'].includes(h)&&h!==view)setView(h)});
-renderDecks();stats();setView(['learn','quiz','browse','stats'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
+stats();setView(['learn','quiz','browse','stats'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
 
 (async()=>{if(!(window.claude&&window.claude.use)){return}
  claude.use('sample').then(s=>{smp=s;if(view==='quiz'&&!Q)renderQuiz()}).catch(()=>{});
