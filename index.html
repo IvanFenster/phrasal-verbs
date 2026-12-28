@@ -1502,27 +1502,38 @@ function buildLearn(onlyNew){const pool=V.filter(x=>inDeck(x)&&active(x));
  for(let i=0;i<sel.length;i++){q.push({x:sel[i]});if(i%2===1&&fi<fresh.length)q.push({x:fresh[fi++]})}
  while(fi<fresh.length)q.push({x:fresh[fi++]});
  LQ=q;SES={words:q.length,due:due.length};flipped=false;doneN=0}
-/* what to do next: review or learn new words. Only a suggestion: every choice stays available */
+/* what to do next: review, learn new words, or take a quiz. Only a suggestion: every choice stays.
+   Review when words are slipping, quiz when lots of words are fresh or hard (testing them in a new
+   format makes them stick), new words when reviews are fresh and the learning load is light. */
 function suggest(){const pool=V.filter(x=>inDeck(x)&&active(x)),due=pool.filter(x=>isDue(x.id)),left=pool.filter(x=>!S.p[x.id]).length,n=due.length;
- if(!left)return {pick:'review',why:''};if(!n)return {pick:'new',why:''};
- const rs=due.map(x=>recall(card(x.id))),avg=Math.round(rs.reduce((a,b)=>a+b,0)/n*100),urgent=rs.filter(r=>r<0.75).length,newToday=(S.h[dk(0)]||[])[2]||0;
- if(newToday>=25)return {pick:'review',why:`You started ${newToday} new words today. Reviewing now helps them stick. Too many new words in one day mostly get forgotten.`};
- if(urgent>=8)return {pick:'review',why:`${urgent} words are close to being forgotten. Reviewing them now saves relearning them later.`};
- if(avg<80)return {pick:'review',why:`Your due words are down to ${avg}% memory on average. A quick review brings them back.`};
+ const rs=due.map(x=>recall(card(x.id))),avg=n?Math.round(rs.reduce((a,b)=>a+b,0)/n*100):100,urgent=rs.filter(r=>r<0.75).length,newToday=(S.h[dk(0)]||[])[2]||0;
+ const st=pool.filter(x=>{const c=card(x.id);return c&&!c[9]}),young=st.filter(x=>card(x.id)[4]<3&&!isDue(x.id)).length,hard=st.filter(x=>isHard(card(x.id))).length;
+ const pl=(k,w)=>k+' '+w+(k===1?'':'s');
+ if(urgent>=8)return {pick:'review',why:`${pl(urgent,'word')} ${urgent===1?'is':'are'} close to being forgotten. Reviewing now saves relearning them later.`};
+ if(n&&avg<80)return {pick:'review',why:`Your due words are down to ${avg}% memory on average. A quick review brings them back.`};
  if(n>60)return {pick:'review',why:`${n} reviews are waiting. Clear some first so the pile stops growing.`};
- return {pick:'new',why:`Your ${n} due review${n===1?' is':'s are'} still ${avg}% fresh on average, so ${n===1?'it':'they'} can wait. Good time to learn new words.`}}
+ if(newToday>=20&&young>=8)return {pick:'quiz',set:'smart',why:`You started ${pl(newToday,'new word')} today. A quiz tests them in a different way, which makes them stick better than more flashcards or more new words.`};
+ if(hard>=15&&(!left||doneN>=10||newToday>=10))return {pick:'quiz',set:'weak',why:`You have ${pl(hard,'hard word')}. A quiz on just those is the fastest way to fix them.`};
+ if(young>=40)return {pick:'quiz',set:'smart',why:`${pl(young,'word')} from the last few days ${young===1?'is':'are'} still fresh. Test them in a quiz before adding more.`};
+ if(left&&newToday<20)return {pick:'new',why:n?`Your ${pl(n,'due review')} ${n===1?'is':'are'} still ${avg}% fresh on average, so ${n===1?'it':'they'} can wait. Good time to learn new words.`:`Nothing is due right now, so it's a good time to learn new words.`};
+ if(n)return {pick:'review',why:`You've added plenty of new words today. Reviewing helps them settle.`};
+ if(st.length)return {pick:'quiz',set:hard>=5?'weak':'smart',why:hard>=5?`Nothing is due. A quiz on your ${pl(hard,'hard word')} is the best use of time now.`:`Nothing is due. A quick quiz keeps your words fresh.`};
+ return {pick:'new',why:''}}
 function requeue(x,gap,tag){LQ.splice(Math.min(gap,LQ.length),0,{x,rep:tag})}
 function renderLearn(){if(!LQ)buildLearn();const el=$('#v-learn'),it=LQ[0];
  if(!it){const pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
   const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0];
   el.innerHTML=`<div class="card done"><h2>${doneN?'Session done. Nice work.':'All caught up.'}</h2><p class="lab">${doneN?`You went through ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}. `:''}${dueN?`${Math.min(CAP,dueN)} more review${Math.min(CAP,dueN)===1?' is':'s are'} ready.`:next?`Next review ${when(next)}. `:''}${!dueN?`${left} new verb${left===1?'':'s'} left in this deck.`:''}</p></div>
-  ${(()=>{const s=streaks(),td=(S.h[dk(0)]||[0])[0],m=nextMilestone();return `<div class="card plain" style="margin-top:10px"><p style="margin:0"><b>Today:</b> ${td} answer${td===1?'':'s'}${td>=GOAL?' · goal done':` · ${GOAL-td} to today's goal`} · ${s.cur}-day streak${s.cur&&s.cur===s.best&&s.cur>1?' (your best)':''}</p>${m?`<div class="nextms">Next milestone: <b>${esc(m.name)}</b> (${m.v} of ${m.n})<div class="mini"><i style="width:${Math.min(100,m.f*100)}%"></i></div></div>`:''}</div>`})()}
-  ${(()=>{const sg=suggest();return dueN&&left&&sg.why?`<p class="sugg"><b>Suggested: ${sg.pick==='new'?'learn new words':'review'}.</b> ${esc(sg.why)}</p>`:''})()}
-  <div class="row">${(()=>{const sg=suggest(),rv=`<button class="btn ${sg.pick==='review'?'pri':''}" data-act="more">Review next ${Math.min(CAP,dueN)}</button>`,nw=`<button class="btn ${sg.pick==='new'?'pri':''}" data-act="more-new">${dueN?'Learn new words':'Learn 10 new'}</button>`;return dueN?(left?(sg.pick==='new'?nw+rv:rv+nw):rv.replace('class="btn "','class="btn pri"')):left?nw:''})()}<button class="btn" data-act="tab" data-v="quiz">Take a quiz</button></div>`;return}
+  ${(()=>{const sg=suggest(),qn=sg.pick==='quiz'?(sg.set==='weak'?'Quiz my hard words':'Take a quiz'):'Take a quiz',
+   rv=dueN?`<button class="btn ${sg.pick==='review'?'pri':''}" data-act="more">Review next ${Math.min(CAP,dueN)}</button>`:'',
+   nw=left?`<button class="btn ${sg.pick==='new'?'pri':''}" data-act="more-new">${dueN?'Learn new words':'Learn 10 new'}</button>`:'',
+   qz=`<button class="btn ${sg.pick==='quiz'?'pri':''}" data-act="sugg-quiz" data-k="${sg.pick==='quiz'?sg.set:'smart'}">${qn}</button>`,
+   order=sg.pick==='quiz'?[qz,rv,nw]:sg.pick==='new'?[nw,rv,qz]:[rv,nw,qz];
+   return `${sg.why?`<p class="sugg"><b>Suggested: ${sg.pick==='new'?'learn new words':sg.pick==='quiz'?(sg.set==='weak'?'quiz your hard words':'take a quiz'):'review'}.</b> ${esc(sg.why)}</p>`:''}<div class="row">${order.join('')}</div>`})()}
+  ${(()=>{const s=streaks(),td=(S.h[dk(0)]||[0])[0],m=nextMilestone();return `<div class="card plain" style="margin-top:10px"><p style="margin:0"><b>Today:</b> ${td} answer${td===1?'':'s'}${td>=GOAL?' · goal done':` · ${GOAL-td} to today's goal`} · ${s.cur}-day streak${s.cur&&s.cur===s.best&&s.cur>1?' (your best)':''}</p>${m?`<div class="nextms">Next milestone: <b>${esc(m.name)}</b> (${m.v} of ${m.n})<div class="mini"><i style="width:${Math.min(100,m.f*100)}%"></i></div></div>`:''}</div>`})()}`;return}
  const x=it.x,c=card(x.id),distinct=new Set(LQ.filter(i=>!i.rep).map(i=>i.x.id)).size;
  const kind=it.rep?'Again, until it sticks':!c?'New':c[9]?'Check: marked as known':isHard(c)?'Review · hard':'Review';
- const sg0=LQ.some(i=>S.p[i.x.id]&&!i.rep)?suggest():null;
- el.innerHTML=`${sg0&&sg0.pick==='new'&&sg0.why?`<div class="sugg" style="margin:0 0 10px"><b>Suggested: learn new words.</b> ${esc(sg0.why)}<div><button class="link" data-act="skip-review" style="min-height:36px;padding:4px 0 0">Learn new words now</button></div></div>`:''}<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
+ el.innerHTML=`<div class="card" data-act="flip" role="button" tabindex="0" aria-label="Flip card">
  <div class="meta"><span class="tag t-${x.t}">${TAG[x.t]}</span><span>${kind}</span><span class="grow"></span><span>${distinct} left</span></div>
  <div class="big">${tiles(x)}</div>
  ${pron(x,'center')}
@@ -1688,6 +1699,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='more-new'){buildLearn(true);renderLearn()}
  else if(a==='skip-review'){buildLearn(true);renderLearn();window.scrollTo({top:0,behavior:'instant'})}
  else if(a==='known-learn')doKnown();
+ else if(a==='sugg-quiz'){qSet=b.dataset.k||'smart';Q=null;setView('quiz');startQuiz()}
  else if(a==='practice-hard'){qSet='weak';Q=null;setView('quiz');startQuiz()}
  else if(a==='undo-known'){if(UNDO&&UNDO.id===b.dataset.id){if(UNDO.old)S.p[UNDO.id]=UNDO.old;else delete S.p[UNDO.id];S.t=now();save();stats();const x=V.find(y=>y.id===UNDO.id);if(LQ&&x)LQ.unshift({x});doneN=Math.max(0,doneN-1);UNDO=null}$('#toast').hidden=true;render()}
  else if(a==='known-browse'){rate(b.dataset.id,3);LQ=null;listBrowse()}
