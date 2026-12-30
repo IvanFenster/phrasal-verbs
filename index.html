@@ -276,7 +276,18 @@ body.focus .toast{bottom:auto;top:calc(var(--sat) + 4px);left:56px;transform:non
 .rlist{list-style:none;margin:10px 0 0;padding:0}.rlist li{border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;min-height:44px;font-size:15px}.rlist li>button:not(.link){flex:1;display:flex;align-items:center;gap:10px;min-height:46px;padding:0;border:0;background:none;color:var(--ink);font:500 15px Inter,sans-serif;text-align:start;cursor:pointer}.rlist li>button>span{flex:1}.rlist small{color:var(--mute);font-size:13px}.rlist li>.link{text-align:start}
 .modes .mode{min-height:70px;padding:9px 12px}
 .fs .tight .tl{display:none}
+.vb{color:var(--mute);font-weight:500;font-size:.9em;white-space:nowrap}.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 .7em}.chips2 span{padding:.25em .6em;border-radius:9px;border:1.5px dashed var(--line);font-size:.95em}
+.fs #tf textarea{min-height:0;font-size:17px;padding:11px 14px;width:100%;resize:none}
+.five{list-style:none;margin:.4em 0 0;padding:0;display:flex;flex-direction:column}.five li{display:flex;align-items:center;gap:10px;padding:.65em 0;border-bottom:1px solid var(--line)}.five li:last-child{border:0}.fw{flex:1;min-width:0;text-align:start;border:0;background:none;color:var(--ink);font:inherit;padding:0;cursor:pointer}.fw b{display:block;font-size:1.02em}.fw small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:.78em;line-height:1.3}
+.pips{flex:none;display:flex;gap:4px}.pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--mute)}.pips i.on{background:var(--ok);border-color:var(--ok)}.fbtn{flex:none;width:86px;text-align:center}.fbtn .btn{width:100%;min-height:40px;padding:0 6px;margin:0;font-size:14px}.fbtn .link{min-height:30px;font-size:13px;padding:2px 8px;color:var(--mute)}
+.tabbar button{font-size:11.5px;padding:0}
+.go small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.go span{min-width:0}
 .fs .fpad.q .opts{gap:.42em}.fs .fpad.q .opt{min-height:2.85em}
+
+/* home fits one screen with the extra row */
+#v-learn .go{min-height:54px;padding:6px 16px;margin-bottom:7px}#v-learn .flab{margin:10px 0 5px}#v-learn .seg{margin-bottom:6px}#v-learn .seg button{min-height:38px}#v-learn .sugg{padding:9px 14px;font-size:14.5px;line-height:1.36}
+.top{padding:calc(var(--sat) + 8px) 0 11px}.top h1{font-size:24px}.top .stats{margin-top:9px}.bar{margin:9px 0 3px}
+#v-gram .sec{margin-top:24px}
 </style>
 </head>
 <body>
@@ -298,16 +309,17 @@ body.focus .toast{bottom:auto;top:calc(var(--sat) + 4px);left:56px;transform:non
  <section id="v-learn"></section>
  <section id="v-quiz" hidden></section>
  <section id="v-browse" hidden></section>
+ <section id="v-gram" hidden></section>
  <section id="v-stats" hidden></section>
  <div id="gsheet"></div>
  <div id="settings" hidden>
  <p class="note" id="sync">Progress saves on this phone. Copy a backup now and then to keep it safe.</p>
  <p class="note" id="audnote" hidden style="margin-top:8px"></p>
- <div class="bkrow"><button class="link" data-act="save-audio" id="audbtn" hidden>Save audio for offline (32 MB)</button><button class="link" data-act="copy">Copy backup</button><button class="link" data-act="restore">Restore from backup</button></div>
+ <div class="bkrow"><button class="link" data-act="save-audio" id="audbtn" hidden>Save audio for offline (35 MB)</button><button class="link" data-act="copy">Copy backup</button><button class="link" data-act="restore">Restore from backup</button></div>
  <div id="bkbox" hidden><p class="lab" id="bklab"></p><textarea id="bk" spellcheck="false" aria-label="Backup text"></textarea><div class="row"><button class="btn" data-act="restore-close">Close</button><button class="btn pri" id="bkapply" data-act="apply">Restore</button></div></div>
  </div>
 </main>
-<nav class="tabbar" role="tablist" aria-label="Sections"><div class="wrap"><button role="tab" data-act="tab" data-v="learn" id="tab-learn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="13" height="14" rx="2.5"/><path d="M8 3h9.500a2.500 2.500 0 0 1 2.500 2.500V16"/></svg>Learn</button><button role="tab" data-act="tab" data-v="quiz" id="tab-quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.300 12.300l2.600 2.600 5-5.300"/></svg>Quiz</button><button role="tab" data-act="tab" data-v="browse" id="tab-browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Browse</button><button role="tab" data-act="tab" data-v="stats" id="tab-stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Stats</button></div></nav>
+<nav class="tabbar" role="tablist" aria-label="Sections"><div class="wrap"><button role="tab" data-act="tab" data-v="learn" id="tab-learn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="13" height="14" rx="2.5"/><path d="M8 3h9.500a2.500 2.500 0 0 1 2.500 2.500V16"/></svg>Learn</button><button role="tab" data-act="tab" data-v="quiz" id="tab-quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.300 12.300l2.600 2.600 5-5.300"/></svg>Quiz</button><button role="tab" data-act="tab" data-v="gram" id="tab-gram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l5-13 5 13M5.800 14.500h6.400"/><path d="M16 18.500l2 2 3.500-4"/></svg>Grammar</button><button role="tab" data-act="tab" data-v="browse" id="tab-browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Browse</button><button role="tab" data-act="tab" data-v="stats" id="tab-stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Stats</button></div></nav>
 <div class="toast" id="toast" hidden role="status"></div>
 <script>
 {
@@ -1957,7 +1969,7 @@ const weak=x=>isHard(card(x.id));
 const growth=(c,r)=>Math.min(4,2.3*((11-c[5])/10)*Math.pow(Math.max(c[4],0.05),-0.15)*((Math.exp((1-r)*2.5)-1)/0.284));
 let UNDO=null;
 /* q: 0 again / missed, 1 hard, 2 got it, 3 I know it */
-function rate(id,q){const t=now(),old=S.p[id]?S.p[id].slice():null;let c=card(id);logAnswer(q,!c&&!/^[gf]:/.test(id));
+function rate(id,q){const t=now(),old=S.p[id]?S.p[id].slice():null;let c=card(id);logAnswer(q,!c&&!/^[gfsu]:/.test(id));
  if(!c){c=[0,0,0,0,0,5,t,0,0,0,0];
   if(q===0){c[4]=0.05;c[5]=7}else if(q===1){c[4]=0.5;c[5]=6.5;c[7]=1}else if(q===2){c[4]=1.5;c[5]=5}else{c[4]=60;c[5]=2;c[9]=1}}
  else{const r=recall(c,t);
@@ -1983,7 +1995,7 @@ function streaks(){let cur=0,off=act(dk(0))?0:1;while(act(dk(off))){cur++;off++}
  for(const t of days){run=prev&&Math.round((t-prev)/DAY)===1?run+1:1;best=Math.max(best,run);prev=t}
  return {cur,best:Math.max(best,cur),today:act(dk(0)),days:days.length}}
 /* older progress has no daily log: rebuild a rough one from each word's last review day */
-function backfill(){if(Object.keys(S.h).length)return;for(const id in S.p){const c=up(S.p[id]);if(!c||!c[6]||/^[gf]:/.test(id))continue;const k=dstr(new Date(c[6])),d=S.h[k]||[0,0,0,0,0,0];d[0]++;d[1]++;S.h[k]=d}}
+function backfill(){if(Object.keys(S.h).length)return;for(const id in S.p){const c=up(S.p[id]);if(!c||!c[6]||/^[gfsu]:/.test(id))continue;const k=dstr(new Date(c[6])),d=S.h[k]||[0,0,0,0,0,0];d[0]++;d[1]++;S.h[k]=d}}
 backfill();
 function counts(){let started=0,m=0,kn=0,hd=0,l=0;for(const x of V){if(skipped(x.id))continue;const c=card(x.id);if(!c)continue;started++;if(c[9]){kn++;m++}else if(c[4]>=21)m++;else{l++;if(isHard(c))hd++}}
  let ans=0;for(const k in S.h)ans+=S.h[k][0]||0;return {started,m,kn,hd,l,ans}}
@@ -2008,7 +2020,7 @@ const note=t=>{$('#sync').textContent=t};
 function stats(){const c=counts(),s=streaks(),A=N-Object.keys(S.k).filter(skipped).length;let d=0;for(const x of V){if(inDeck(x)&&isDue(x.id))d++}
  const td=(S.h[dk(0)]||[0])[0];
  $('#stS').textContent=s.cur;$('#stSl').textContent=s.cur===1?'day streak':'day streak';
- $('#stT').textContent=`${Math.min(td,999)}/${GOAL}`;$('#stTb').style.width=Math.min(100,td/GOAL*100)+'%';
+ $('#stT').textContent=(`${Math.min(td,999)}/${GOAL}`).replace(/^(\d{3,})\/\d+$/,'$1');$('#stTb').style.width=Math.min(100,td/GOAL*100)+'%';
  $('#stD').textContent=Math.min(d,CAP);$('#stM').textContent=c.m;
  $('#barM').style.width=(c.m/A*100)+'%';$('#barL').style.width=(c.l/A*100)+'%';
  $('#legend').textContent=`${c.started} of ${A} started · ${c.m} mastered${c.hd?` · ${c.hd} hard`:''}${c.kn?` · ${c.kn} known`:''}`;
@@ -2057,24 +2069,24 @@ function suggest(){const pool=V.filter(x=>inDeck(x)&&active(x)),due=pool.filter(
  if(newToday>=20&&young>=8)return {pick:'quiz',set:'smart',why:`You started ${pl(newToday,'new word')} today. A quiz tests them in a different way, which makes them stick better than more flashcards or more new words.`};
  if(hard>=15&&(!left||doneN>=10||newToday>=10))return {pick:'quiz',set:'weak',why:`You have ${pl(hard,'hard word')}. A quiz on just those is the fastest way to fix them.`};
  if(young>=40)return {pick:'quiz',set:'smart',why:`${pl(young,'word')} from the last few days ${young===1?'is':'are'} still fresh. Test them in a quiz before adding more.`};
- const gd=RULES.filter(r=>isDue(r.id)).length;if(gd>=4)return {pick:'quiz',set:'gram',why:`${gd} grammar rules are due for practice. The quiz tests them together with your phrases.`};
+ const gd=RULES.filter(r=>isDue(r.id)).length;if(gd>=4)return {pick:'quiz',set:'gram',why:`${gd} grammar rules are due for practice.`};
  if(left&&newToday<20)return {pick:'new',why:n?`Your ${pl(n,'due review')} ${n===1?'is':'are'} still ${avg}% fresh on average, so ${n===1?'it':'they'} can wait. Good time to learn new words.`:`Nothing is due right now, so it's a good time to learn new words.`};
  if(n)return {pick:'review',why:`You've added plenty of new words today. Reviewing helps them settle.`};
  if(st.length)return {pick:'quiz',set:hard>=5?'weak':'smart',why:hard>=5?`Nothing is due. A quiz on your ${pl(hard,'hard word')} is the best use of time now.`:`Nothing is due. A quick quiz keeps your words fresh.`};
  return {pick:'new',why:''}}
 function requeue(x,gap,tag){LQ.splice(Math.min(gap,LQ.length),0,{x,rep:tag})}
-function renderHome(){const el=$('#v-learn'),pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
+function renderHome(){fillFive();const el=$('#v-learn'),pool=V.filter(y=>inDeck(y)&&active(y)),left=pool.filter(y=>!S.p[y.id]).length,dueN=pool.filter(y=>isDue(y.id)).length;
  const next=pool.map(y=>card(y.id)).filter(Boolean).map(c=>c[1]).filter(t=>t>now()).sort((a,b)=>a-b)[0],sg=suggest(),open=LQ&&LQ.length&&(doneN>0||flipped),ended=LQ&&!LQ.length&&doneN>0;
  const go=(pri,act,t,d,extra='')=>`<button class="go ${pri?'pri':''}" data-act="${act}" ${extra}><span>${t}<small>${d}</small></span>${ICO.r}</button>`;
  const rv=dueN?go(!open&&sg.pick==='review','more',`Review ${Math.min(CAP,dueN)} word${Math.min(CAP,dueN)===1?'':'s'}`,dueN>CAP?'The ones closest to being forgotten':'All that are due now'):'';
  const nw=left?go(!open&&sg.pick==='new','more-new',`Learn ${Math.min(NEWMAX,left)} new`,`${left} not started yet`):'';
  const weakQ=sg.pick==='quiz'&&sg.set==='weak',gramQ=sg.pick==='quiz'&&sg.set==='gram';
- const qz=pool.length?go(!open&&sg.pick==='quiz','sugg-quiz',weakQ?'Quiz my hard words':gramQ?'Practice grammar':'Take a quiz',weakQ?'10 questions on what you miss most':gramQ?'10 questions, with phrases you know':'10 questions on words you know a little',`data-k="${sg.pick==='quiz'?sg.set:'smart'}"`):'';
+ const qz=pool.length?go(!open&&sg.pick==='quiz','sugg-quiz',weakQ?'Quiz my hard words':gramQ?'Practice grammar':'Take a quiz',weakQ?'10 questions on what you miss most':gramQ?'10 questions on tenses and questions':'10 questions on words you know a little',`data-k="${sg.pick==='quiz'?sg.set:'smart'}"`):'';
  const order=sg.pick==='quiz'?[qz,rv,nw]:sg.pick==='new'?[nw,rv,qz]:[rv,nw,qz];
  const left2=open?new Set(LQ.map(i=>i.x.id)).size:0;
  el.innerHTML=`${ended?`<p class="sumline"><b>Session done: ${SES?SES.words:doneN} word${(SES?SES.words:doneN)===1?'':'s'}</b></p>`:''}
  ${open?go(true,'resume','Continue',`${left2} left in this session`):sg.why?`<p class="sugg"><b>Suggested: ${sg.pick==='new'?'learn new words':sg.pick==='quiz'?(weakQ?'quiz your hard words':gramQ?'practice grammar':'take a quiz'):'review'}.</b> ${esc(sg.why)}</p>`:''}
- ${order.join('')}${!dueN&&next?`<p class="lab" style="margin:2px 0 0">Next review ${when(next)}.</p>`:''}${pool.length?'':'<p class="lab">Nothing here. Pick another type or style below.</p>'}
+ ${order.join('')}${go(false,'five','My 5 phrases',five().map(z=>esc(z.id)).join(', '))}${!dueN&&next?`<p class="lab" style="margin:2px 0 0">Next review ${when(next)}.</p>`:''}${pool.length?'':'<p class="lab">Nothing here. Pick another type or style below.</p>'}
  ${filters()}`}
 const metaRow=(x,txt)=>`<div class="fmeta"><span class="tag t-${x.t}">${TAG[x.t]}</span>${x.rude?'<span class="tag rude">Rude</span>':''}<span>${txt}</span></div>`;
 const wordHead=x=>`<div class="whead">${tiles(x)}${pron(x)}</div>`;
@@ -2133,7 +2145,7 @@ const innerOf=e=>(e.match(/\[([^\]]+)\]/)||[])[1]||'';
 function gapOf(p){const w=p.split(' ');for(let i=w.length-1;i>=0;i--){const c=w[i].replace(/[^A-Za-z0-9'-]/g,'');if(c&&!STOP.has(c.toLowerCase()))return i===0&&/^[A-Z][a-z]/.test(c)?c.toLowerCase():c}return p}
 const gapHTML=(e,g)=>{const p=innerOf(e),i=p.toLowerCase().lastIndexOf(g.toLowerCase());return esc(e.slice(0,e.indexOf('[')))+`<b class="hv">${esc(p.slice(0,i))}</b><span class="blank">?</span><b class="hv">${esc(p.slice(i+g.length))}</b>`+esc(e.slice(e.indexOf(']')+1))};
 const firstLetters=f=>f.split(' ').map(w=>w[0]+'_'.repeat(Math.max(0,Math.min(w.length-1,9)))).join(' ');
-function startQuiz(items){if(qMode==='gram'||qMode==='forms')return startG(items);const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz()}
+function startQuiz(items){if(qMode==='mix'||qMode==='speak')return startG(qMode);const p=items||pickQuiz(10);if(!p.length)return;Q={mode:qMode,items:p,i:0,score:0,miss:[]};prepQ();renderQuiz()}
 function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=null;const k=Math.floor(Math.random()*x.ex.length),si=x.exSense[k];Q.k=k;Q.ex=x.ex[k];Q.sense=x.senses[si];Q.k2=shuffle(x.ex.map((e,j)=>j).filter(j=>j!==k&&x.exSense[j]===si))[0];
  if(Q.mode==='mean'){const ds=distract(x,3).map(y=>shuffle(y.senses)[0]);Q.opts=shuffle([{t:Q.sense,ok:true},...ds.map(t=>({t,ok:false}))])}
  if(Q.mode==='verb')Q.opts=shuffle([x,...distract(x,3)]).map(y=>({t:y.v,ok:y===x}));
@@ -2142,10 +2154,10 @@ function prepQ(){const x=Q.items[Q.i];Q.ans=null;Q.fb=null;Q.typed='';Q.opts=nul
    Q.opts=shuffle([g,...c]).map(t=>({t,ok:t===g}))}
   else{const n=x.pform.split(' ').length,bad=new Set(V.filter(y=>y.k==='p'&&y.head===x.head).map(y=>y.pform));let c=shuffle(PARTS.filter(p=>p.split(' ').length===n&&!bad.has(p))).slice(0,3);if(c.length<3)c=c.concat(shuffle(PARTS.filter(p=>!bad.has(p)&&!c.includes(p))).slice(0,3-c.length));Q.opts=shuffle([x.pform,...c]).map(t=>({t,ok:t===x.pform}))}}}
 function renderQuiz(){renderQuiz0();setFocus()}
-function renderQuiz0(){const el=$('#v-quiz');if(Q&&Q.g)return renderG();
- if(!Q){const pool=qPool(),n=Math.min(10,pool.length);el.innerHTML=`<p class="flab" style="margin-top:0">How</p><div class="modes">${MODES.concat(G_MODES).map(m=>{const off=m.k==='use'&&!smp;return `<button class="mode" data-act="mode" data-k="${m.k}" aria-pressed="${qMode===m.k}" ${off?'disabled':''}><b>${m.n}</b><span>${m.d}</span></button>`}).join('')}</div>
- ${qMode==='gram'?`<p class="flab">What to practice</p>${seg('gset',[['smart','Smart mix'],['p','Past tenses'],['q','Questions']],['p','q'].includes(gFocus)?gFocus:'smart','What to practice')}<p class="lab">Each sentence tests a phrase and a grammar rule at once. Rules you miss come back more often, and sentences don't repeat.</p>`:qMode==='forms'?`<p class="flab">Which verbs</p>${seg('gset',[['smart','Smart mix'],['phr','Phrasal verbs'],['hard','Rare verbs']],fFocus,'Which verbs')}<p class="lab">You see one form and write the other two. Verbs you miss come back more often.</p>`:`<p class="flab">Which words</p>${seg('set',[['smart','Smart mix'],['weak','Hard and missed'],['all','Any word']],qSet,'Which words')}<p class="lab">${qSet==='smart'?'Recent, hard, missed and nearly forgotten words.':qSet==='weak'?'Only words you pressed Hard or Again on, or got wrong.':'Random, including words you haven\'t studied.'}</p>${filters()}`}
- <button class="btn pri" style="width:100%;min-height:56px;margin-top:8px" data-act="start" ${n||G_MODES.some(m=>m.k===qMode)?'':'disabled'}>${G_MODES.some(m=>m.k===qMode)?'Start 10 questions':n?`Start ${n} question${n===1?'':'s'}`:qSet==='weak'?'No hard words here yet':'Nothing here yet'}</button>`;return}
+function renderQuiz0(){if(Q&&Q.g&&!Q.w)return renderG();if(view==='gram')return renderGram();const el=$('#v-quiz'),XM=qMode==='mix'||qMode==='speak';
+ if(!Q){const pool=qPool(),n=Math.min(10,pool.length);el.innerHTML=`<p class="flab" style="margin-top:0">How</p><div class="modes">${MODES.concat([{k:'speak',n:'Speak',d:'Answer real situations out loud'},{k:'mix',n:'Everything',d:'Phrasal verbs, idioms, grammar and verb forms take turns'}]).map(m=>{const off=m.k==='use'&&!smp;return `<button class="mode" data-act="mode" data-k="${m.k}" aria-pressed="${qMode===m.k}" ${off?'disabled':''}><b>${m.n}</b><span>${m.d}</span></button>`}).join('')}</div>
+ ${qMode==='mix'?'<p class="lab" style="margin-top:12px">12 questions: phrasal verb, idiom, grammar, verb form, in changing order. Each question tests one thing. Things you miss come up more often.</p>':qMode==='speak'?'<p class="lab" style="margin-top:12px">8 situations. Say your answer out loud, then compare it with natural ones. Your 5 phrases come first.</p>':`<p class="flab">Which words</p>${seg('set',[['smart','Smart mix'],['weak','Hard and missed'],['all','Any word']],qSet,'Which words')}<p class="lab">${qSet==='smart'?'Recent, hard, missed and nearly forgotten words.':qSet==='weak'?'Only words you pressed Hard or Again on, or got wrong.':'Random, including words you haven\'t studied.'}</p>${filters()}`}
+ <button class="btn pri" style="width:100%;min-height:56px;margin-top:8px" data-act="start" ${n||XM?'':'disabled'}>${XM?(qMode==='mix'?'Start 12 questions':'Start speaking'):n?`Start ${n} question${n===1?'':'s'}`:qSet==='weak'?'No hard words here yet':'Nothing here yet'}</button>`;return}
  const t=Q.items.length;
  if(Q.i>=t){el.innerHTML=`<div class="fs"><div class="fbar"><button class="xbtn" data-act="modes" aria-label="Close">${ICO.x}</button><div class="fprog"><i style="width:100%"></i></div></div>
  <div class="fbody"><div class="fpad"><div class="res">${Q.score}/${t}</div><p class="qlab" style="font-size:15px">${Q.score===t?'Perfect round.':`${Q.score>=t*.7?'Solid.':'Keep going.'} The words you missed come back in reviews soon.`}</p>${Q.miss.length?`<ul class="miss">${Q.miss.map(x=>`<li>${tiles(x)}<span>${esc(x.senses[0])}</span></li>`).join('')}</ul>`:''}</div></div>
@@ -2168,8 +2180,8 @@ function renderQuiz0(){const el=$('#v-quiz');if(Q&&Q.g)return renderG();
  el.innerHTML=`<div class="fs"><div class="fbar"><button class="xbtn" data-act="modes" aria-label="Quit round">${ICO.x}</button><div class="fprog"><i style="width:${(Q.i+(done?1:0))/t*100}%"></i></div><span>${Q.i+1} of ${t}</span></div>
  <div class="fbody"><div class="fpad ${Q.opts||(done&&Q.mode==='type')?'q':''}">${body}${fb}</div></div><div class="fact ${ghost?'ghost':''}"><div class="acts">${acts}</div></div></div>`;
  if(!done&&Q.mode==='type'){const i=$('#ti');i&&i.focus({preventScroll:true})}}
-function answer(ok,soft){if(ok)Q.score++;else Q.miss.push(Q.items[Q.i]);quizMark(Q.items[Q.i].id,ok,soft)}
-function pick(i){if(Q&&Q.g)return Q.cur&&Q.cur.kind==='c'?gPick(i):undefined;if(!Q||Q.ans!==null||!Q.opts||!Q.opts[i])return;Q.ans=i;answer(Q.opts[i].ok);renderQuiz()}
+function answer(ok,soft){if(ok)Q.score++;else{Q.miss.push(Q.g?'w:'+Q.items[Q.i].id:Q.items[Q.i]);if(Q.g)again('w:'+Q.items[Q.i].id,3)}quizMark(Q.items[Q.i].id,ok,soft)}
+function pick(i){if(Q&&Q.g&&!Q.w)return Q.cur&&Q.cur.kind==='c'?gPick(i):undefined;if(!Q||Q.ans!==null||!Q.opts||!Q.opts[i])return;Q.ans=i;answer(Q.opts[i].ok);renderQuiz()}
 function checkType(){const x=Q.items[Q.i],v=norm($('#ti').value);Q.typed=$('#ti').value;if(!v)return;const f=exForm(Q.ex),ok=v===norm(f),base=v===norm(x.v);$('#ti').blur();Q.ans='t';Q.fb={ok:ok||base,note:ok?'':base?`Right phrase. In this sentence the form is "${f}".`:`You wrote "${Q.typed.trim()}". The answer is "${f}".`};answer(ok||base,!ok&&base);renderQuiz()}
 async function checkUse(){const x=Q.items[Q.i],txt=$('#ui').value.trim();Q.typed=txt;if(!txt||!smp)return;Q.fb={loading:true};renderQuiz();
  const prompt=`You are a friendly, precise English tutor. A student is practicing the phrasal verb "${x.v}" (meanings: ${x.senses.join('; ')}). Their sentence:\n"""${txt}"""\nJudge whether the phrasal verb is used correctly and naturally. Another real meaning of the same phrasal verb also counts as correct; say which meaning they used. Ignore tiny typos unless they change meaning, but mention grammar mistakes elsewhere in the sentence briefly.\nReply with ONLY a JSON object, no other text: {"verdict":"correct"|"almost"|"wrong","feedback":"one or two short sentences","better":"a corrected or more natural version of their sentence"}`;
@@ -2328,8 +2340,9 @@ wind|wound|wound|Rhymes with "found".|turn or twist around|3
 withdraw|withdrew|withdrawn||take money out; pull back|3
 withhold|withheld|withheld||refuse to give|3
 wring|wrung|wrung||twist to squeeze water out|3
-write|wrote|written|||1`.split('\n').forEach((l,i)=>{const [b,p,q,tip,m,t]=l.split('|');IRR[b]={b,p:p.split('/'),q:q.split('/'),tip,m,t:+t,i}});
-const DBL=new Set('crap drop step map wrap chip sum pig opt cut get put set run hit sit shut let quit dig shit bet bid swim win spin begin'.split(' '));
+write|wrote|written|||1
+do|did|done|||1`.split('\n').forEach((l,i)=>{const [b,p,q,tip,m,t]=l.split('|');IRR[b]={b,p:p.split('/'),q:q.split('/'),tip,m,t:+t,i}});
+const DBL=new Set('stop crap drop step map wrap chip sum pig opt cut get put set run hit sit shut let quit dig shit bet bid swim win spin begin'.split(' '));
 const V2=h=>h==='shit'?'shit':IRR[h]?IRR[h].p[0]:/e$/.test(h)?h+'d':/[^aeiou]y$/.test(h)?h.slice(0,-1)+'ied':DBL.has(h)?h+h.slice(-1)+'ed':h+'ed';
 const V3=h=>IRR[h]?IRR[h].q[0]:V2(h);
 const VG=h=>h==='lie'?'lying':/[^eoy]e$/.test(h)?h.slice(0,-1)+'ing':DBL.has(h)?h+h.slice(-1)+'ing':h+'ing';
@@ -2546,6 +2559,105 @@ raise hell|H|about the bill|er
 keep in touch|H|with old classmates|h
 double down|the company:it|on AI|e
 get the ball rolling|H|on the project|ecb`.split('\n').map((l,i)=>{const [p,s,o,f]=l.split('|'),[id,n]=p.split('@'),x=BYID[id];return {i,x,sense:x.senses[+(n||0)],s,o,f,head:id.split(' ')[0],rest:id.split(' ').slice(1).join(' ')}});
+/* the same kind of scene with plain verbs, for grammar on its own. The verb is given, so only the grammar is tested */
+const PSC=`leave|H|early|erh
+leave|H|the door open|ermb
+write|H|the report|ebcd
+eat|H|the last slice|ebm
+see|H|a ghost|er
+see|H|the message|ebc
+forget|H|the password|erb
+lose|H|the keys|ermb
+find|H|a cheaper flight|ebc
+buy|H|a used car|ebm
+sell|H|the old bike|ebc
+break|H|the window|erb
+take|H|the night bus|erhc
+take|H|a nap|erhc
+drive|H|to Los Angeles|erhd
+fly|H|to New York|erh
+speak|H|to the manager|ecrb
+teach|H|math|hdD
+learn|H|Spanish|D
+learn|H|the whole song|eb
+read|H|the instructions|ecbd
+sleep|H|on the couch|erhd
+wait|H|for the bus|d
+cook|H|dinner|dhecb
+clean|H|the bathroom|dhecb
+pay|H|the rent|ebc
+catch|H|the last train|erb
+miss|H|the flight|ermb
+win|the team:they|the game|eb
+win|H|a prize|erb
+choose|H|the wrong answer|erm
+steal|thieves:they|the bike|eb
+begin|the movie:it||eb
+ring|the phone:it|in the middle of class|er
+fall|H|asleep in class|erm
+fall|H|down the stairs|er
+hide|H|the presents|ebc
+drink|H|too much coffee|erhm
+swim|H|in the lake|erhd
+run|H|in the park|dhe
+ride|H|a bike to campus|ehr
+sing|H|in the shower|hd
+wear|H|a helmet|ec
+throw|H|a big party|er
+tell|H|the truth|ecb
+say|H|sorry|ecb
+send|H|the email|ebc
+spend|H|all the money|ebm
+make|H|the same mistake|erm
+do|H|the laundry|dhecb
+go|H|to the dentist|erhc
+come|H|to the party|ec
+meet|H|a famous actor|er
+give|H|a speech|er
+get|H|a parking ticket|erb
+keep|H|the receipt|ec
+think|H|about the offer|dDc
+work|H|at the café|hdD
+live|H|in Chicago|hD
+study|H|for the exam|dDec
+practice|H|the piano|dh
+play|H|tennis|dh
+watch|H|the news|dh
+talk|H|on the phone|dh
+call|H|the doctor|ecbr
+visit|H|a museum|er
+try|H|Thai food|er
+finish|H|the project|ebc
+fix|H|the sink|edbc
+paint|H|the fence|edb
+open|H|the window|ec
+stop|the rain:it||eb
+rain|it:it||d
+cry|the baby:it||d
+build|H|a treehouse|edb
+draw|H|a map|edb
+cut|H|the cake|eb
+hit|H|a parked car|er
+put|H|the phone on silent|ecb
+quit|H|the job|ebm
+shut|H|the gate|ecb
+set|H|an alarm|ecb
+let|H|the dog out|ecb
+bring|H|an umbrella|ec
+feed|H|the cat|echb
+feel|H|sick after lunch|er
+freeze|the pipes:they||ebr
+sink|the boat:it||eb
+shrink|the sweater:it|in the wash|eb
+rise|the rent:it|by ten percent|eb
+hang|H|the picture|ebc
+bite|the dog:it|a stranger|er
+apologize|H|to the driver|ecb
+lock|H|the door|ecb
+check|H|the weather|echb
+argue|H|about money|dhr
+travel|H|alone|erhc`.split('\n').map((l,i)=>{const [h,s,o,f]=l.split('|');return {i,x:null,plain:true,key:'v:'+i,sense:'',s,o,f,head:h,rest:''}});
+for(const c of SC)c.key=c.x.id;
 /* who: [name, pronoun, possessive] */
 const WHO1=[['Anna','she','her'],['Leo','he','his'],['my sister','she','her'],['my brother','he','his'],['Kate','she','her'],['Sam','he','his'],['the new guy','he','his'],['Emma','she','her'],['my cousin','he','his']];
 const WHOP=[['my roommates','they','their'],['our neighbors','they','their'],['Leo and Kate','they','their'],['two of my friends','they','their']],ME=[['I','I','my'],['we','we','our']],YOU=[['you','you','your']];
@@ -2574,25 +2686,27 @@ function timeline(k){if(!k)return '';const y=16,B='var(--mute)',A='var(--acc)',W
  const p={pt:D(120)+T(120,'finished'),open:L(90,270,A,3,'stroke-dasharray="1 7"')+D(110)+D(170)+D(225)+T(170,'any time until now'),mid:L(70,190,A,8)+`<line x1="130" x2="130" y1="5" y2="27" stroke="${W}" stroke-width="3.500"/>`+T(130,'I walked in'),bef:D(80)+D(170,W)+T(80,'first')+T(170,'then'),dur:L(90,268,A,8)+T(180,'still going'),hab:[50,80,110,140,170].map(x=>D(x)).join('')+T(110,'often, but over now'),unr:`<circle cx="130" cy="${y}" r="6.500" fill="none" stroke="${A}" stroke-width="2.500" stroke-dasharray="3 3"/>`+T(130,'imagined, not real')}[k];
  return `<svg class="tl" viewBox="0 0 300 40" aria-hidden="true">${L(10,290)}${p}${now}</svg>`}
 
-let gFocus='smart',fFocus='smart',GSEEN={};try{GSEEN=JSON.parse(localStorage.getItem('pv-gseen')||'{}')||{}}catch(e){}
+let gMode='gram',gStyle='mix',gFocus='smart',fFocus='smart',GSEEN={};try{const d=JSON.parse(localStorage.getItem('pv-gset')||'{}');if(['gram','forms','both','phr'].includes(d.m))gMode=d.m;if(d.s==='type')gStyle='type';if(['p','q'].includes(d.f))gFocus=d.f;if(['com','hard'].includes(d.v))fFocus=d.v}catch(e){}
+const saveG=()=>{try{localStorage.setItem('pv-gset',JSON.stringify({m:gMode,s:gStyle,f:gFocus,v:fFocus}))}catch(e){}};try{GSEEN=JSON.parse(localStorage.getItem('pv-gseen')||'{}')||{}}catch(e){}
 const saveSeen=()=>{try{localStorage.setItem('pv-gseen',JSON.stringify(GSEEN))}catch(e){}};
-const fits=(sc,r)=>[...r.need].some(f=>sc.f.includes(f))&&!(r.k==='qs'&&sc.s!=='H')&&active(sc.x);
+const fits=(sc,r)=>[...r.need].some(f=>sc.f.includes(f))&&!(r.k==='qs'&&sc.s!=='H')&&(!sc.x||active(sc.x));
 /* choose the rule: missed and nearly forgotten ones first, new ones a few at a time */
-function pickRule(){const L=RULES.filter(r=>gFocus==='smart'||gFocus==='q'||gFocus==='p'?gFocus==='smart'||r.g===gFocus:r.k===gFocus);
- const redo=Q.redo.findIndex(d=>d.at<=Q.i);if(redo>=0)return RUL[Q.redo.splice(redo,1)[0].k];
+function pickRule(){const F=Q.g==='mix'?'smart':Q.rule||gFocus,L=RULES.filter(r=>F==='smart'||F==='q'||F==='p'?F==='smart'||r.g===F:r.k===F);
  const last=Q.log[Q.log.length-1],cnt=k=>Q.log.filter(z=>z===k).length;let c=L.filter(r=>r.k!==last&&cnt(r.k)<3);if(!c.length)c=L;
  const met=c.filter(r=>S.p[r.id]),fresh=c.filter(r=>!S.p[r.id]),room=(L.filter(r=>S.p[r.id]).length<3?4:2)-Q.newR;
  const opts=met.concat(room>0?fresh.slice(0,1):[]);if(!opts.length)opts.push(fresh[0]||c[0]);
  return wpick(opts,opts.map(r=>{const m=card(r.id);return !m?1.6:0.25+3*(1-recall(m))+(m[1]<=now()?1:0)+Math.min(m[8],4)*0.3+(m[4]<3?0.6:0)}),1)[0]}
-function pickScene(r){const seen=GSEEN[r.k]=GSEEN[r.k]||[],all=SC.filter(s=>fits(s,r)&&!Q.used.has(s.x.id));let c=all.filter(s=>!seen.includes(s.i));if(!c.length){GSEEN[r.k]=[];c=all.length?all:SC.filter(s=>fits(s,r))}
- const s=wpick(c,c.map(s=>S.p[s.x.id]?0.4+qWeight(s.x):0.06),1)[0];GSEEN[r.k].push(s.i);saveSeen();Q.used.add(s.x.id);return s}
+function pickScene(r,plain){const sk=(plain?'v:':'')+r.k,src=plain?PSC:SC,seen=GSEEN[sk]=GSEEN[sk]||[],all=src.filter(s=>fits(s,r)&&!Q.used.has(s.key));let c=all.filter(s=>!seen.includes(s.i));if(!c.length){GSEEN[sk]=[];c=all.length?all:src.filter(s=>fits(s,r))}
+ const s=plain?one(c):wpick(c,c.map(s=>S.p[s.x.id]?0.4+qWeight(s.x):0.06),1)[0];GSEEN[sk].push(s.i);saveSeen();Q.used.add(s.key);return s}
 const GSIM=[['give back','take back','bring back','pay back','hand in'],['get up','wake up'],['come back','get back','go back','circle back'],['look into','look up','go over','look over','think through','carry out'],['go out','hang out','link up'],['work out','figure out','sort out','deal with'],['put off','push back'],['throw away','get rid of','tear up'],['turn off','switch off','shut down','put out'],['break up','fall out'],['break down','crap out','burn out','fall apart','fall through'],['spill the tea','talk shit','bitch about','spill the beans'],['put up with','go through','get through'],['set up','put together','draw up','carry out','get the ball rolling','come up with','put forward','map out'],['screw up','fuck up','let down','drop the ball','shit the bed'],['chicken out','flake out','cave in','give in','get cold feet','bail on','throw in the towel','give up','drop out','call off','blow off'],['point out','bring up','speak up','weigh in','stand up for'],['hit the sack','sleep in','drop off','pass out'],['max out','use up','burn through','run out of','piss away'],['hit the road','set off'],['show up','turn up','come over','roll out'],['clean up','put away'],['own up to','spill the beans'],['cut down on','cut back','phase out','narrow down'],['find out','figure out','come across','get the hang of'],['freak out','blow up','break down'],['sign up','check in'],['move on','get over','calm down'],['put down','tell off','bitch about','talk shit','fuck over'],['reach out','call back','follow up'],['take over','take on','call the shots']];
 const gsim=(a,b)=>GSIM.some(g=>g.includes(a.id)&&g.includes(b.id));
 /* another phrase whose meaning clearly differs, preferring the same verb or same particle */
 function wrongPhrase(sc){const ok=o=>o.x!==sc.x&&o.x.k===sc.x.k&&!similar(sc.x,o.x)&&!gsim(sc.x,o.x),same=SC.filter(o=>ok(o)&&(o.head===sc.head||(sc.x.k==='p'&&o.rest===sc.rest)));return one(same.length&&Math.random()<0.75?same:SC.filter(ok))}
-function makeG(r){const sc=pickScene(r),k=r.k,o=wrongPhrase(sc),stmt=['ps','pp','pd','ut','if'].includes(k),many=!sc.f.includes('1');
+const SEP=new Set('give up,look up,take off,take up,take on,take over,take back,take in,put off,put on,put away,put out,put together,put down,turn on,turn off,turn down,bring up,bring back,figure out,fill out,let down,make up,pick up,point out,set up,sort out,throw away,try on,call off,call back,drop off,give back,hand in,mix up,pay back,switch off,tear up,use up,wear out,write down,back up,clean up,show off,screw up,max out,wolf down,pull off,blow off,roll out,push back,wrap up,lay off,carry out,draw up,phase out,map out,narrow down,sum up,shut down,think through,put forward,break in,break up,fuck up,fuck over,piss away,ask out,tell off,find out'.split(','));
+function makeG(r,plain){const sc=pickScene(r,plain),k=r.k,o=plain?sc:wrongPhrase(sc),stmt=['ps','pp','pd','ut','if'].includes(k),many=!sc.f.includes('1');
  let w=sc.s==='H'?one(WHO1.concat(many?WHOP.filter(z=>!/neighbor/.test(sc.o)||z[0]!=='our neighbors'):[],stmt?ME:['qd','qh','ql','qe'].includes(k)?YOU.concat(YOU):[])):(([a,b])=>[a,b,{it:'its',they:'their',she:'her',he:'his'}[b]])(sc.s.split(':'));
  const [S0,pro,pos]=w,obj=sc.o.replace('{P}',pos),H=hasF(w),j=(...a)=>a.filter(Boolean).join(' ').replace(/ ([,?.])/g,'$1');
+ /* "turn the stove off" is fine, "run an old friend into" is not */
  /* the same frame is built for the right phrase and for a wrong one, with the same random choices */
  const mem=[];const frame=(sc,o)=>{let mi=0;const pk=a=>{if(mi>=mem.length)mem.push(one(a));return mem[mi++]};const h=sc.head;
  const P=(f,q=sc)=>j(f(q.head),q.rest),B=x=>x,tail=obj,g={r,sc,w,kind:'c',meaning:sc.sense,other:o};
@@ -2601,59 +2715,76 @@ function makeG(r){const sc=pickScene(r),k=r.k,o=wrongPhrase(sc),stmt=['ps','pp',
  if(k==='pp'){const first=pk([1,0,0]);if(first){pre='This is the first time '+S0;post=j(tail)+'.'}else{pre=capz(S0);post=j(tail,pk(['twice so far this month','three times since September','a few times so far this year']))+'.'}
   ans=H+' '+P(V3);wrd=H+' '+P(V3,o);bad=[V2(h)!==V3(h)?H+' '+P(V2):(H==='has'?'have ':'has ')+P(V3),first?P(s3(w)?VS:B):'had '+P(V3),first?(s3(w)?'is ':S0==='I'?'am ':'are ')+P(VG):(s3(w)?'is ':S0==='I'?'am ':'are ')+P(VG)]}
  if(k==='pd'){const D=sc.f.includes('d')&&(!sc.f.includes('D')||pk([1,0]))?pk(['for two hours now','since this morning','for almost an hour now']):pk(['for months now','since September','for weeks now']);pre=capz(S0);post=j(tail,D)+'.';ans=H+' been '+P(VG);wrd=H+' been '+P(VG,o);bad=[(s3(w)?'is ':S0==='I'?'am ':'are ')+P(VG),wasF(w)+' '+P(VG),(H==='has'?'have':'has')+' been '+P(VG)];acc=[H+' '+P(V3)]}
- if(k==='pc'){pre=pk(['When I walked in,','When I called,','When the lights went out,','When we arrived,'])+' '+S0;post=j(tail)+'.';ans=wasF(w)+' '+P(VG);wrd=wasF(w)+' '+P(VG,o);bad=[H+' been '+P(VG),(s3(w)?'is ':'are ')+P(VG),(wasF(w)==='was'?'were ':'was ')+P(VG)]}
- if(k==='pb'){pre=pk(['By the time I called,','By the time I found out,','By the time anyone noticed,'])+' '+S0;post=j(tail)+'.';ans='had '+P(V3);wrd='had '+P(V3,o);bad=[H+' '+P(V3),V2(h)!==V3(h)?'had '+P(V2):'had '+P(B),P(s3(w)?VS:B)]}
- if(k==='ut'){pre=capz(S0);post=j(tail,'all the time, but not anymore.');ans='used to '+P(B);wrd='used to '+P(B,o);bad=[wasF(w)+' used to '+P(B),'used to '+P(VG),'use to '+P(V2)];cue='used to'}
+ if(k==='pc'){pre=pk(['When I walked in,','When I called,','When the lights went out,','When we arrived,'])+' '+S0;post=j(tail)+'.';ans=wasF(w)+' '+P(VG);wrd=wasF(w)+' '+P(VG,o);cue='in progress';bad=[H+' been '+P(VG),(s3(w)?'is ':'are ')+P(VG),(wasF(w)==='was'?'were ':'was ')+P(VG)]}
+ if(k==='pb'){pre=pk(['By the time I called,','By the time I found out,','By the time anyone noticed,'])+' '+S0;post=j(tail)+'.';ans='had '+P(V3);wrd='had '+P(V3,o);bad=[H+' '+P(V3),V2(h)!==V3(h)?'had '+P(V2):'had '+P(B),P(s3(w)?VS:B),H+' been '+P(VG),'would '+P(B)]}
+ if(k==='ut'){pre=capz(S0);post=j(tail,'all the time, but not anymore.');ans='used to '+P(B);wrd='used to '+P(B,o);bad=[wasF(w)+' used to '+P(B),'used to '+P(VG),'use to '+P(V2)];cue='used to';acc=[P(V2),'would '+P(B)]}
  if(k==='sh'){const m=sc.f.includes('m');pre=capz(S0);ans=(m?'shouldn\'t':'should')+' have '+P(V3);wrd=(m?'shouldn\'t':'should')+' have '+P(V3,o);const M=m?'shouldn\'t':'should';post=m?j(tail)+'. It was a big mistake.':j(tail)+`, but ${pro} didn't.`;bad=[M+' '+P(V2),V2(h)!==V3(h)?M+' have '+P(V2):M+' had '+P(V3),M+' '+P(B)];if(V2(h)===h)bad=[M+' had '+P(V3),M+' of '+P(V3),M+' has '+P(V3)];cue=M}
  if(k==='if'){const m=sc.f.includes('m');pre='If '+S0;const M=m?'hadn\'t ':'had ';ans=M+P(V3);wrd=M+P(V3,o);post=j(tail)+(m?', none of this would have happened.':', things would have turned out better.');bad=[(m?'wouldn\'t have ':'would have ')+P(V3),(m?(s3(w)?'hasn\'t ':'haven\'t '):H+' ')+P(V3),V2(h)!==V3(h)?M+P(V2):(m?'wouldn\'t ':'would ')+P(B)]}
  if(r.g==='p'){g.pre=pre;g.post=post;g.full=`${pre} [${ans}] ${post}`;g.cue=cue;g.acc=[ans,...acc];g.aux=ans.slice(0,ans.length-P(k==='pc'||k==='pd'?VG:k==='ps'?V2:k==='ut'?B:V3).length).trim()}
- else{const q=(a)=>capz(j(a))+'?';let say='',reply='',seq=[],ex=[];const R=j(sc.rest,obj),RO=j(o.rest,obj);
-  if(k==='qd'){const wh=pk(['When','Why']);reply=wh==='When'?pk(['Last week.','Two days ago.','On Friday.']):pk(['Nobody knows.','No idea, honestly.']);ans=q(`${wh} did ${S0} ${h} ${R}`);wrd=q(`${wh} did ${S0} ${o.head} ${RO}`);bad=[q(`${wh} ${S0} ${V2(h)} ${R}`),V2(h)!==h?q(`${wh} did ${S0} ${V2(h)} ${R}`):q(`${wh} was ${S0} ${h} ${R}`)];seq=[wh,'did',S0,h,R];ex=[V2(h)!==h?V2(h):VG(h),'was']}
-  if(k==='qh'){const d=doF(w);reply=pk(['Almost every week.','Twice a month or so.','All the time.']);ans=q(`How often ${d} ${S0} ${h} ${R}`);wrd=q(`How often ${d} ${S0} ${o.head} ${RO}`);bad=[q(`How often ${S0} ${s3(w)?VS(h):h} ${R}`),d==='does'?q(`How often does ${S0} ${VS(h)} ${R}`):q(`How often are ${S0} ${h} ${R}`)];seq=['How often',d,S0,h,R];ex=[VS(h),d==='does'?'do':'are']}
-  if(k==='ql'){reply=sc.f.includes('d')?pk(['For about an hour.','Since noon.']):pk(['For a few months.','Since May.']);ans=q(`How long ${H} ${S0} been ${VG(h)} ${R}`);wrd=q(`How long ${H} ${S0} been ${VG(o.head)} ${RO}`);bad=[q(`How long ${s3(w)?'is':'are'} ${S0} ${VG(h)} ${R}`),q(`How long ${S0} ${H} been ${VG(h)} ${R}`)];seq=['How long',H,S0,'been',VG(h),R];ex=[s3(w)?'is':'are',h]}
-  if(k==='qs'){reply=`${capz(S0)} did.`;ans=q(`Who ${V2(h)} ${R}`);wrd=q(`Who ${V2(o.head)} ${RO}`);bad=[q(`Who did ${V2(h)} ${R}`),V3(h)!==V2(h)?q(`Who ${V3(h)} ${R}`):q(`Who was ${V2(h)} ${R}`)];seq=['Who',V2(h),R];ex=['did',V2(h)!==h?h:VG(h),'was']}
-  if(k==='qi'){const st=pk(['Do you know why','Can you tell me when','Any idea why']);reply=pk(['No, sorry.','I wish I knew.','No idea.']);ans=q(`${st} ${S0} ${V2(h)} ${R}`);wrd=q(`${st} ${S0} ${V2(o.head)} ${RO}`);bad=[q(`${st} did ${S0} ${h} ${R}`),q(`${st} ${V2(h)!==h?'did '+S0+' '+V2(h):S0+' did '+V2(h)} ${R}`)];seq=[st,S0,V2(h),R];ex=['did',V2(h)!==h?h:VG(h)]}
-  if(k==='qe'){reply=pk(['No, never.','Once, years ago.','Yes, twice.']);const O=H==='has'?'Have':'Has';ans=q(`${H} ${S0} ever ${V3(h)} ${R}`);wrd=q(`${H} ${S0} ever ${V3(o.head)} ${RO}`);bad=[V3(h)!==h?q(`${H} ${S0} ever ${h} ${R}`):q(`${O} ${S0} ever ${V3(h)} ${R}`),q(`${doF(w)} ${S0} ever ${V3(h)!==h?V3(h):VG(h)} ${R}`)];seq=[capz(H),S0,'ever',V3(h),R];ex=[V2(h)!==V3(h)?V2(h):V3(h)!==h?h:VG(h),'Was']}
-  if(k==='qt'){reply=pk(['Yeah, sadly.','I think so.','Yes, last week.']);const T=x=>`${x} ${pro}`,st=`${S0} ${V2(h)} ${R}`;ans=q(`${st}, ${T('didn\'t')}`);wrd=q(`${S0} ${V2(o.head)} ${RO}, ${T('didn\'t')}`);bad=[q(`${st}, ${T(s3(w)?'wasn\'t':'weren\'t')}`),q(`${st}, ${T(s3(w)?'isn\'t':'aren\'t')}`)];seq=[S0,V2(h),R+',','didn\'t',pro];ex=[s3(w)?'wasn\'t':'weren\'t',V2(h)!==h?h:VG(h)]}
+ else{const q=(a)=>capz(j(a)).replace(/\s+/g,' ').trim()+'?';let say='',reply='',seq=[],ex=[];const R=j(sc.rest,obj),RO=j(o.rest,obj);
+  if(k==='qd'){const wh=pk(['When','Why']);reply=wh==='When'?pk(['Last week.','Two days ago.','On Friday.']):pk(['Nobody knows.','No idea, honestly.']);ans=q(`${wh} did ${S0} ${h} ${R}`);wrd=q(`${wh} did ${S0} ${o.head} ${RO}`);bad=[q(`${wh} ${S0} ${V2(h)} ${R}`),V2(h)!==h?q(`${wh} did ${S0} ${V2(h)} ${R}`):q(`${wh} was ${S0} ${h} ${R}`),q(`${wh} ${S0} did ${h} ${R}`)];g.chips=[wh.toLowerCase(),S0];seq=[wh,'did',S0,h,R];ex=[V2(h)!==h?V2(h):VG(h),'was']}
+  if(k==='qh'){const d=doF(w);reply=pk(['Almost every week.','Twice a month or so.','All the time.']);ans=q(`How often ${d} ${S0} ${h} ${R}`);wrd=q(`How often ${d} ${S0} ${o.head} ${RO}`);bad=[q(`How often ${S0} ${s3(w)?VS(h):h} ${R}`),d==='does'?q(`How often does ${S0} ${VS(h)} ${R}`):q(`How often are ${S0} ${h} ${R}`),q(`How often ${S0} ${d} ${h} ${R}`)];g.chips=['how often',S0];seq=['How often',d,S0,h,R];ex=[VS(h),d==='does'?'do':'are']}
+  if(k==='ql'){reply=sc.f.includes('d')?pk(['For about an hour.','Since noon.']):pk(['For a few months.','Since May.']);ans=q(`How long ${H} ${S0} been ${VG(h)} ${R}`);wrd=q(`How long ${H} ${S0} been ${VG(o.head)} ${RO}`);bad=[q(`How long ${s3(w)?'is':'are'} ${S0} ${VG(h)} ${R}`),q(`How long ${S0} ${H} been ${VG(h)} ${R}`),q(`How long ${H} ${S0} ${VG(h)} ${R}`)];g.chips=['how long',S0];seq=['How long',H,S0,'been',VG(h),R];ex=[s3(w)?'is':'are',h]}
+  if(k==='qs'){reply=`${capz(S0)} did.`;ans=q(`Who ${V2(h)} ${R}`);wrd=q(`Who ${V2(o.head)} ${RO}`);bad=[q(`Who did ${V2(h)} ${R}`),V3(h)!==V2(h)?q(`Who ${V3(h)} ${R}`):q(`Who was ${V2(h)} ${R}`),q(`Who does ${V2(h)} ${R}`)];g.chips=['who'];seq=['Who',V2(h),R];ex=['did',V2(h)!==h?h:VG(h),'was']}
+  if(k==='qi'){const st=pk(['Do you know why','Can you tell me when','Any idea why']);reply=pk(['No, sorry.','I wish I knew.','No idea.']);ans=q(`${st} ${S0} ${V2(h)} ${R}`);wrd=q(`${st} ${S0} ${V2(o.head)} ${RO}`);bad=[q(`${st} did ${S0} ${h} ${R}`),q(`${st} ${V2(h)!==h?'did '+S0+' '+V2(h):S0+' did '+V2(h)} ${R}`),q(`${st} was ${S0} ${V2(h)} ${R}`)];g.chips=[st+'...',S0];seq=[st,S0,V2(h),R];ex=['did',V2(h)!==h?h:VG(h)]}
+  if(k==='qe'){reply=pk(['No, never.','Once, years ago.','Yes, twice.']);const O=H==='has'?'Have':'Has';ans=q(`${H} ${S0} ever ${V3(h)} ${R}`);wrd=q(`${H} ${S0} ever ${V3(o.head)} ${RO}`);bad=[V3(h)!==h?q(`${H} ${S0} ever ${h} ${R}`):q(`${O} ${S0} ever ${V3(h)} ${R}`),q(`${doF(w)} ${S0} ever ${V3(h)!==h?V3(h):VG(h)} ${R}`),q(`Did ${S0} ever ${V3(h)!==h?V3(h):VG(h)} ${R}`)];g.chips=[S0,'ever'];seq=[capz(H),S0,'ever',V3(h),R];ex=[V2(h)!==V3(h)?V2(h):V3(h)!==h?h:VG(h),'Was']}
+  if(k==='qt'){reply=pk(['Yeah, sadly.','I think so.','Yes, last week.']);const T=x=>`${x} ${pro}`,st=`${S0} ${V2(h)} ${R}`;ans=q(`${st}, ${T('didn\'t')}`);wrd=q(`${S0} ${V2(o.head)} ${RO}, ${T('didn\'t')}`);bad=[q(`${st}, ${T(s3(w)?'wasn\'t':'weren\'t')}`),q(`${st}, ${T(s3(w)?'isn\'t':'aren\'t')}`),q(`${st}, ${T(H+'n\'t')}`)];g.chips=[S0];seq=R?[S0,V2(h),R+',','didn\'t',pro]:[S0,V2(h)+',','didn\'t',pro];ex=[s3(w)?'wasn\'t':'weren\'t',V2(h)!==h?h:VG(h)]}
   g.reply=reply;g.full='['+ans+']';ex.push(RO.trim()&&RO!==R?RO+(k==='qt'?',':''):o.head);g.seq=seq.map(z=>z.trim()).filter(Boolean);g.tiles=shuffle([...g.seq,...new Set(ex.filter(z=>!g.seq.includes(z)))])}
- g.ans=ans;g.bad=bad;return g};
- const A=frame(sc,o),O=frame({...o,o:sc.o,f:sc.f,s:sc.s},sc);const g=A,ans=g.ans;
+ g.ans=ans;g.bad=bad;
+  if(r.g==='q'){g.acc=[ans];if(k==='qi')g.acc.push(ans.replace(/^(Do you know|Can you tell me|Any idea) /,''));if(k==='ql')g.acc.push(j('How long',H,S0,P(V3),obj)+'?');g.obj=obj;
+   if(sc.x&&SEP.has(sc.x.id)&&obj&&!/^(to|at|on|in|for|from|before|of|with|under|after|during|without|too|over|until|about)\b/.test(obj))g.acc.push(...g.acc.map(a=>a.replace(j(sc.rest,obj),j(obj,sc.rest))))}
+  return g};
+ const A=frame(sc,o),g=A,ans=g.ans;let opts;
  const lv=card(r.id),hardr=lv&&lv[2]>0&&lv[4]>=0.85&&Math.random()<0.8;
- if(hardr&&r.g==='q')g.kind='b';else if(hardr&&k!=='pc')g.kind='t';
- const ns=shuffle([0,1,2]).filter(n=>A.bad[n]&&O.bad[n]&&A.bad[n]!==ans&&O.bad[n]!==O.ans),n=ns[0];
- const opts=[{t:ans,ok:true,w:true,g:true},{t:A.bad[n],ok:false,w:true,g:false},{t:O.ans,ok:false,w:false,g:true},{t:O.bad[n],ok:false,w:false,g:false}];
+ if(gStyle==='type'&&(Q.g==='gram'||Q.g==='phr'||Q.g==='both'))g.kind='t';
+ else if(hardr)g.kind=r.g==='q'?(Math.random()<0.65?'b':'t'):k==='pc'?'c':'t';
+ if(sc.plain)opts=[{t:ans,ok:true,w:true,g:true},...[...new Set(A.bad)].filter(b=>b&&b!==ans).slice(0,3).map(t=>({t,ok:false,w:true,g:false}))];
+ else{const O=frame({...o,o:sc.o,f:sc.f,s:sc.s},sc),n=shuffle([0,1,2]).find(n=>A.bad[n]&&O.bad[n]&&A.bad[n]!==ans&&O.bad[n]!==O.ans);
+  opts=[{t:ans,ok:true,w:true,g:true},{t:A.bad[n],ok:false,w:true,g:false},{t:O.ans,ok:false,w:false,g:true},{t:O.bad[n],ok:false,w:false,g:false}]}
  g.opts=shuffle(opts);g.built=[];return g}
 
 /* verb forms */
 const FV=Object.values(IRR),PHR={};for(const x of V)if(x.k==='p'&&IRR[x.head]&&x.head!=='be')(PHR[x.head]=PHR[x.head]||[]).push(x);
-function pickForm(){const redo=Q.redo.findIndex(d=>d.at<=Q.i);if(redo>=0)return IRR[Q.redo.splice(redo,1)[0].k];
- const L=FV.filter(f=>!Q.used.has(f.b)&&(fFocus==='phr'?PHR[f.b]:fFocus==='hard'?f.t===3:true)),c=L.length?L:FV;
- return wpick(c,c.map(f=>{const m=card('f:'+f.b),same=f.p[0]===f.q[0]&&f.p[0]===f.b;let w=!m?(f.t===3?1:f.t===2?0.9:0.35)*(PHR[f.b]?1.3:1):0.1+3*(1-recall(m))+(m[1]<=now()?1.2:0)+Math.min(m[8],4)*0.5;return same&&!m?w*0.4:w}),1)[0]}
-function makeF(f){Q.used.add(f.b);const ph=PHR[f.b],seen=GSEEN['f:'+f.b]=GSEEN['f:'+f.b]||[];let x=null;
- if(ph&&(fFocus==='phr'||Math.random()<0.8)){let c=ph.filter(y=>active(y)&&!seen.includes(y.id));if(!c.length){GSEEN['f:'+f.b]=[];c=ph}const st=c.filter(y=>S.p[y.id]);x=one(st.length?st:c);GSEEN['f:'+f.b].push(x.id);saveSeen()}
+function pickForm(ph){const F=Q.g==='mix'||Q.g==='phr'?'smart':fFocus,L=FV.filter(f=>!Q.used.has('f:'+f.b)&&(ph?PHR[f.b]:F==='hard'?f.t===3:F==='com'?f.t<3:true)),c=L.length?L:FV.filter(f=>!ph||PHR[f.b]);
+ return wpick(c,c.map(f=>{const m=card('f:'+f.b),same=f.p[0]===f.q[0]&&f.p[0]===f.b;let w=!m?(f.t===3?1:f.t===2?0.9:0.35):0.1+3*(1-recall(m))+(m[1]<=now()?1.2:0)+Math.min(m[8],4)*0.5;return same&&!m?w*0.4:w}),1)[0]}
+function makeF(f,ph){Q.used.add('f:'+f.b);const P=PHR[f.b];let x=null;
+ if(ph&&P){const seen=GSEEN['f:'+f.b]=GSEEN['f:'+f.b]||[];let c=P.filter(y=>active(y)&&!seen.includes(y.id));if(!c.length){GSEEN['f:'+f.b]=[];c=P}const st=c.filter(y=>S.p[y.id]);x=one(st.length?st:c);GSEEN['f:'+f.b].push(x.id);saveSeen()}
  const m=card('f:'+f.b),give=m&&m[2]>0&&m[4]>=0.85&&f.b!=='be'&&f.p[0]!==f.b?one([0,1,2]):0;
  return {kind:'f',f,x,give,rest:x?x.part:'',vals:['','','']}}
 const formsOf=f=>[[f.b],f.p,f.q];
 
-function startG(retry){if(retry){Q={g:qMode,n:retry.length,items:Array(retry.length),redo:retry.map(k=>({k,at:0}))}}else{Q={g:qMode,n:10,items:Array(10),redo:[]}}
- Object.assign(Q,{mode:qMode,i:0,score:0,miss:[],used:new Set(),log:[],newR:0,ans:null});nextG();renderQuiz()}
-function nextG(){Q.ans=null;Q.fb=null;Q.right=false;if(Q.g==='forms'){Q.cur=makeF(pickForm());Q.intro=null;return}
- const r=pickRule();Q.log.push(r.k);Q.intro=S.p[r.id]||Q['i_'+r.k]?null:r;if(Q.intro)Q.newR++;Q['i_'+r.k]=1;Q.cur=makeG(r)}
+/* Quizzes built here: gram (rules, plain verbs), forms, both (take turns), phr (your phrases inside
+   grammar and verb-form questions), mix (phrasal verb, grammar, idiom, verb form take turns), speak */
+const G_N={mix:12,speak:8};
+function startG(g,keys,rule){const n=keys?keys.length:G_N[g]||10;Q={g,n,items:Array(n),redo:keys?keys.map(k=>({key:k,at:0})):[],retry:!!keys,rule:rule||null,mode:g,i:0,score:0,miss:[],used:new Set(),log:[],newR:0,ans:null,order:[]};
+ if(g==='mix')while(Q.order.length<n){const b=shuffle(['p','g','i','f']);if(Q.order.length&&b[0]===Q.order[Q.order.length-1])b.push(b.shift());Q.order.push(...b)}
+ nextG();renderQuiz()}
+const slotOf=()=>Q.g==='mix'?Q.order[Q.i]:Q.g==='both'?(Q.i%2?'f':'g'):Q.g==='phr'?(Q.i%4===3?'f':'g'):Q.g==='forms'?'f':Q.g==='speak'?'s':'g';
+const slotKey=k=>{const t=k[0];return t==='w'?BYID[k.slice(2)].k:t};
+const again=(key,gap)=>{if(!Q.retry&&Q.i+gap<Q.n)Q.redo.push({key,at:Q.i+gap})};
+function pickWord(k){let c=V.filter(x=>x.k===k&&active(x)&&!Q.used.has(x.id));const st=c.filter(x=>S.p[x.id]);if(st.length>=4)c=st;return wpick(c,c.map(x=>S.p[x.id]?0.2+qWeight(x):x.pop/100),1)[0]}
+function nextG(){Q.ans=null;Q.fb=null;Q.intro=null;Q.w=false;Q.opts=null;let slot=slotOf(),key=null;
+ const ri=Q.redo.findIndex(d=>d.at<=Q.i&&(Q.retry||slotKey(d.key)===slot));if(ri>=0){key=Q.redo.splice(ri,1)[0].key;slot=slotKey(key);key=key.slice(2)}
+ if(slot==='s'){Q.cur=makeS(key);return}
+ if(slot==='f'){Q.cur=makeF(key?IRR[key]:pickForm(Q.g==='phr'),Q.g==='phr');return}
+ if(slot==='g'){const r=key?RUL[key]:pickRule();Q.log.push(r.k);if(!S.p[r.id]&&!Q['i_'+r.k]){Q.intro=r;Q.newR++}Q['i_'+r.k]=1;Q.cur=makeG(r,Q.g!=='phr');return}
+ const x=key?BYID[key]:pickWord(slot);Q.used.add(x.id);Q.cur=null;Q.w=true;Q.items[Q.i]=x;Q.mode=one(['mean','verb','part','type']);prepQ()}
 /* w: right phrase, g: right grammar. Each one is scored on its own memory record */
 function markG(ok,w,g,note){const c=Q.cur;Q.ans=ok?'ok':'no';Q.fb={ok,w,g,note:note||''};
- if(c.kind==='f'){Q.before={id:'f:'+c.f.b,old:S.p['f:'+c.f.b]?S.p['f:'+c.f.b].slice():null};rate('f:'+c.f.b,ok?2:0);if(!ok){Q.miss.push(c.f.b);if(!c.again&&Q.i<Q.n-2)Q.redo.push({k:c.f.b,at:Q.i+3})}}
- else{const x=c.sc.x;Q.before={id:c.r.id,old:S.p[c.r.id]?S.p[c.r.id].slice():null,x:x.id,xold:S.p[x.id]?S.p[x.id].slice():null};rate(c.r.id,g?2:0);if(!ok&&g){const t=S.h[today()];t[1]--;t[4]++}if(S.p[x.id]&&(w?ok:true)){const d=(S.h[today()]||[]).slice();rate(x.id,w?2:0);S.h[today()]=d;save()}
-  if(!ok){Q.miss.push(c.r.k);if(!g&&Q.i<Q.n-2)Q.redo.push({k:c.r.k,at:Q.i+2})}}
+ if(c.kind==='f'){Q.before={id:'f:'+c.f.b,old:S.p['f:'+c.f.b]?S.p['f:'+c.f.b].slice():null};rate('f:'+c.f.b,ok?2:0);if(!ok){Q.miss.push('f:'+c.f.b);again('f:'+c.f.b,3)}}
+ else{const x=c.sc.x;Q.before={id:c.r.id,old:S.p[c.r.id]?S.p[c.r.id].slice():null,x:x&&x.id,xold:x&&S.p[x.id]?S.p[x.id].slice():null};rate(c.r.id,g?2:0);if(!ok&&g){const t=S.h[today()];t[1]--;t[4]++}if(x&&S.p[x.id]&&(w?ok:true)){const d=(S.h[today()]||[]).slice();rate(x.id,w?2:0);S.h[today()]=d;save()}
+  if(!ok){Q.miss.push(c.r.id);if(!g)again(c.r.id,2)}}
  if(ok)Q.score++;stats();renderQuiz()}
 /* "I was right": undo the miss */
 function gRight(){const b=Q.before,h=S.h[today()];if(!b||Q.fb.ok)return;if(b.old)S.p[b.id]=b.old;else delete S.p[b.id];if(b.x&&b.xold)S.p[b.x]=b.xold;if(h){h[0]--;h[4]--}
- Q.miss.pop();const k=Q.cur.kind==='f'?Q.cur.f.b:Q.cur.r.k;Q.redo=Q.redo.filter(d=>d.k!==k);markG(true,true,true)}
+ Q.miss.pop();Q.redo=Q.redo.filter(d=>d.key!==b.id);markG(true,true,true)}
 const squash=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\b(\w+) not\b/g,"$1n't").replace(/\bcannot\b/g,"can't").replace(/\s+/g,' ').trim();
 function gPick(i){if(Q.ans!==null||Q.intro)return;const o=Q.cur.opts[i];if(!o)return;Q.sel=i;markG(o.ok,o.w,o.g)}
 function gCheck(){const c=Q.cur;if(Q.ans!==null)return;
- if(c.kind==='b'){if(!c.built.length)return;const t=c.built.map(i=>c.tiles[i]).join(' '),a=c.seq.join(' '),ok=t===a,lastR=c.seq[c.r.k==='qt'?2:c.seq.length-1];const w=t.includes(lastR);return markG(ok,ok||w,ok||!w&&c.built.length===c.seq.length&&c.built.filter((i,n)=>c.tiles[i]!==c.seq[n]).length<=1,ok?'':`You built: "${t}?"`)}
+ if(c.kind==='b'){if(!c.built.length)return;const t=c.built.map(i=>c.tiles[i]).join(' '),a=c.seq.join(' '),ok=t===a,lastR=c.seq[c.r.k==='qt'?2:c.seq.length-1];const w=!c.sc.x||t.includes(lastR);return markG(ok,ok||w,ok||!w&&c.built.length===c.seq.length&&c.built.filter((i,n)=>c.tiles[i]!==c.seq[n]).length<=1,ok?'':`You built: "${t}?"`)}
  if(c.kind==='t'){const el=$('#ti'),v=squash(el.value);if(!v)return;const acc=c.acc.map(squash),i=acc.indexOf(v),bare=v.replace(/^'(d|ve|s) /,(m,z)=>({d:'had ',ve:'have ',s:'has '}[z])),ok=i>=0||acc.includes(bare);el.blur();
-  const h=c.sc.head,forms=[h,V2(h),V3(h),VG(h),VS(h)],w=ok||(forms.some(f=>(' '+v+' ').includes(' '+f+' '))&&(!c.sc.rest||v.endsWith(squash(c.sc.rest)))),g=ok||(!w&&(c.aux?v.startsWith(squash(c.aux)+' '):true));
+  const h=c.sc.head,forms=[h,V2(h),V3(h),VG(h),VS(h)],W=' '+v+' ',w=ok||!c.sc.x||(forms.some(f=>W.includes(' '+f+' '))&&(!c.sc.rest||W.includes(' '+squash(c.sc.rest)+' '))),skip=new Set([...forms,...squash(c.sc.rest+' '+c.sc.o).split(' ')]),
+   g=ok||(!w&&(c.r.g==='q'?squash(c.ans).split(' ').filter(z=>!skip.has(z)).every(z=>W.includes(' '+z+' ')):c.aux?v.startsWith(squash(c.aux)+' '):true));
   return markG(ok,w,g,ok?(i>0?`Also fine. The most natural form here is "${c.ans}".`:''):`You wrote "${el.value.trim()}".`)}
  if(c.kind==='f'){const F=formsOf(c.f);let all=true;c.res=F.map((a,n)=>{if(n===c.give)return true;const v=norm($('#gf'+n).value);c.vals[n]=$('#gf'+n).value.trim();if(!v)all=all&&false;const full=[...a,...(n===1&&c.f.b==='be'?['was were','was','were']:[])];return full.some(z=>v===z||v===norm(z+' '+c.rest))});
   if(!c.vals.some((z,n)=>n!==c.give&&z)||(!all&&!Q.force)){const e=[0,1,2].find(n=>n!==c.give&&!c.vals[n]);const q=$('#gf'+e);q&&q.focus({preventScroll:true});return}
@@ -2661,10 +2792,11 @@ function gCheck(){const c=Q.cur;if(Q.ans!==null)return;
 function gShow(){const c=Q.cur;if(c.kind==='f'){c.res=[0,1,2].map(n=>n===c.give);c.vals=c.vals.map((v,n)=>n===c.give?v:($('#gf'+n)||{}).value||'')}document.activeElement&&document.activeElement.blur();markG(false,false,false)}
 const gSent=(pre,mid,post)=>`${esc(pre)} ${mid} ${/^[,.]/.test(post)?'':' '}${esc(post)}`.replace(/ +([,.])/g,'$1');
 const ruleBody=r=>`<p class="qlab">${r.g==='p'?'Past tenses':'Questions'}</p><h2 class="rh">${esc(r.n)}</h2><p class="rhow">${esc(r.how)}</p>${timeline(r.tl)}<ul class="rex">${r.ex.map(e=>`<li>${e}</li>`).join('')}</ul>`;
-function renderG(){const el=$('#v-quiz'),t=Q.n,bar=(p,s)=>`<div class="fbar"><button class="xbtn" data-act="modes" aria-label="Quit round">${ICO.x}</button><div class="fprog"><i style="width:${p}%"></i></div><span>${s}</span></div>`;
+function renderG(){const el=$(view==='gram'?'#v-gram':'#v-quiz'),t=Q.n,bar=(p,s)=>`<div class="fbar"><button class="xbtn" data-act="modes" aria-label="Quit round">${ICO.x}</button><div class="fprog"><i style="width:${p}%"></i></div><span>${s}</span></div>`;
  const wrap=(b,acts,cls='',pills='',top)=>`<div class="fs">${top||bar((Q.i+(Q.ans!==null?1:0))/t*100,`${Q.i+1} of ${t}`)}<div class="fbody"><div class="fpad ${cls}">${b}</div></div><div class="fact ${acts===null?'ghost':''}">${pills?`<div class="pills">${pills}</div>`:''}<div class="acts">${acts===null?'<button class="btn pri" tabindex="-1">Next</button>':acts}</div></div></div>`;
- if(Q.i>=t){const m=[...new Set(Q.miss)];el.innerHTML=wrap(`<div class="res">${Q.score}/${t}</div><p class="qlab" style="font-size:15px">${Q.score===t?'Perfect round.':`${Q.score>=t*.7?'Solid.':'Keep going.'} ${Q.g==='forms'?'These verbs':'These rules'} will come up more often now.`}</p><ul class="rlist">${m.map(k=>Q.g==='forms'?`<li><b>${esc(k)}</b><span>${esc(formsOf(IRR[k]).slice(1).map(a=>a.join(' or ')).join(', '))}</span></li>`:`<li><button class="link" data-act="g-rule" data-k="${k}">${esc(RUL[k].n)}</button></li>`).join('')}</ul>`,`${m.length?'<button class="btn" data-act="retry">Retry missed</button>':''}<button class="btn pri" data-act="again">New round</button>`,'','<button class="pill" data-act="quiz-home">Done</button><button class="pill" data-act="modes">Change quiz</button>',bar(100,''));return}
+ if(Q.i>=t){const m=[...new Set(Q.miss)];el.innerHTML=wrap(`<div class="res">${Q.score}/${t}</div><p class="qlab" style="font-size:15px">${Q.g==='speak'?`You said ${Q.score} of ${t} without help. Now use one of them for real today.`:Q.score===t?'Perfect round.':`${Q.score>=t*.7?'Solid.':'Keep going.'} What you missed will come up more often now.`}</p><ul class="rlist">${m.map(k=>{const v=k.slice(2);return k[0]==='f'?`<li><b>${esc(v)}</b><span>${esc(formsOf(IRR[v]).slice(1).map(a=>a.join(' or ')).join(', '))}</span></li>`:k[0]==='g'?`<li><button class="link" data-act="g-rule" data-k="${v}">${esc(RUL[v].n)}</button></li>`:`<li><b>${esc(v)}</b><span>${esc(BYID[v].senses[0])}</span></li>`}).join('')}</ul>`,`${m.length?'<button class="btn" data-act="retry">Retry missed</button>':''}<button class="btn pri" data-act="again">New round</button>`,'','<button class="pill" data-act="quiz-home">Done</button><button class="pill" data-act="modes">Change quiz</button>',bar(100,''));return}
  if(Q.intro){el.innerHTML=wrap(`<div class="fmeta"><span class="tag t-w">New rule</span></div>${ruleBody(Q.intro)}`,'<button class="btn pri" data-act="g-go">Try it</button>','q');return}
+ if(Q.cur.kind==='s'){el.innerHTML=renderS(wrap);return}
  const c=Q.cur,done=Q.ans!==null,fbk=Q.fb||{ok:true,w:true,g:true,note:''};
  const next=`<button class="btn pri" data-act="next">${Q.i+1<t?'Next':'See results'}</button>`,right=done&&!fbk.ok&&(c.kind==='t'||c.kind==='b')?'<button class="btn" data-act="g-right">I was right</button>':'';
  if(c.kind==='f'){const F=formsOf(c.f),f=c.f,mean=c.x?c.x.senses[0]:f.m,suf=c.rest?`<span class="fsx">${esc(c.rest)}</span>`:'';
@@ -2672,25 +2804,32 @@ function renderG(){const el=$('#v-quiz'),t=Q.n,bar=(p,s)=>`<div class="fbar"><bu
   el.innerHTML=wrap(`<p class="qlab">Write the missing forms${mean?`. Meaning: ${esc(mean)}`:''}</p><form data-form="g" id="tf">${row(0,'Base form')}${row(1,'Past: yesterday I...')}${row(2,'Third form: I have...')}<button type="submit" hidden></button></form>${done?`<div class="fb ${fbk.ok?'ok':'no'}" role="status"><div class="fbh"><strong>${fbk.ok?'Correct':'Not quite'}</strong>${sayBtn(F.map(a=>a[0]).join(', '),'Hear the three forms','big','a/f'+f.i+'.m4a')}</div><p>${esc(F.map(a=>a[0]).join(', '))}. ${esc(f.tip||pattern(f))}</p></div>`:''}`,done?next:'<button class="btn" data-act="g-show">Show answer</button><button class="btn pri" type="submit" form="tf">Check</button>',done?'q':'');
   if(!done){const i=$('#gf'+[0,1,2].find(n=>n!==c.give));i&&i.focus({preventScroll:true})}return}
  const x=c.sc.x,q=c.r.g==='q',blank='<span class="blank">?</span>',good=`<b class="hv">${esc(c.ans)}</b>`;
- const ask=q?`<p class="qlab">${c.kind==='b'?'Tap the words to build the question':'Pick the right question'}. Use a phrase that means <b class="mn">${esc(c.meaning)}</b></p><div class="dlg"><div class="bub me">${c.kind==='b'&&!done?(c.built.length?c.built.map((i,n)=>`<button class="tk" data-act="g-un" data-n="${n}">${esc(c.tiles[i])}</button>`).join(' '):'<span class="mut">Your question</span>')+(c.built.length?' ?':''):done?good:blank}</div><div class="bub">${esc(c.reply)}</div></div>`
-  :`<p class="qlab">${c.kind==='t'?'Type':'Pick'} the missing words. They mean <b class="mn">${esc(c.meaning)}</b></p><div class="prompt">${gSent(c.pre,done?good:blank,c.post)}</div>`;
+ const mean=x?(q?` Use a phrase that means <b class="mn">${esc(c.meaning)}</b>`:` They mean <b class="mn">${esc(c.meaning)}</b>`):'',task=q?(c.r.k==='qt'&&c.kind==='t'?'Say it happened, then check it with a tag like "isn\'t it?"':c.kind==='b'?'Tap the words to build the question':c.kind==='t'?'Type the question':'Pick the right question'):x?(c.kind==='t'?'Type the missing words':'Pick the missing words'):c.kind==='t'?'Put the verb in the right form':'Pick the right form';
+ const chips=q&&c.kind==='t'&&!done?`<div class="chips2">${[...c.chips,x?firstLetters(x.v):c.sc.head,c.obj].filter(Boolean).map(z=>`<span>${esc(z)}</span>`).join('')}</div>`:'';
+ const ask=q?`<p class="qlab">${task}.${mean}</p><div class="dlg"><div class="bub me">${c.kind==='b'&&!done?(c.built.length?c.built.map((i,n)=>`<button class="tk" data-act="g-un" data-n="${n}">${esc(c.tiles[i])}</button>`).join(' '):'<span class="mut">Your question</span>')+(c.built.length?' ?':''):done?good:blank}</div><div class="bub">${esc(c.reply)}</div></div>${chips}`
+  :`<p class="qlab">${task}.${mean}</p><div class="prompt">${gSent(c.pre,done?good:blank+(!x&&c.kind==='t'?` <span class="vb">(${esc(c.sc.head)}${c.cue?', '+esc(c.cue):''})</span>`:''),c.post)}</div>`;
  const opts=c.kind==='c'?`<div class="opts ${done?'answered':''}">${c.opts.map((o,i)=>`<button class="opt ${!done?'':o.ok?'ok':Q.sel===i?'no':''}" data-act="opt" data-i="${i}" ${done?'aria-disabled="true"':''}><span>${esc(o.t)}</span></button>`).join('')}</div>`:'';
  const bank=c.kind==='b'&&!done?`<div class="bank">${c.tiles.map((w,i)=>`<button class="tk ${c.built.includes(i)?'used':''}" data-act="g-tile" data-i="${i}" ${c.built.includes(i)?'disabled':''}>${esc(w)}</button>`).join('')}</div>`:'';
- const inp=c.kind==='t'&&!done?`<p class="hintl">${esc((c.cue?c.cue+' + ':'')+firstLetters(x.v))}</p><form data-form="g" id="tf"><input type="text" id="ti" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="all the missing words"></form>`:'';
+ const inp=c.kind==='t'&&!done?`${!q&&x?`<p class="hintl">${esc((c.cue?c.cue+' + ':'')+firstLetters(x.v))}</p>`:''}<form data-form="g" id="tf">${q?'<textarea id="ti" rows="2" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Your question" placeholder="the whole question"></textarea>':'<input type="text" id="ti" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="all the missing words">'}</form>`:'';
  const ghost=!done&&c.kind==='c';let fb='';
- if(done||ghost){const o=c.kind==='c'&&done?c.opts[Q.sel]:null,head=fbk.ok?'Correct':fbk.w&&!fbk.g?'Grammar is wrong':!fbk.w&&fbk.g?'Phrase is wrong':'Both are wrong';
-  fb=`<div class="fb ${ghost?'ghost':fbk.ok?'ok':'no'}" ${ghost?'aria-hidden="true"':'role="status"'}><div class="fbh"><strong>${head}</strong><button class="link rl" data-act="g-rule" data-k="${c.r.k}">Rule</button>${sayBtn(x.v,'Hear "'+x.v+'"','big','a/v'+x.i+'.m4a')}</div>${fbk.note?`<p>${esc(fbk.note)}</p>`:''}<p><b>${esc(x.v)}</b>: ${esc(c.meaning)}${o&&!o.w?`. <span class="mut">Not ${esc(c.other.x.v)}: ${esc(c.other.sense)}</span>`:''}</p><p>${esc(c.r.why)}</p>${q?'':timeline(c.r.tl)}</div>`}
+ if(done||ghost){const o=c.kind==='c'&&done?c.opts[Q.sel]:null,head=fbk.ok?'Correct':!x?'Not quite':fbk.w&&!fbk.g?'Grammar is wrong':!fbk.w&&fbk.g?'Phrase is wrong':'Both are wrong';
+  fb=`<div class="fb ${ghost?'ghost':fbk.ok?'ok':'no'}" ${ghost?'aria-hidden="true"':'role="status"'}><div class="fbh"><strong>${head}</strong><button class="link rl" data-act="g-rule" data-k="${c.r.k}">Rule</button>${x?sayBtn(x.v,'Hear "'+x.v+'"','big','a/v'+x.i+'.m4a'):''}</div>${fbk.note?`<p>${esc(fbk.note)}</p>`:''}${x?`<p><b>${esc(x.v)}</b>: ${esc(c.meaning)}${o&&!o.w?`. <span class="mut">Not ${esc(c.other.x.v)}: ${esc(c.other.sense)}</span>`:''}</p>`:''}<p>${esc(c.r.why)}</p>${q?'':timeline(c.r.tl)}</div>`}
  const acts=done?right+next:ghost?null:'<button class="btn" data-act="g-show">Show answer</button>'+(c.kind==='b'?`<button class="btn pri" data-act="g-check" ${c.built.length?'':'disabled'}>Check</button>`:'<button class="btn pri" type="submit" form="tf">Check</button>');
  el.innerHTML=wrap(ask+opts+bank+inp+fb,acts,c.kind==='t'&&!done?'':'q');
- if(!done&&c.kind==='t'){const i=$('#ti');i&&i.focus({preventScroll:true})}}
+ if(!done&&c.kind==='t'){const i=$('#ti');if(i){i.focus({preventScroll:true});if(q)i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gCheck()}}}}}
 function pattern(f){const a=f.b,b=f.p[0],c=f.q[0];return a===b&&b===c?'All three forms are the same.':b===c?'The second and third forms are the same.':a===c?'The third form is the same as the first.':/^(.*)i(.*)$/.test(a)&&/a/.test(b)&&/u/.test(c)?'Pattern: i, a, u, like sing, sang, sung.':/n$/.test(c)?'All three are different, and the third ends in -n.':'All three forms are different.'}
 /* one rule on its own screen, over whatever is open */
 function openRule(k){const r=RUL[k],m=card(r.id);$('#gsheet').innerHTML=`<div class="fs" style="z-index:25"><div class="fbar"><button class="xbtn" data-act="g-close" aria-label="Close">${ICO.x}</button><span style="flex:1"></span><span>${m?`Right ${m[2]}, wrong ${m[3]}`:'Not practiced yet'}</span></div><div class="fbody"><div class="fpad q">${ruleBody(r)}</div></div><div class="fact"><div class="acts">${Q&&Q.g?'<button class="btn pri" data-act="g-close">Back to the quiz</button>':`<button class="btn pri" data-act="g-practice" data-k="${k}">Practice this rule</button>`}</div></div></div>`;setFocus()}
 const gStat=id=>{const c=card(id);return !c?['new','Not yet']:c[4]>=21?['mastered','Strong']:isHard(c)?['hard','Weak']:['learning','Learning']};
-function gStats(){const met=FV.filter(f=>S.p['f:'+f.b]),st=met.filter(f=>card('f:'+f.b)[4]>=21).length,wk=met.filter(f=>isHard(card('f:'+f.b))).slice(0,8);
- return `<div class="sec"><h3>Grammar</h3><p class="lab">Tap a rule to read it or practice it.</p><ul class="rlist">${RULES.map(r=>{const s=gStat(r.id);return `<li><button data-act="g-rule" data-k="${r.k}"><span>${esc(r.n)}</span><small>${s[1]}</small><i class="dot ${s[0]}"></i></button></li>`}).join('')}</ul></div>
+const G_MODES=[{k:'gram',n:'Grammar',d:'Tenses and questions with simple verbs'},{k:'forms',n:'Verb forms',d:'Go, went, gone'},{k:'both',n:'Both',d:'Grammar and verb forms take turns'},{k:'phr',n:'With my phrases',d:'Phrasal verbs and idioms inside the questions'}];
+function renderGram(){const el=$('#v-gram'),met=FV.filter(f=>S.p['f:'+f.b]),st=met.filter(f=>card('f:'+f.b)[4]>=21).length,wk=met.filter(f=>isHard(card('f:'+f.b))).slice(0,8),m=gMode;
+ el.innerHTML=`<p class="flab" style="margin-top:0">Quiz</p><div class="modes">${G_MODES.map(o=>`<button class="mode" data-act="g-mode" data-k="${o.k}" aria-pressed="${m===o.k}"><b>${o.n}</b><span>${o.d}</span></button>`).join('')}</div>
+ ${m!=='forms'?`<p class="flab">Which rules</p>${seg('g-focus',[['smart','All'],['p','Past tenses'],['q','Questions']],gFocus,'Which rules')}`:''}
+ ${m==='forms'||m==='both'?`<p class="flab">Which verbs</p>${seg('g-verbs',[['smart','All'],['com','Common'],['hard','Rare']],fFocus,'Which verbs')}`:''}
+ ${m!=='forms'?`<p class="flab">How to answer</p>${seg('g-style',[['mix','Mixed'],['type','Typing only']],gStyle,'How to answer')}`:''}
+ <button class="btn pri" style="width:100%;min-height:56px;margin-top:8px" data-act="g-start">Start 10 questions</button>
+ <div class="sec"><h3>Rules</h3><p class="lab">Tap a rule to read it or practice it.</p><ul class="rlist">${RULES.map(r=>{const s=gStat(r.id);return `<li><button data-act="g-rule" data-k="${r.k}"><span>${esc(r.n)}</span><small>${s[1]}</small><i class="dot ${s[0]}"></i></button></li>`}).join('')}</ul></div>
  <div class="sec"><h3>Verb forms</h3><p class="lab">${met.length} of ${FV.length} irregular verbs practiced, ${st} strong.${wk.length?` Weak: ${wk.map(f=>esc(f.b)).join(', ')}.`:''}</p></div>`}
-const G_MODES=[{k:'gram',n:'Word + grammar',d:'The right phrase in the right tense or question'},{k:'forms',n:'Verb forms',d:'Go, went, gone, with phrasal and rare verbs'}];
 function gAct(a,b){
  if(a==='g-go'){Q.intro=null;renderQuiz()}
  else if(a==='g-tile'){Q.cur.built.push(+b.dataset.i);renderQuiz()}
@@ -2698,8 +2837,176 @@ function gAct(a,b){
  else if(a==='g-check')gCheck();else if(a==='g-show')gShow();else if(a==='g-right')gRight();
  else if(a==='g-rule')openRule(b.dataset.k);
  else if(a==='g-close'){$('#gsheet').innerHTML='';setFocus()}
- else if(a==='g-practice'){const k=b.dataset.k;$('#gsheet').innerHTML='';gFocus=k;qMode='gram';Q=null;setView('quiz');startG()}
- else if(a==='gset'){if(qMode==='gram')gFocus=b.dataset.k;else fFocus=b.dataset.k;renderQuiz()}}
+ else if(a==='g-practice'){const k=b.dataset.k;Q=null;if(view!=='gram')setView('gram');$('#gsheet').innerHTML='';startG('gram',null,k)}
+ else if(a==='g-mode'){gMode=b.dataset.k;saveG();renderGram()}else if(a==='g-focus'){gFocus=b.dataset.k;saveG();renderGram()}
+ else if(a==='g-verbs'){fFocus=b.dataset.k;saveG();renderGram()}else if(a==='g-style'){gStyle=b.dataset.k;saveG();renderGram()}
+ else if(a==='g-start')startG(gMode);
+ else if(a==='s-hint'){Q.hint=1;renderQuiz()}else if(a==='s-show'){Q.shown=1;Q.hint=0;renderQuiz()}else if(a==='s-rate')markS(+b.dataset.q)
+ else if(a==='five')openFive();else if(a==='five-use')useIt(b.dataset.id);else if(a==='five-undo')useIt(b.dataset.id,-1);else if(a==='five-swap')swapFive(b.dataset.id);
+ else if(a==='five-word')openWord(b.dataset.id);else if(a==='five-add')addFive(b.dataset.id);
+ else if(a==='five-speak'){$('#gsheet').innerHTML='';Q=null;setView('quiz');qMode='speak';startG('speak')}}
+
+
+/* ---------- Speak: situation -> phrase -> out loud ---------- */
+const SIT={};`figure out|Your laptop suddenly won't start. A friend asks if you know what's wrong with it.|Not yet, I'm still trying to figure it out.|I can't figure out what happened. It worked this morning.
+find out|You just learned the exam was moved to Monday. Tell a classmate.|Hey, I just found out the exam is on Monday now.|Did you find out about the exam? They moved it to Monday.
+run into|You met an old classmate at the store by accident. Tell your friend.|Guess who I ran into at the store today!|I ran into an old classmate at Safeway. We hadn't talked in years.
+run out of|You want to make coffee, but there's no milk left. Tell your roommate.|We ran out of milk. Can you grab some on your way home?|I think we're running out of everything. No milk again.
+put off|You were supposed to do laundry three days ago. Admit it.|I keep putting off my laundry.|I put it off again. I'll do it tomorrow, I swear.
+call off|The professor is sick, so there's no class today. Text the group chat.|Class got called off today, the professor is sick.|They called off the lecture. Go back to sleep.
+give up|Your friend wants to quit after one bad grade. Say something supportive.|Don't give up after one bad test.|You've worked too hard to give up now.
+look into|A customer reports a bug. You'll check it later today.|Thanks for telling us. I'll look into it today.|I'm looking into it now and I'll let you know what I find.
+look forward to|You're meeting a friend's band tonight. Say you're excited.|I'm really looking forward to the show tonight.|I've been looking forward to this all week.
+come up with|Your team needs a name for the project by tomorrow.|We need to come up with a name by tomorrow.|I came up with a few ideas last night. Want to hear them?
+hang out|You want to see a friend this weekend, no special plan.|Want to hang out this weekend?|We should hang out sometime. Are you free on Saturday?
+show up|The guest speaker never came. Tell someone who missed the event.|The speaker didn't even show up.|We waited for an hour, and nobody showed up.
+wake up|Explain why you missed the morning lecture.|I didn't wake up in time.|I woke up at ten and it was already over.
+stay up|You look tired. Your friend asks why.|I stayed up until three finishing my project.|I stayed up way too late last night.
+sleep in|It's Saturday morning, and you have no plans. Say what you'll do.|I'm going to sleep in tomorrow. Don't call me before ten.|I finally got to sleep in today.
+pick up|Your friend lands at the airport tonight. Offer to drive there.|What time do you land? I can pick you up.|I'll pick you up at the airport.
+drop off|You're driving past your friend's dorm. Offer a ride.|I can drop you off at your dorm.|Want me to drop you off on the way?
+turn down|You got a job offer but said no. Tell a friend.|I turned down the offer. The pay was too low.|They offered me the job, but I turned it down.
+sign up|There's a free workshop. Tell a friend how to join.|You have to sign up online before Friday.|I signed up already. You should too.
+fill out|The office needs your information before the appointment.|Do I need to fill out a form first?|I filled out the form last week. Did you get it?
+hand in|Ask a classmate about the homework deadline.|When do we have to hand in the homework?|Did you hand in your essay yet?
+catch up|You missed a week of classes because you were sick.|I missed a week, so I have a lot to catch up on.|Can I see your notes? I need to catch up.
+work out|A friend asks what you do after class.|I usually work out after class.|I try to work out three times a week.
+break down|Explain why you're an hour late by car.|Sorry, my car broke down on the highway.|The car broke down, so I had to take a bus.
+break up|Your friend looks sad. You heard their relationship ended.|I heard you two broke up. Are you okay?|They broke up last week, so be nice to him.
+get over|Your friend still thinks about an ex after two years.|It's been two years. You need to get over her.|It took me a while to get over it.
+get along with|A friend asks what your roommate is like.|He's great. We get along really well.|I get along with him, but he's a bit messy.
+put up with|Your upstairs neighbor plays drums at midnight.|I can't put up with this noise anymore.|How do you put up with that every night?
+deal with|You have a small problem with your bank. Say you'll handle it tomorrow.|I'll deal with it tomorrow.|I have to deal with the bank first.
+get rid of|You're moving and have an old desk.|I need to get rid of this desk. Do you want it?|We're trying to get rid of half our stuff before the move.
+throw away|Someone is about to put your notes in the trash.|Wait, don't throw that away! Those are my notes.|Did you throw away the paper that was here?
+back up|A friend's phone broke, and all photos are gone.|Didn't you back up your photos?|That's why I back everything up.
+set up|You bought a new router. Ask for help.|Can you help me set up the router?|It took me an hour to set it up.
+check out|You found a great new café. Recommend it.|You should check out the new café on Telegraph.|I checked it out yesterday. It's really good.
+turn off|You're leaving, and the lights are on.|Can you turn off the lights?|Did you turn off the stove?
+slow down|Your friend explains something much too fast.|Wait, slow down. I'm lost.|Can you slow down a bit? I'm taking notes.
+speak up|You can't hear someone in an online meeting.|Sorry, could you speak up a little?|You're really quiet. Can you speak up?
+hold on|Someone calls while you're looking for a pen.|Hold on, let me grab a pen.|Can you hold on a second?
+calm down|Your friend panics because of a small mistake.|Calm down, it's not a big deal.|Take a breath and calm down. We can fix it.
+go over|You want to check the slides with your team before presenting.|Can we go over the slides one more time?|Let's go over it quickly before we start.
+point out|A teammate noticed an error in your code. Thank them.|Good catch. Thanks for pointing that out.|She pointed out a bug I completely missed.
+bring up|You want to discuss money, but it's awkward.|I don't know how to bring it up.|I hate to bring this up, but you still owe me twenty dollars.
+let down|You promised to help and couldn't. Apologize.|I'm sorry I let you down.|I really don't want to let the team down.
+make up|Your friend's excuse sounds fake.|Did you just make that up?|He made up some story about his dog.
+end up|Tell a friend how the evening went. You planned to study but watched movies.|I was going to study, but I ended up watching movies.|We ended up staying home.
+turn out|You thought the class would be boring. It was great.|It turned out to be really good.|Turns out the class is actually fun.
+come across|You found a useful article by chance. Share it.|I came across this article and thought of you.|I came across a really cool project on GitHub.
+sort out|Your visa papers are a mess.|I need to sort out my visa stuff this week.|Don't worry, we'll sort it out.
+narrow down|You have ten project ideas and need one.|Let's narrow it down to three.|I've narrowed it down to two options.
+wrap up|The meeting should end in five minutes.|Let's wrap up, we only have five minutes.|Okay, I think we can wrap it up here.
+follow up|You applied for a job a week ago and heard nothing.|I'm going to follow up with them tomorrow.|Hi, I just wanted to follow up on my application.
+reach out|Tell a new teammate they can ask you anything.|Feel free to reach out if you have questions.|If you get stuck, just reach out.
+fill in|You missed the meeting. Ask a coworker for the details.|I missed the meeting. Can you fill me in?|I'll fill you in after lunch.
+circle back|The discussion goes off topic in a meeting.|Let's circle back to that later.|Can we circle back to the budget question?
+push back|The team can't finish by Friday.|Can we push the deadline back to Monday?|We had to push back the launch by a week.
+sign off on|You need your manager's approval before you start.|My manager still has to sign off on it.|Did she sign off on the design?
+weigh in|You want everyone's opinion in a meeting.|Does anyone else want to weigh in?|I'd like Sarah to weigh in on this.
+chill out|Your friend is stressed on vacation.|Chill out, we're on vacation.|I just want to chill out this weekend.
+freak out|You lost your passport for ten minutes. Describe it.|I totally freaked out.|Don't freak out, but I can't find my passport.
+mess up|You sent the wrong file to the professor.|I messed up. I sent him the wrong file.|I really messed that one up.
+screw up|You forgot an important deadline.|I screwed up. I missed the deadline.|Don't screw this up, it's important.
+pass out|A friend went to bed the second they got home.|He passed out on the couch.|I was so tired that I passed out in my clothes.
+bail on|A friend canceled dinner at the last minute again.|He bailed on us again.|Please don't bail on me tonight.
+crash at|The last train is gone. Ask to stay at a friend's place.|Can I crash at your place tonight?|I missed the last train, so I crashed at Leo's.
+rip off|You paid thirty dollars for a bad sandwich.|Thirty dollars? They ripped me off.|Don't eat there, it's a total rip-off.
+zone out|You didn't hear the question in class.|Sorry, I zoned out for a second.|I always zone out in that class.
+show off|A guy talks about his expensive watch all the time.|He's just showing off.|Stop showing off, we get it.
+chip in|You're buying a birthday present together.|Do you want to chip in for her gift?|We all chipped in and got him headphones.
+burn out|You've been working every day for two months.|I need a break, or I'm going to burn out.|I burned out last semester, so I'm taking it slow.
+cut back|You drink six coffees a day.|I need to cut back on coffee.|I'm trying to cut back.
+break the ice|You're starting a meeting with people who don't know each other.|Let's do a quick round of names to break the ice.|He told a joke to break the ice.
+piece of cake|A friend is nervous about an easy driving test.|Relax, it's a piece of cake.|The test was a piece of cake.
+under the weather|You feel a little sick and want to skip a meeting.|I'm feeling a bit under the weather today.|I'm under the weather, so I'll join online.
+call it a day|You've been coding for ten hours with a friend.|I'm exhausted. Let's call it a day.|I think it's time to call it a day.
+out of the blue|A friend you haven't heard from in years texts you.|She texted me completely out of the blue.|He called me out of the blue yesterday.
+no big deal|Someone apologizes for being five minutes late.|It's fine, no big deal.|Don't worry about it. It's no big deal.
+on the fence|You can't decide whether to take a class.|I'm still on the fence about it.|I was on the fence, but I think I'll take it.
+take it easy|A friend just got out of the hospital.|Take it easy for a few days, okay?|You should take it easy this week.
+up in the air|Someone asks about your summer plans.|I don't know yet, everything's still up in the air.|My summer plans are up in the air.
+keep an eye on|You're leaving your bag for a minute in the library.|Could you keep an eye on my bag for a minute?|I'll keep an eye on your stuff.
+sleep on it|Someone wants an answer to a big question tonight.|Let me sleep on it.|I'd like to sleep on it and tell you tomorrow.
+get the hang of|You started skiing yesterday and it's getting easier.|I'm starting to get the hang of it.|It takes a while, but you'll get the hang of it.
+give someone a hand|A roommate is carrying heavy boxes.|Do you need a hand? Let me give you a hand with that.|Can you give me a hand with these boxes?
+hit the road|It's late, and you have a long drive home.|It's getting late. I should hit the road.|We have to hit the road early tomorrow.
+long story short|A friend asks why you moved out. It's a complicated story.|Long story short, my roommate was awful.|Long story short, I found a cheaper place.
+so far so good|Someone asks about your first week at a new job.|So far so good. Everyone's really nice.|So far so good, but it's only been a week.
+play it by ear|You don't know what time you'll finish. A friend wants a plan.|Let's play it by ear.|I'm not sure when I'm done, so let's play it by ear.
+cut to the chase|Someone talks for ten minutes without getting to the point.|Can you cut to the chase?|I'll cut to the chase: we need more time.
+lose track of time|You're late because you were deep in a project.|Sorry, I lost track of time.|I always lose track of time when I code.
+get on someone's nerves|Your roommate hums all day.|His humming is getting on my nerves.|Sorry, am I getting on your nerves?
+keep in touch|You're saying goodbye after a summer program.|Let's keep in touch!|We should keep in touch. What's your number?
+in the long run|A friend asks why you bought expensive shoes.|They'll save me money in the long run.|It's worth it in the long run.
+have a lot on your plate|Someone asks you to join one more club.|I'd love to, but I have a lot on my plate right now.|I've got too much on my plate this semester.
+not my cup of tea|A friend invites you to the opera.|Thanks, but opera isn't really my cup of tea.|Horror movies are not my cup of tea.
+take a rain check|You're too tired for dinner tonight but want to go another day.|Can I take a rain check? I'm really tired.|I'll have to take a rain check, but let's go next week.
+fair enough|A friend explains why he can't come, and it makes sense.|Fair enough. Next time, then.|Okay, fair enough.
+sounds like a plan|A friend suggests pizza at seven, then a movie.|Sounds like a plan!|Pizza at seven? Sounds like a plan.
+my bad|You took someone's seat by accident.|Oh, my bad. I didn't know it was yours.|That was my bad, sorry.
+no worries|Someone thanks you for a small favor.|No worries!|No worries, happy to help.
+got your back|A friend is scared to present alone.|Don't worry, I've got your back.|We've got your back if anything goes wrong.
+it is what it is|Your flight is delayed four hours, and nothing helps.|It is what it is.|We can't change it. It is what it is.
+on the same page|Before a group project starts, check that everybody understands the plan.|I just want to make sure we're on the same page.|Are we all on the same page?
+touch base|You want a short chat with a coworker next week.|Let's touch base next week.|Can we touch base on Tuesday?
+ballpark figure|You ask a mechanic about the price, but not the exact one.|Can you give me a ballpark figure?|I don't need the exact price, just a ballpark figure.
+get the ball rolling|The team has talked for an hour, and nobody has started.|Let's get the ball rolling.|I'll make a document to get the ball rolling.
+drop the ball|You forgot to email the client.|I dropped the ball on that. Sorry.|I'm sorry, I totally dropped the ball.
+keep someone in the loop|You won't be at the next meetings but want to know what happens.|Please keep me in the loop.|I'll keep you in the loop.
+up to speed|A new person joins your project.|Let me bring you up to speed.|It took me a week to get up to speed.
+hit the ground running|An interviewer asks how fast you can start.|I know these tools, so I can hit the ground running.|I want to hit the ground running in my first week.
+pick someone's brain|You want advice from someone who works at a company you like.|Could I pick your brain about your job sometime?|I'd love to pick your brain over coffee.
+heads-up|You'll be ten minutes late. Warn your friend.|Just a heads-up, I'll be ten minutes late.|Thanks for the heads-up.
+from scratch|Your code is such a mess that you delete all of it.|I'm going to rewrite it from scratch.|I had to start from scratch.
+crunch time|It's the week before finals.|I can't go out, it's crunch time.|Next week is crunch time for us.
+hit a wall|You've been stuck on one bug for hours.|I've hit a wall with this bug.|I hit a wall. Can you take a look?
+a no-brainer|A friend got a free trip and asks if she should go.|That's a no-brainer. Go!|It's free? That's a no-brainer.
+bite off more than you can chew|You took six classes and regret it.|I think I bit off more than I can chew.|Six classes? Don't bite off more than you can chew.
+low-key|You secretly like a silly pop song.|I low-key love this song.|I'm low-key obsessed with it.
+down for|A friend suggests tacos at midnight.|I'm down for tacos.|Sure, I'm down for that.
+hard pass|A friend invites you to a 6 a.m. run in the rain.|Yeah, that's a hard pass.|Six in the morning? Hard pass.
+for real|A friend says he's dropping out to become a DJ.|Wait, for real?|Are you for real right now?
+hits different|You drink cold water after a long run.|Cold water after a run just hits different.|Homemade food hits different.
+the last straw|Your roommate ate your food for the tenth time.|That was the last straw. I'm moving out.|Eating my leftovers was the last straw.
+by heart|You know all the words of a song.|I know this song by heart.|You don't have to learn it by heart.
+once in a blue moon|Someone asks if you go to church, clubs or the opera. Almost never.|Once in a blue moon, maybe.|I only go there once in a blue moon.
+fuck up|You deleted the whole database. Tell a close friend.|I fucked up. I deleted everything.|I really fucked up this time.
+piss off|Someone parked in your spot again.|It really pisses me off.|I'm so pissed off right now.
+pain in the ass|A friend asks how it is to get a visa.|It's a pain in the ass.|All the paperwork is a pain in the ass.
+shit show|A friend asks how the group presentation went. It was chaos.|It was a total shit show.|What a shit show. Nothing worked.
+bullshit|A friend repeats an excuse nobody believes.|That's bullshit, and you know it.|Come on, that's such bullshit.
+get your shit together|You've missed three deadlines and want to change.|I need to get my shit together.|I'm finally getting my shit together.`.split('\n').forEach((l,i)=>{const [id,q,a,b]=l.split('|');SIT[id]={i,q,a:[a,b]}});
+const OWN=['Say something true about your own life, in the past.','Ask a friend a question with it.','Say it in the negative: something you don\'t do or didn\'t do.','Say something you plan to do.'];
+function makeS(key){let id=key;const mine=five().map(z=>z.id);
+ if(!id){const free=mine.filter(z=>!Q.used.has(z)&&uses(z)<3);if(free.length&&Q.i<Math.max(5,free.length))id=one(free);
+  else{let c=Object.keys(SIT).filter(z=>!Q.used.has(z)&&active(BYID[z]));const st=c.filter(z=>S.p[z]);if(st.length>=4)c=st;
+   id=wpick(c,c.map(z=>{const m=card('s:'+z);return m?0.2+3*(1-recall(m))+(m[1]<=now()?1:0):1+BYID[z].pop/60}),1)[0]}}
+ Q.used.add(id);Q.hint=0;Q.shown=0;const x=BYID[id],t=SIT[id],m=card('s:'+id),own=!t||(m&&m[10]>0&&m[10]%2===1);
+ return own?{kind:'s',x,own:true,q:one(OWN),ex:shuffle(x.ex.map((e,k)=>[e,'a/v'+x.i+'e'+k+'.m4a'])).slice(0,3)}:{kind:'s',x,q:t.q,ex:t.a.map((e,k)=>[e,'a/s'+t.i+'ab'[k]+'.m4a'])}}
+function renderS(wrap){const c=Q.cur,x=c.x,plainEx=(e,cl)=>`<button class="exb" data-act="say" data-t="${esc(plain(e))}"${HAS_AUDIO?` data-a="${cl}"`:''}><span>${e.includes('[')?exHTML(e):esc(e)}</span>${SPK2}</button>`;
+ return wrap(`<p class="qlab">${c.own?'Use this phrase. Say it out loud':'Answer out loud, with a phrase you know'}</p>${c.own?`<div class="qhd">${tiles(x)}</div><p class="qlab">${esc(x.senses.join('; '))}</p>`:''}<p class="prompt">${esc(c.q)}</p>
+ ${Q.hint?`<p class="hintl" style="font-size:1.2em">${esc(firstLetters(x.v))}</p><p class="qlab">${esc(x.senses[0])}</p>`:''}
+ ${Q.shown?`<div class="fb ok">${c.own?'<p class="qlab" style="margin:0 0 .3em">Examples. Was yours built the same way?</p>':`<div class="fbh"><strong>${esc(x.v)}</strong>${x.rude?'<span class="tag rude">Rude</span>':''}</div><p class="qlab" style="margin:.2em 0 .3em">Natural answers. Tap to hear one, then repeat it.</p>`}${c.ex.map(([e,cl])=>plainEx(e,cl)).join('')}</div><p class="qlab" style="margin:.9em 0 0;text-align:center">How did it go?</p>`:''}`,
+ Q.shown?'<button class="btn bad" data-act="s-rate" data-q="0">Couldn\'t</button><button class="btn" data-act="s-rate" data-q="1">Slowly</button><button class="btn pri" data-act="s-rate" data-q="2">Easily</button>':`${c.own||Q.hint?'':'<button class="btn" data-act="s-hint">Hint</button>'}<button class="btn pri" data-act="s-show">I said it</button>`,'q')}
+function markS(q){const id=Q.cur.x.id;rate('s:'+id,q);if(q>0)Q.score++;else{Q.miss.push('s:'+id);again('s:'+id,3)}stats();Q.i++;if(Q.i<Q.n)nextG();renderQuiz()}
+
+/* ---------- My 5 phrases: use each one 3 times in real life ----------
+   Stored as S.p["u:phrase"] = [state (1 in my five, 2 finished), since, uses, ...] so it syncs and backs up with the rest */
+const uRec=id=>S.p['u:'+id],uses=id=>uRec(id)?uRec(id)[2]:0;
+const five=()=>Object.keys(S.p).filter(k=>k.startsWith('u:')&&S.p[k][0]===1&&BYID[k.slice(2)]).map(k=>({id:k.slice(2),t:S.p[k][1],n:S.p[k][2]})).sort((a,b)=>a.t-b.t);
+function setU(id,f){const c=uRec(id)?uRec(id).slice():[0,0,0,0,0,5,0,0,0,0,0];f(c);c[6]=now();c[10]++;S.p['u:'+id]=c;S.t=now();save()}
+const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return +d};
+function fillFive(){for(const z of five())if(skipped(z.id)||(z.n>=3&&uRec(z.id)[6]<monday()))setU(z.id,c=>{c[0]=2});
+ let n=five().length;while(n<5){const c=Object.keys(SIT).filter(id=>!uRec(id)&&active(BYID[id])&&!BYID[id].rude);if(!c.length)break;
+  const id=wpick(c,c.map(id=>{const m=card(id);return Math.pow(BYID[id].pop/50,2)*(m?(m[4]>=2?3:2):0.4)}),1)[0];n++;setU(id,c=>{c[0]=1;c[1]=now()+n})}}
+function swapFive(id){setU(id,c=>{c[0]=c[2]>=3?2:0});const t=uRec(id)[1];fillFive();const nw=five().pop();if(nw)setU(nw.id,c=>{c[1]=t});openFive()}
+function useIt(id,d=1){setU(id,c=>{c[2]=Math.max(0,c[2]+d)});openFive();const n=uses(id);if(d>0)toast(n>=3?`<b>${esc(id)}</b> is active now. It's yours.`:`Nice. ${3-n} more for <b>${esc(id)}</b>`,'five-undo',id)}
+function addFive(id){const f=five();if(f.some(z=>z.id===id))return;let msg='Added to your 5 phrases';if(f.length>=5){const out=f.slice().sort((a,b)=>(b.n>=3)-(a.n>=3)||a.n-b.n||b.t-a.t)[0];setU(out.id,c=>{c[0]=c[2]>=3?2:0});msg+=`. It replaced <b>${esc(out.id)}</b>`}setU(id,c=>{c[0]=1;c[1]=now()});toast(msg);renderSheet()}
+const activeN=()=>Object.keys(S.p).filter(k=>k.startsWith('u:')&&S.p[k][2]>=3).length;
+function openFive(){fillFive();$('#gsheet').innerHTML=`<div class="fs" style="z-index:25"><div class="fbar"><button class="xbtn" data-act="g-close" aria-label="Close">${ICO.x}</button><span style="flex:1"></span><span>${activeN()} active so far</span></div><div class="fbody"><div class="fpad"><h2 class="rh">My 5 phrases</h2><p class="qlab">Use each one 3 times in real life: a text, a chat, a class. Then it's active.</p><ul class="five">${five().map(z=>`<li><button class="fw" data-act="five-word" data-id="${esc(z.id)}"><b>${esc(z.id)}</b><small>${esc(BYID[z.id].senses[0])}</small></button><span class="pips" aria-label="${z.n} of 3">${[0,1,2].map(i=>`<i class="${i<z.n?'on':''}"></i>`).join('')}</span><span class="fbtn"><button class="btn ${z.n>=3?'':'pri'}" data-act="${z.n>=3?'five-swap':'five-use'}" data-id="${esc(z.id)}">${z.n>=3?'New one':'Used it'}</button>${z.n>=3?'':`<button class="link" data-act="five-swap" data-id="${esc(z.id)}">Swap</button>`}</span></li>`).join('')}</ul></div></div><div class="fact"><div class="acts"><button class="btn pri" data-act="five-speak">Practice speaking</button></div></div></div>`;setFocus()}
+function openWord(id){const x=BYID[id];$('#gsheet').innerHTML=`<div class="fs" style="z-index:25"><div class="fbar"><button class="xbtn" data-act="five" aria-label="Back">${ICO.l}</button><span style="flex:1"></span></div><div class="fbody" data-max="20"><div class="fpad">${metaRow(x,'')}${cardBack(x)}</div></div><div class="fact"><div class="acts"><button class="btn pri" data-act="five">Back to my 5</button></div></div></div>`;setFocus()}
 
 /* ---------- Browse ---------- */
 let bq='',bs='all',bsort='az',openId=null,BI=[];
@@ -2718,7 +3025,7 @@ function renderSheet(){const h=$('#bsheet');if(!h)return;const x=openId&&V.find(
  const info=st==='skipped'?'Skipped':!c?'Not studied yet':`${st[0].toUpperCase()+st.slice(1)} · right ${c[2]}, wrong ${c[3]} · next ${c[1]<=now()?'now':when(c[1])}`;
  h.innerHTML=`<div class="fs"><div class="fbar"><button class="xbtn" data-act="close-sheet" aria-label="Close">${ICO.x}</button><span style="flex:1;text-align:center">${i>=0?`${i+1} of ${BI.length}`:''}</span><button class="xbtn" style="margin:0" data-act="sheet-go" data-d="-1" aria-label="Previous word" ${i>0?'':'disabled'}>${ICO.l}</button><button class="xbtn" style="margin:0 -10px 0 0" data-act="sheet-go" data-d="1" aria-label="Next word" ${i>=0&&i<BI.length-1?'':'disabled'}>${ICO.r}</button></div>
  <div class="fbody" data-max="20"><div class="fpad">${metaRow(x,info)}${cardBack(x)}</div></div>
- <div class="fact"><div class="acts">${st==='skipped'?`<button class="btn pri" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`<button class="btn" data-act="skip-browse" data-id="${esc(x.id)}">Don't need it</button>${st==='known'?`<button class="btn" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="btn" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`}`}</div></div></div>`;setFocus()}
+ <div class="fact">${st==='skipped'?'':`<div class="pills"><button class="pill" data-act="five-add" data-id="${esc(x.id)}" ${five().some(z=>z.id===x.id)?'disabled':''}>${five().some(z=>z.id===x.id)?'In my 5 phrases':'Add to my 5 phrases'}</button></div>`}<div class="acts">${st==='skipped'?`<button class="btn pri" data-act="unskip" data-id="${esc(x.id)}">Bring it back</button>`:`<button class="btn" data-act="skip-browse" data-id="${esc(x.id)}">Don't need it</button>${st==='known'?`<button class="btn" data-act="unknown-browse" data-id="${esc(x.id)}">Unmark known</button>`:`<button class="btn" data-act="known-browse" data-id="${esc(x.id)}">I know it</button>`}`}</div></div></div>`;setFocus()}
 
 /* ---------- Stats ---------- */
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -2752,13 +3059,13 @@ function renderStats(){const el=$('#v-stats'),s=streaks(),c=counts(),A=N-Object.
  <div class="sec"><h3>Last 14 days</h3><p class="lab">Answers per day: blue remembered, orange missed.</p><div class="bars">${bars}</div><div class="blab">${labs}</div></div>
  <div class="sec"><h3>Your words</h3><div class="stack">${parts.map(p=>p[0]>0?`<i style="width:${p[0]/A*100}%;background:${p[2]}"></i>`:'').join('')}</div><div class="legend2">${parts.map(p=>`<span style="--c:${p[2]}">${p[1]} ${p[0]}</span>`).join('')}</div></div>
  <div class="sgrid">${decks}</div>
- ${gStats()}
+ <div class="sec"><h3>Used in real life</h3><p class="lab">${activeN()} phrase${activeN()===1?'':'s'} active (used 3 times or more), ${Object.keys(S.p).filter(k=>k.startsWith('u:')).reduce((a,k)=>a+S.p[k][2],0)} real uses in total.</p></div>
  <div class="sec"><h3>Coming up</h3><p class="lab">Words due for review in the next 7 days.</p><div class="bars" style="height:90px">${fc}</div><div class="blab">${fl}</div></div>
  ${hard.length?`<div class="sec"><h3>Your toughest words</h3><ul class="hlist">${hard.map(([x,cc])=>`<li>${tiles(x)}<span class="lab" style="margin:0">missed ${cc[8]}×${cc[7]?`, hard ${cc[7]}×`:''}</span></li>`).join('')}</ul><div class="row"><button class="btn" data-act="practice-hard">Quiz my hard words</button></div></div>`:''}
  <div class="sec"><h3>Milestones</h3><p class="lab">${ms.filter(m=>m.got).length} of ${ms.length} reached.</p><div class="badges">${ms.map(m=>`<div class="badge ${m.got?'got':''}"><b>${esc(m.name)}</b>${m.got?'':`<div class="mini"><i style="width:${Math.min(100,m.v/m.n*100)}%"></i></div>`}</div>`).join('')}</div></div>`}
 
 /* ---------- Audio for offline ---------- */
-const AUDIO_FILES=()=>FV.map(f=>'a/f'+f.i+'.m4a').concat(V.flatMap(x=>['a/v'+x.i+'.m4a',...x.ex.map((e,k)=>'a/v'+x.i+'e'+k+'.m4a')]));
+const AUDIO_FILES=()=>FV.map(f=>'a/f'+f.i+'.m4a').concat(Object.values(SIT).flatMap(t=>['a/s'+t.i+'a.m4a','a/s'+t.i+'b.m4a']),V.flatMap(x=>['a/v'+x.i+'.m4a',...x.ex.map((e,k)=>'a/v'+x.i+'e'+k+'.m4a')]));
 async function audioState(){if(!HAS_AUDIO||!('caches' in window))return;const btn=$('#audbtn'),n=$('#audnote');btn.hidden=false;
  try{const c=await caches.open('phrasal-audio'),keys=await c.keys(),have=keys.length,all=AUDIO_FILES().length;
   if(have>=all){btn.hidden=true;n.hidden=false;n.textContent='Audio saved: pronunciation works offline.'}else if(have){btn.textContent=`Save the rest of the audio for offline (${all-have} clips left)`}}catch(e){}}
@@ -2774,14 +3081,14 @@ audioState();
 /* ---------- Shell ---------- */
 const saveFilters=()=>{try{localStorage.setItem('pv-filters',JSON.stringify({kind,deck}))}catch(e){}LQ=null;sess=false;doneN=0;stats()};
 function setView(v){view=v;$('#gsheet').innerHTML='';if(v!=='browse')openId=null;const home=v==='learn';$('#top').hidden=!home;$('#goalline').style.display=home?'':'none';$('#settings').hidden=v!=='stats';document.body.classList.toggle('nohead',!home);
- for(const k of ['learn','quiz','browse','stats']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
- if(v!=='quiz'&&Q){Q=null;$('#v-quiz').innerHTML=''}if(v!=='learn'){sess=false;$('#v-learn').innerHTML=''}if(v!=='browse'&&$('#bsheet'))$('#bsheet').innerHTML='';render();setFocus();window.scrollTo({top:0,behavior:'instant'})}
+ for(const k of ['learn','quiz','gram','browse','stats']){$('#v-'+k).hidden=k!==v;$('#tab-'+k).setAttribute('aria-selected',k===v)}if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+ Q=null;if(v!=='quiz')$('#v-quiz').innerHTML='';if(v!=='gram')$('#v-gram').innerHTML='';if(v!=='learn'){sess=false;$('#v-learn').innerHTML=''}if(v!=='browse'&&$('#bsheet'))$('#bsheet').innerHTML='';render();setFocus();window.scrollTo({top:0,behavior:'instant'})}
 /* keep study screens above the on-screen keyboard, and refit when sizes or fonts change */
 function vp(){const vv=window.visualViewport;if(!vv)return;const kb=window.innerHeight-vv.height>120&&!!document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
  const st=document.documentElement.style;st.setProperty('--vvh',vv.height+'px');st.setProperty('--vvt',vv.offsetTop+'px');document.body.classList.toggle('kb',kb);if(document.body.classList.contains('focus'))fitAll()}
 if(window.visualViewport){visualViewport.addEventListener('resize',vp);visualViewport.addEventListener('scroll',()=>{if(document.body.classList.contains('kb'))document.documentElement.style.setProperty('--vvt',visualViewport.offsetTop+'px')})}
 window.addEventListener('resize',fitAll);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
-function render(){if(view==='learn')renderLearn();if(view==='quiz')renderQuiz();if(view==='browse')renderBrowse();if(view==='stats')renderStats()}
+function render(){if(view==='learn')renderLearn();if(view==='quiz'||view==='gram')renderQuiz();if(view==='browse')renderBrowse();if(view==='stats')renderStats()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='tab')setView(b.dataset.v);
  else if(a==='deck'){deck=b.dataset.k;saveFilters();render()}
@@ -2799,20 +3106,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='more-new'){buildLearn(true);renderLearn()}
  else if(a==='skip-review'){buildLearn(true);renderLearn()}
  else if(a==='known-learn')doKnown();
- else if(a==='gset'||a.startsWith('g-'))gAct(a,b);
- else if(a==='sugg-quiz'&&b.dataset.k==='gram'){Q=null;setView('quiz');qMode='gram';gFocus='smart';startQuiz()}
- else if(a==='sugg-quiz'){if(G_MODES.some(m=>m.k===qMode))qMode='mean';qSet=b.dataset.k||'smart';Q=null;setView('quiz');startQuiz()}
- else if(a==='practice-hard'){if(G_MODES.some(m=>m.k===qMode))qMode='mean';qSet='weak';Q=null;setView('quiz');startQuiz()}
+ else if(a==='five'||/^(g|s|five)-/.test(a))gAct(a,b);
+ else if(a==='sugg-quiz'&&b.dataset.k==='gram'){setView('gram');startG(gMode)}
+ else if(a==='sugg-quiz'){if(qMode==='mix'||qMode==='speak')qMode='mean';qSet=b.dataset.k||'smart';Q=null;setView('quiz');startQuiz()}
+ else if(a==='practice-hard'){if(qMode==='mix'||qMode==='speak')qMode='mean';qSet='weak';Q=null;setView('quiz');startQuiz()}
  else if(a==='undo-known'){if(UNDO&&UNDO.id===b.dataset.id){if(UNDO.old)S.p[UNDO.id]=UNDO.old;else delete S.p[UNDO.id];S.t=now();save();stats();const x=V.find(y=>y.id===UNDO.id);if(LQ&&x){LQ.unshift({x});sess=view==='learn'}doneN=Math.max(0,doneN-1);UNDO=null}$('#toast').hidden=true;render()}
  else if(a==='known-browse'){rate(b.dataset.id,3);LQ=null;listBrowse()}
  else if(a==='unknown-browse'){const c=card(b.dataset.id);if(c){c[9]=0;c[4]=Math.min(c[4],21);c[1]=now()+c[4]*DAY;S.p[b.dataset.id]=c;S.t=now();save();stats()}LQ=null;listBrowse()}
- else if(a==='mode'){qMode=b.dataset.k;gFocus=['p','q'].includes(gFocus)?gFocus:'smart';renderQuiz()}
+ else if(a==='mode'){qMode=b.dataset.k;renderQuiz()}
  else if(a==='set'){qSet=b.dataset.k;renderQuiz()}
- else if(a==='start'||a==='again')startQuiz();
- else if(a==='retry')startQuiz(shuffle(Q.g?[...new Set(Q.miss)]:Q.miss));
+ else if(a==='start'||a==='again'){if(Q&&Q.g)startG(Q.g,null,Q.rule);else startQuiz()}
+ else if(a==='retry'){if(Q.g)startG(Q.g,shuffle([...new Set(Q.miss)]),Q.rule);else startQuiz(shuffle(Q.miss))}
  else if(a==='modes'){Q=null;renderQuiz()}
  else if(a==='opt')pick(+b.dataset.i);
- else if(a==='next'){Q.i++;if(Q.i<Q.items.length)(Q.g?nextG:prepQ)();renderQuiz()}
+ else if(a==='next'){Q.i++;Q.w=false;if(Q.i<Q.items.length)(Q.g?nextG:prepQ)();renderQuiz()}
  else if(a==='skip')skipQ();
  else if(a==='open'){openId=b.dataset.id;const q=$('#bq');q&&q.blur();renderSheet()}
  else if(a==='skip-learn')doSkip();
@@ -2828,8 +3135,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
  if(view==='learn'&&sess&&LQ&&LQ[0]){if(e.key===' '){e.preventDefault();if(!flipped){flipped=true;renderLearn()}}else if(e.key==='4')doKnown();else if(flipped&&['1','2','3'].includes(e.key))doGrade(+e.key-1)}
  if(view==='quiz'&&Q&&Q.i<Q.items.length){if(Q.ans===null&&(Q.opts||Q.g)&&['1','2','3','4'].includes(e.key))pick(+e.key-1)}});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['learn','quiz','browse','stats'].includes(h)&&h!==view)setView(h)});
-stats();setView(['learn','quiz','browse','stats'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['learn','quiz','gram','browse','stats'].includes(h)&&h!==view)setView(h)});
+stats();setView(['learn','quiz','gram','browse','stats'].includes(location.hash.slice(1))?location.hash.slice(1):'learn');
 
 (async()=>{if(!(window.claude&&window.claude.use)){return}
  claude.use('sample').then(s=>{smp=s;if(view==='quiz'&&!Q)renderQuiz()}).catch(()=>{});
